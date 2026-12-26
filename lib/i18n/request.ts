@@ -15,6 +15,7 @@ const NAMESPACES = [
   "partners",
   "privacy",
   "run",
+  "wintert",
 ] as const;
 
 type Namespace = Record<string, unknown>;

@@ -1,22 +1,8 @@
 import "./globals.css";
 
+import { fontVariables } from "@lib/fonts";
 import type { Metadata } from "next";
-import { Open_Sans, Oswald } from "next/font/google";
 import Link from "next/link";
-
-const oswald = Oswald({
-  subsets: ["latin"],
-  weight: ["700"],
-  variable: "--font-oswald",
-  display: "swap",
-});
-
-const openSans = Open_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-open-sans",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Pagina niet gevonden | Zomaar Zomert",
@@ -28,7 +14,7 @@ export const metadata: Metadata = {
 // layout chain and declares its own. No next-intl here, so copy is NL.
 export default function GlobalNotFound() {
   return (
-    <html lang="nl" className={`${oswald.variable} ${openSans.variable}`}>
+    <html lang="nl" className={fontVariables}>
       <body className="bg-blue-900 font-sans text-pink-50">
         <main className="flex min-h-dvh flex-col items-center justify-center px-6 py-24 text-center">
           <h1 className="font-display shadow-sticker-lg inline-block rotate-1 border-2 border-gray-900 bg-blue-500 px-6 py-3 text-7xl leading-[0.85] font-bold text-yellow-400 uppercase md:px-10 md:py-5 md:text-9xl xl:text-[12rem]">

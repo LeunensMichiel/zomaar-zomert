@@ -1,11 +1,13 @@
+import { isWintertHost, SITE_URL, WINTERT_URL } from "@lib/sites";
 import type { MetadataRoute } from "next";
+import { headers } from "next/headers";
 
-const SITE_URL = process.env.SITE_URL ?? "https://zomaarzomert.be";
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const siteUrl = isWintertHost(await headers()) ? WINTERT_URL : SITE_URL;
 
-export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/" },
-    sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
+    sitemap: `${siteUrl}/sitemap.xml`,
+    host: siteUrl,
   };
 }

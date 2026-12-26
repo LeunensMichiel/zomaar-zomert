@@ -3,29 +3,14 @@ import "../../globals.css";
 import { BProgressProvider } from "@components/bprogress-provider";
 import { Footer } from "@components/footer";
 import { Layout } from "@components/layout";
+import { fontVariables } from "@lib/fonts";
 import { routing } from "@lib/i18n/routing";
+import { SITE_URL } from "@lib/sites";
 import type { Metadata, Viewport } from "next";
-import { Open_Sans, Oswald } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
-
-const SITE_URL = process.env.SITE_URL ?? "https://zomaarzomert.be";
-
-const oswald = Oswald({
-  subsets: ["latin"],
-  weight: ["700"],
-  variable: "--font-oswald",
-  display: "swap",
-});
-
-const openSans = Open_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-open-sans",
-  display: "swap",
-});
 
 export const viewport: Viewport = {
   themeColor: "#de350b",
@@ -82,7 +67,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className={`${oswald.variable} ${openSans.variable}`}>
+    <html lang={locale} className={fontVariables}>
       <body>
         <NextIntlClientProvider>
           <BProgressProvider>

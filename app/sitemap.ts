@@ -1,7 +1,7 @@
 import { type AppPathname, type Locale, routing } from "@lib/i18n/routing";
+import { isWintertHost, SITE_URL, WINTERT_URL } from "@lib/sites";
 import type { MetadataRoute } from "next";
-
-const SITE_URL = process.env.SITE_URL ?? "https://zomaarzomert.be";
+import { headers } from "next/headers";
 
 const routes: AppPathname[] = [
   "/",
@@ -21,7 +21,11 @@ const localizedPath = (href: AppPathname, locale: Locale): string => {
   return `/${locale}${path}`;
 };
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  if (isWintertHost(await headers())) {
+    return [{ url: WINTERT_URL, lastModified: new Date() }];
+  }
+
   return routes.map((href) => ({
     url: `${SITE_URL}${localizedPath(href, routing.defaultLocale)}`,
     lastModified: new Date(),
