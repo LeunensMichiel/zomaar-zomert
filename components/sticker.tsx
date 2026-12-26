@@ -16,6 +16,9 @@ const stickerVariants = tv({
       pink: "bg-pink-300 text-gray-900",
       ink: "bg-gray-900 text-yellow-300",
       paper: "bg-pink-50 text-gray-900",
+      "winter-purple": "bg-winter-purple text-gray-900",
+      "winter-turquoise": "bg-winter-turquoise text-gray-900",
+      "winter-cream": "bg-winter-cream text-gray-900",
     },
     size: {
       xs: "px-2 py-1 text-xs md:text-sm",

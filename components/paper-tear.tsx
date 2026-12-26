@@ -17,6 +17,9 @@ export const colorHex: Record<TearColor, string> = {
   "yellow-400": "#ffb600",
   "gray-900": "#1a1a1a",
   white: "#ffffff",
+  "winter-purple": "#cd2eff",
+  "winter-turquoise": "#00dece",
+  "winter-cream": "#f2e4dc",
 };
 
 /**

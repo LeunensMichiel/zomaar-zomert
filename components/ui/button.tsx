@@ -29,6 +29,10 @@ export const buttonVariants = tv({
         "bg-yellow-400 border-gray-900 text-gray-900 hover:bg-yellow-300 active:bg-yellow-500",
       sky: "bg-blue-500 border-gray-900 text-white hover:bg-blue-400 active:bg-blue-700",
       ink: "bg-gray-900 border-gray-900 text-yellow-300 hover:bg-gray-800 active:bg-black",
+      "winter-purple":
+        "bg-winter-purple border-gray-900 text-gray-900 hover:bg-[color-mix(in_srgb,var(--color-winter-purple),white_20%)] active:bg-[color-mix(in_srgb,var(--color-winter-purple),white_35%)]",
+      "winter-turquoise":
+        "bg-winter-turquoise border-gray-900 text-gray-900 hover:bg-[color-mix(in_srgb,var(--color-winter-turquoise),white_20%)] active:bg-[color-mix(in_srgb,var(--color-winter-turquoise),white_35%)]",
     },
     size: {
       xs: "text-xs px-4 py-2",

@@ -27,6 +27,8 @@ No tests.
 
 **i18n.** next-intl 4, localized pathnames, `localePrefix: 'never'`, default `nl`. Routing in [lib/i18n/routing.ts](lib/i18n/routing.ts), negotiation in [proxy.ts](proxy.ts). Always import `Link`, `redirect`, `useRouter`, `usePathname`, `getPathname` from `@lib/i18n/navigation`, never from `next/link` or `next/navigation`. Messages are per-namespace JSON in [locales/{nl,fr,en}/](locales/); a new namespace needs all three files plus an entry in the `NAMESPACES` array in [lib/i18n/request.ts](lib/i18n/request.ts). Rich strings use `t.rich` with named tags; write `<br></br>`, not `<br/>`. Never hardcode user-facing strings.
 
+**Zomaar Wintert.** The winter edition lives in [app/(wintert)/[locale]/wintert/](<app/(wintert)/[locale]/wintert/>) with its own root layout. [proxy.ts](proxy.ts) rewrites `wintert.*` hosts to `/wintert` and redirects `/wintert` on the summer production domain to `WINTERT_URL`; host checks and URLs are in [lib/sites.ts](lib/sites.ts). Locally, use `/wintert` or `wintert.localhost:3000`. Branding is scoped with `data-brand="wintert"` (tokens in [styles/wintert.css](styles/wintert.css), components in [components/wintert/](components/wintert/)), so it also works on one section of a summer page. Read [Design.wintert.md](Design.wintert.md) before any winter design work; `/wintert/stijl` shows everything in development.
+
 **Metadata.** Every page exports `generateMetadata` using `getTranslations({ locale, namespace })`. [app/sitemap.ts](app/sitemap.ts) reads `routing.pathnames` directly (no request context there).
 
 **Aliases.** `@/*`, `@components/*`, `@lib/*`, `@public/*`. No barrel files.

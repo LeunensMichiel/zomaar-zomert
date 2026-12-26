@@ -1,0 +1,191 @@
+# Design.wintert.md
+
+Visual language, tokens, and components for Zomaar Wintert, the small winter edition of Zomaar Zomert. Read [Design.md](Design.md) first: everything there about square corners, 2px black borders, sticker shadows, tilt, section layering, containers, spacing and motion also applies here. This file covers what is different.
+
+See every token and component at `/wintert/stijl` while running `yarn dev`. That page returns 404 in production.
+
+## Direction
+
+Après-ski collage. Same family as summer (torn paper, halftone, big Oswald capitals), but at night and in the snow.
+
+1. **Night-blue base** with loud purple, turquoise and yellow pieces on top. Cream is the paper colour. No red, no pink.
+2. **Two-edge torn paper.** Every snipper shows a second torn edge in a contrasting colour, offset like a shadow. This is the signature; summer tears are one flat colour.
+3. **Patterned paper**: crosses, grid, halftone, ZZ monogram, checkerboard, 80s confetti, contour lines.
+4. **Snow and ice hang off things**: letters, tracks, the top edge of a page.
+5. **Après-ski objects**: ski goggles, beer, log and hammer, candy cane, ski tracks, snowflakes.
+
+## How the brand is switched on
+
+`data-brand="wintert"` overrides the semantic tokens for everything inside it. The winter layout sets it on `<html>`; a summer page can set it on one `<section>`. Summer is the default and needs no attribute.
+
+`data-surface="paper"` inside a winter scope gives a cream block with dark text and readable links.
+
+Tokens live in [styles/wintert.css](styles/wintert.css), imported by [app/globals.css](app/globals.css). Override semantic tokens (`--color-primary`), not scale slots (`--color-brand-500`): the semantic ones are already resolved on `:root`.
+
+## Tokens
+
+### Colour
+
+`Collage.ai` is the source of truth. The poster, `Logo ZW.ai` and the Facebook banner use duller print versions; don't sample from those.
+
+| Name      | Hex       | Token              | Component name | Shared with summer |
+| --------- | --------- | ------------------ | -------------- | ------------------ |
+| Black     | `#1a1a1a` | `gray-900`         | `ink`          | yes                |
+| Navy      | `#193d6b` | `blue-900`         | `navy`         | yes                |
+| Blue      | `#3b84db` | `blue-500`         | `blue`         | yes                |
+| Yellow    | `#ffb600` | `yellow-400`       | `yellow`       | yes                |
+| Turquoise | `#00dece` | `winter-turquoise` | `turquoise`    | no                 |
+| Cream     | `#f2e4dc` | `winter-cream`     | `cream`        | no                 |
+| Purple    | `#cd2eff` | `winter-purple`    | `purple`       | no                 |
+
+- `winter-snow` (`#f9fbfc`), `winter-frost` (`#e6f0f5`) and `winter-ice` (`#d9e8ef`) are the three layers of a snow cap.
+- `winter-purple-deep` (`#9b0fc6`) is not a brand colour. It exists only for small purple text and links on cream.
+
+| Semantic token | Winter                | On paper             |
+| -------------- | --------------------- | -------------------- |
+| `background`   | navy                  | cream                |
+| `foreground`   | white                 | black                |
+| `card`         | cream, black text     |                      |
+| `primary`      | purple, black text    |                      |
+| `secondary`    | turquoise, black text |                      |
+| `accent`       | yellow, black text    |                      |
+| `link`         | turquoise             | `winter-purple-deep` |
+| `link-hover`   | yellow                | navy                 |
+
+### Contrast
+
+WCAG AA needs 4.5, or 3.0 for large text.
+
+| Text on background          | Ratio      | Use                  |
+| --------------------------- | ---------- | -------------------- |
+| White on navy               | 10.9       | anything             |
+| Turquoise on navy           | 6.4        | links, emphasis      |
+| Yellow on navy              | 6.2        | highlights           |
+| Black on turquoise / yellow | 10.2 / 9.9 | anything             |
+| Black on purple             | 4.5        | anything, only just  |
+| Deep purple on cream        | 5.2        | links and small text |
+| White on purple             | 3.9        | large text only      |
+| Purple on cream             | 3.1        | large text only      |
+| Purple on navy              | 2.8        | **never for text**   |
+| White on turquoise          | 1.7        | **never**            |
+
+### Gradients
+
+| Utility                  | Component name | Stops                         |
+| ------------------------ | -------------- | ----------------------------- |
+| `bg-linear-apres-ski`    | `apres-ski`    | yellow to purple, downwards   |
+| `bg-linear-ice`          | `ice`          | turquoise to navy, downwards  |
+| `bg-linear-winter-night` | `winter-night` | black to blue, downwards      |
+| `bg-linear-aurora`       | `aurora`       | purple to blue, up and across |
+
+At most one gradient per section, as in summer.
+
+### Type
+
+Oswald 700 and Open Sans, as in summer. Oswald Light is a second voice next to bold capitals ("**DILBEEK,** SINT-ANNA-PEDE"): use `font-oswald-light`.
+
+The light weight is its own font family, loaded by [lib/wintert-fonts.ts](lib/wintert-fonts.ts). **Don't add weight 300 to `Oswald` in `lib/fonts.ts`**: some summer text uses Oswald at weight 400, which shows as bold today and would switch to light. On a summer page, put `oswaldLightVariable` in the `className` of the winter section.
+
+## Components
+
+All in [components/wintert/](components/wintert/). `Snipper`, `SnowCap`, `WinterElement` and the patterns are **server-only**, like `<Doodle>`: render them in `page.tsx` and pass them into client trees as children. They are decorative and hidden from screen readers.
+
+### `<WintertLogo>`
+
+`variant`: `wordmark` or `mark`. Paints in `currentColor`. It doesn't link anywhere; wrap it yourself (on the summer site, link to `WINTERT_URL`).
+
+White or very dark blue only, on a calm background. Never stretch, rotate or add effects. Keep clear space of half the height of the Z. These rules come from the Zomaar Zomert brand guide and are assumed to cover Wintert too.
+
+These are the only two variants. The iced logo from the poster is not used on the website.
+
+### `<Snipper>`
+
+```tsx
+<Snipper
+  shape="mountain"
+  color="purple"
+  edge="yellow"
+  pattern="crosses"
+  patternColor="ink"
+  className="absolute -right-10 bottom-0 h-60 w-auto"
+/>
+```
+
+- `color`: any colour or gradient name above. `edge`: any colour; pick one that contrasts with both `color` and the background.
+- `patternScale` multiplies the tile, `patternRotate` turns it.
+- Size with a height utility plus `w-auto`.
+
+| Shape    | File  | Shape       | File  |
+| -------- | ----- | ----------- | ----- |
+| `cliff`  | 15112 | `star`      | 16212 |
+| `shard`  | 15212 | `mound`     | 16312 |
+| `banner` | 15312 | `corner`    | 16412 |
+| `step`   | 15412 | `slope`     | 16512 |
+| `bend`   | 15512 | `flag`      | 16612 |
+| `notch`  | 15612 | `ledge`     | 16712 |
+| `blob`   | 15712 | `mountain`  | 16812 |
+| `hill`   | 15812 | `icicle`    | 16912 |
+| `peaks`  | 15912 | `strip`     | 17012 |
+| `oval`   | 16012 | `badge`     | 14312 |
+| `slide`  | 16112 | `ski-track` | 15012 |
+
+`badge` and `ski-track` come from `bewerkte scheuren/`, the rest from `blanco scheuren/`. The overview page shows combinations based on the brand files.
+
+### Patterns
+
+Use them through `<Snipper pattern>`, or fill a `relative` section with `<WinterPattern pattern patternColor />`.
+
+| Pattern                     | Source                  | Notes                                            |
+| --------------------------- | ----------------------- | ------------------------------------------------ |
+| `crosses`                   | Elementen 7412          |                                                  |
+| `grid`                      | drawn                   |                                                  |
+| `halftone`, `halftone-fine` | drawn                   | large and small dots                             |
+| `monogram`                  | Elementen 7912          |                                                  |
+| `checker`                   | drawn after 7012, 7112  |                                                  |
+| `confetti`                  | bewerkte scheuren 1361  | `patternColor` only colours the round dots       |
+| `memphis`                   | Elementen 7812          | purple image, always covers, can't be recoloured |
+| `contours`                  | bewerkte scheuren 13712 |                                                  |
+
+### `<SnowCap>`
+
+`cap`: `fringe` (8112), `chunk` (8212), `drip` (8312), `drift` (8412), `ledge` (8512), `slab` (8612), `ridge` (8712). `ledge` is the widest and suits a full top edge with `h-auto w-full`.
+
+### `<WinterElement>`
+
+- Shapes, coloured with `color`: `snowflake-ring` (9212), `snowflake-burst` (9312), `snowflake-hex` (9712), `snowflake-diamond` (9812), `snowflake-branch` (10112), `star` (9112), and `candy-cane` (8812), which also takes `accent`.
+- Fixed-colour illustrations from `public/assets/wintert/`: `beer-mug` (8912), `beer-glass` (9012), `goggles` (7312), `log` (6712), `hammer` (6812).
+
+The large texture files on Drive are deliberately not in the repo. Draw halftone with `WinterPattern` instead: it is lighter and can be recoloured.
+
+### Shared components with winter options
+
+- `<Sticker color>`: `winter-purple`, `winter-turquoise`, `winter-cream`.
+- `<Button variant>`: `winter-purple`, `winter-turquoise`. Black text.
+- `<PaperTear color>`: `winter-purple`, `winter-turquoise`, `winter-cream`.
+- `<LocaleSwitcher>` and `<GrainOverlay>` need no winter option.
+
+Summer only: `HotGradient`, `MenuBackground`, `Doodle`, the footer and the navbar.
+
+## Photos
+
+Black-and-white halftone cut-out with a rough white outline, and one item left in colour, such as the ski goggles. No photos are in the repo yet; originals are on the shared drive under `05 Media/2026 Zomaar Wintert/`. Many show recognisable people, so choose deliberately.
+
+## Wintert inside a summer page
+
+```tsx
+<section data-brand="wintert" className={cn("relative", oswaldLightVariable)}>
+  <PaperTear edge="top" color="blue-500" />…
+</section>
+```
+
+- Base styles, links, text selection and semantic utilities (`bg-background`, `bg-primary`) follow the scope.
+- Components with fixed summer colours don't: `<Button variant="brand">` stays red. Use the winter options.
+- Dialogs and toasts render outside the section and keep the summer look.
+- `PaperTear` takes the neighbouring section's colour, as usual.
+- Import winter components only in the page that uses them, never in a shared layout.
+
+## Icons and share image
+
+Static PNGs in [app/(wintert)/[locale]/wintert/](<app/(wintert)/[locale]/wintert/>). Don't replace them with generated `icon.tsx` routes: those have no dot in the path, so the proxy would rewrite them on the winter host. The favicon lives in `public/` rather than `app/`, because `app/favicon.ico` would also be listed on winter pages.
+
+The icon is the round ZW collage, transparent outside the circle. The Apple icon puts the same circle on navy, because iOS fills transparency with black.

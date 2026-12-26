@@ -3,7 +3,8 @@ import "../../../globals.css";
 import { fontVariables } from "@lib/fonts";
 import { routing } from "@lib/i18n/routing";
 import { WINTERT_URL } from "@lib/sites";
-import type { Metadata } from "next";
+import { oswaldLightVariable } from "@lib/wintert-fonts";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -12,6 +13,10 @@ import type { ReactNode } from "react";
 type Props = {
   children: ReactNode;
   params: Promise<{ locale: string }>;
+};
+
+export const viewport: Viewport = {
+  themeColor: "#193d6b",
 };
 
 export function generateStaticParams() {
@@ -52,7 +57,11 @@ export default async function WintertLayout({ children, params }: Props) {
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className={fontVariables}>
+    <html
+      lang={locale}
+      data-brand="wintert"
+      className={`${fontVariables} ${oswaldLightVariable}`}
+    >
       <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>

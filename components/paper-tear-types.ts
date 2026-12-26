@@ -9,4 +9,7 @@ export type TearColor =
   | "blue-900"
   | "yellow-400"
   | "gray-900"
-  | "white";
+  | "white"
+  | "winter-purple"
+  | "winter-turquoise"
+  | "winter-cream";

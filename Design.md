@@ -2,6 +2,8 @@
 
 Visual language, tokens, and primitives for the Zomaar Zomert site. The [home page](<app/(site)/[locale]/page.tsx>) is the reference implementation; mirror an existing page when adding a new one.
 
+The winter edition, Zomaar Wintert, has its own file: [Design.wintert.md](Design.wintert.md).
+
 ## Direction
 
 Summer-festival zine, skate-shop sticker pack, paper-cut postcard. Young, loud, hand-made. Never SaaS, never corporate. Reference points: Pukkelpop, Rock Werchter, with our own torn-paper / collage / bold DNA.

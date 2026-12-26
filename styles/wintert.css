@@ -1,0 +1,65 @@
+/* Zomaar Wintert tokens. See Design.wintert.md.
+   `static` keeps variables that only appear in component strings. */
+@theme static {
+  --color-winter-purple: #cd2eff;
+  /* Not a brand colour: small purple text on cream only. */
+  --color-winter-purple-deep: #9b0fc6;
+  --color-winter-turquoise: #00dece;
+  --color-winter-cream: #f2e4dc;
+  --color-winter-snow: #f9fbfc;
+  --color-winter-frost: #e6f0f5;
+  --color-winter-ice: #d9e8ef;
+}
+
+@layer base {
+  /* Override the semantic tokens themselves: `--color-primary` is already
+     resolved on `:root`, so changing `--color-brand-500` here does nothing. */
+  [data-brand="wintert"] {
+    --color-background: var(--color-blue-900);
+    --color-foreground: #ffffff;
+    --color-card: var(--color-winter-cream);
+    --color-card-foreground: var(--color-gray-900);
+    --color-primary: var(--color-winter-purple);
+    --color-primary-foreground: var(--color-gray-900);
+    --color-secondary: var(--color-winter-turquoise);
+    --color-secondary-foreground: var(--color-gray-900);
+    --color-accent: var(--color-yellow-400);
+    --color-accent-foreground: var(--color-gray-900);
+    --color-ring: var(--color-winter-turquoise);
+    --color-link: var(--color-winter-turquoise);
+    --color-link-hover: var(--color-yellow-400);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  /* Cream paper inside a winter scope: turquoise links would vanish here. */
+  [data-brand="wintert"] [data-surface="paper"] {
+    --color-background: var(--color-winter-cream);
+    --color-foreground: var(--color-gray-900);
+    --color-link: var(--color-winter-purple-deep);
+    --color-link-hover: var(--color-blue-900);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+/* Stops match the brand SVGs exactly. */
+@utility bg-linear-apres-ski {
+  background: linear-gradient(180deg, #ffb600 5%, #cd2eff 93%);
+}
+@utility bg-linear-ice {
+  background: linear-gradient(180deg, #00dece 2%, #193d6b 98%);
+}
+@utility bg-linear-winter-night {
+  background: linear-gradient(180deg, #1a1a1a 2%, #3b84db 98%);
+}
+@utility bg-linear-aurora {
+  background: linear-gradient(45deg, #cd2eff 0%, #3b84db 100%);
+}
+
+/* Needs `oswaldLightVariable` from lib/wintert-fonts.ts on an ancestor. */
+@utility font-oswald-light {
+  font-family:
+    var(--font-oswald-light), "Helvetica Neue", system-ui, sans-serif;
+  font-weight: 300;
+}
