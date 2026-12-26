@@ -31,8 +31,6 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: "/" },
-    // Placeholder only: remove at launch.
-    robots: { index: false },
     openGraph: {
       title,
       description,
