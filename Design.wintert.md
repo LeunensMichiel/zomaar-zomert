@@ -168,7 +168,23 @@ Summer only: `HotGradient`, `MenuBackground`, `Doodle`, the footer and the navba
 
 ## Photos
 
-Black-and-white halftone cut-out with a rough white outline, and one item left in colour, such as the ski goggles. No photos are in the repo yet; originals are on the shared drive under `05 Media/2026 Zomaar Wintert/`. Many show recognisable people, so choose deliberately.
+In [public/assets/wintert/](public/assets/wintert/), taken from `05 Media/2026 Zomaar Wintert/` on the shared drive. Many show recognisable people, so choose deliberately, and never use photos of children.
+
+- `cutouts/`: black-and-white halftone people with a rough white outline and one item left in colour, such as the ski goggles. Some stop dead where the photo ended; hide that flat side behind a snipper, a band or a section edge.
+- `photos/`: colour photos as `<name>-sm.webp` (640w) and `<name>-lg.webp` (1600w).
+
+## The page
+
+[page.tsx](<app/(wintert)/[locale]/wintert/page.tsx>) is one ski run: a track is carved down the page while you scroll and ends at the ski pass with all the practical info. The top bar keeps date, place and price on screen. Date, line-up and start time live in [lib/wintert.ts](lib/wintert.ts); update them for a new edition.
+
+Building blocks in [\_components/](<app/(wintert)/[locale]/wintert/_components/>):
+
+- `<SnowProvider>` lets snow fall over the page. `<SnowLedge>` collects it on the top edge of a `relative` parent, `<SnowText>` on the letters of one line of text. The pointer wipes it off.
+- `<Piste>` draws the track through every `<PistePoint>`. Place points next to text, not behind it. `data-piste-tunnel` marks a section that covers the track, `data-piste-front` one where the skier rides in front of the content. Titles differ in length per language, so check the track in all three.
+- Layers inside `<main>`: section background, paper (`z-1` to `z-5`), track (`z-10`), content (`z-20`), snow (`z-40`), top bar (`z-50`). Don't put a `z-index` on a section, or its content can't rise above the track.
+- `<TornEdge>` is the two-edge section break. `<Cutout>`, `<TornPhoto>` and `<WintertPhoto>` show the photos; `<Drift>` adds collage depth.
+
+Everything stands still with reduced motion, and nothing is hidden behind an animation or a game.
 
 ## Wintert inside a summer page
 

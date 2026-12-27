@@ -1,0 +1,198 @@
+"use client";
+
+import { Button } from "@components/ui/button";
+import { Input } from "@components/ui/input";
+import { Textarea } from "@components/ui/textarea";
+import {
+  CONTACT_FORM_NAME,
+  type ContactFormValues,
+  submitContactForm,
+} from "@lib/contact-form";
+import { ChevronRight } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { useTranslations } from "next-intl";
+import { type ReactNode, useState } from "react";
+import { useForm } from "react-hook-form";
+
+import { useSnow } from "./snow";
+
+type Status = "idle" | "sending" | "sent" | "failed";
+
+const EMAIL = /^\S+@\S+\.\S+$/;
+
+const showOnMount = (el: HTMLElement | null) => {
+  el?.focus({ preventScroll: true });
+  el?.scrollIntoView({ block: "nearest" });
+};
+
+export function WintertContactForm({
+  email,
+  successArt,
+  errorArt,
+}: {
+  email?: string;
+  successArt: ReactNode;
+  errorArt: ReactNode;
+}) {
+  const t = useTranslations("wintert.contact");
+  const tForm = useTranslations("contact.form");
+  const snow = useSnow();
+  const reduceMotion = useReducedMotion();
+  const [status, setStatus] = useState<Status>("idle");
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<ContactFormValues>({
+    defaultValues: { onderwerp: "Zomaar Wintert" },
+  });
+
+  const onSubmit = async (values: ContactFormValues) => {
+    setStatus("sending");
+    try {
+      await submitContactForm(values);
+      reset();
+      setStatus("sent");
+      for (let i = 0; i < 7; i++) {
+        snow.burst(
+          window.innerWidth * (0.2 + i * 0.1),
+          window.innerHeight * 0.45,
+          16,
+          0,
+          -420,
+          520,
+        );
+      }
+    } catch (error) {
+      console.error(error);
+      setStatus("failed");
+    }
+  };
+
+  if (status === "sent") {
+    return (
+      <motion.div
+        ref={showOnMount}
+        role="status"
+        tabIndex={-1}
+        initial={reduceMotion ? false : { scale: 0.9, rotate: -3 }}
+        animate={{ scale: 1, rotate: 0 }}
+        transition={{ type: "spring", stiffness: 260, damping: 16 }}
+        className="-m-5 flex min-h-[30rem] flex-col justify-end overflow-clip p-5 outline-none md:-m-10 md:p-10"
+      >
+        <motion.div
+          initial={reduceMotion ? false : { x: 180, rotate: 10 }}
+          animate={{ x: 0, rotate: 0 }}
+          transition={{ type: "spring", stiffness: 170, damping: 12 }}
+          className="-mr-24 self-end md:-mr-36"
+        >
+          {successArt}
+        </motion.div>
+        <p className="font-display mt-6 text-4xl leading-none font-bold uppercase md:text-5xl">
+          {t("successTitle")}
+        </p>
+        <p className="mt-3 max-w-[36ch] text-lg">{t("success")}</p>
+        <button
+          type="button"
+          onClick={() => {
+            setStatus("idle");
+          }}
+          className="font-display text-winter-purple-deep mt-5 w-fit cursor-pointer text-lg font-bold uppercase underline decoration-2 underline-offset-4 hover:text-blue-900"
+        >
+          {t("again")}
+        </button>
+      </motion.div>
+    );
+  }
+
+  return (
+    <form
+      noValidate
+      name={CONTACT_FORM_NAME}
+      method="POST"
+      data-netlify="true"
+      onSubmit={handleSubmit(onSubmit)}
+      className="grid gap-3"
+      {...{ "netlify-honeypot": "bot-field" }}
+    >
+      <input type="hidden" name="form-name" value={CONTACT_FORM_NAME} />
+      <input type="hidden" {...register("onderwerp")} />
+      <label className="hidden" aria-hidden="true">
+        Don&apos;t fill this out if you&apos;re human:
+        <input name="bot-field" tabIndex={-1} />
+      </label>
+      <div className="grid gap-3 md:grid-cols-2 md:gap-5">
+        <Input
+          label={tForm("name.label")}
+          type="text"
+          autoComplete="name"
+          placeholder={tForm("name.placeholder")}
+          error={errors.naam}
+          {...register("naam", { required: tForm("name.error") })}
+        />
+        <Input
+          label={tForm("email.label")}
+          type="email"
+          autoComplete="email"
+          placeholder={tForm("email.placeholder")}
+          error={errors.email}
+          {...register("email", {
+            required: tForm("email.error"),
+            pattern: { value: EMAIL, message: tForm("email.error") },
+          })}
+        />
+      </div>
+      <Textarea
+        label={tForm("message.label")}
+        placeholder={tForm("message.placeholder")}
+        error={errors.bericht}
+        {...register("bericht", { required: tForm("message.error") })}
+      />
+
+      {status === "failed" && (
+        <motion.div
+          role="alert"
+          initial={reduceMotion ? false : { x: 0 }}
+          animate={reduceMotion ? {} : { x: [0, -12, 10, -7, 4, 0] }}
+          transition={{ duration: 0.5 }}
+          className="relative grid border-2 border-gray-900 bg-yellow-400 md:grid-cols-[1fr_13rem]"
+        >
+          <div className="p-5">
+            <p className="font-display text-3xl leading-none font-bold uppercase">
+              {t("errorTitle")}
+            </p>
+            <p className="mt-2 text-base">{t("error")}</p>
+            {email && (
+              <p className="mt-2 text-base">
+                {t("mail")}{" "}
+                <a
+                  href={`mailto:${email}`}
+                  className="block font-bold wrap-anywhere text-gray-900 underline underline-offset-2 hover:text-blue-900"
+                >
+                  {email}
+                </a>
+              </p>
+            )}
+          </div>
+          <div className="bg-winter-turquoise flex items-end border-gray-900 max-md:border-t-2 md:border-l-2">
+            {errorArt}
+          </div>
+        </motion.div>
+      )}
+
+      <Button
+        type="submit"
+        size="lg"
+        variant="winter-purple"
+        sticker
+        iconRight={<ChevronRight />}
+        loading={status === "sending"}
+        disabled={status === "sending"}
+        className="mt-1 justify-self-start"
+      >
+        {tForm("button")}
+      </Button>
+    </form>
+  );
+}

@@ -1,0 +1,44 @@
+import { WinterPattern } from "@components/wintert/patterns";
+import type { Locale } from "@lib/i18n/routing";
+import { getTranslations } from "next-intl/server";
+
+import { PistePoint } from "./piste";
+import { SkiLift } from "./ski-lift";
+import { TornEdge } from "./torn-edge";
+
+const CABINS = [
+  "hug",
+  "shots",
+  "hands",
+  "laugh",
+  "bucket",
+  "gang",
+  "camera",
+  "decks",
+  "friends",
+  "crew",
+] as const;
+
+export async function Gallery({ locale }: { locale: Locale }) {
+  const t = await getTranslations({ locale, namespace: "wintert.lift" });
+
+  return (
+    <section data-piste-front="" className="relative bg-blue-500">
+      <WinterPattern
+        pattern="grid"
+        patternColor="navy"
+        patternScale={7}
+        className="opacity-35"
+      />
+      <SkiLift
+        title={t("title")}
+        label={t("label")}
+        cabins={CABINS.map((name) => ({ name, alt: t(`photos.${name}`) }))}
+      />
+      <div className="h-[14vw]" />
+      <TornEdge tear={2} color="winter-cream" edge="winter-purple" />
+      <PistePoint className="top-[30%] left-[34%]" />
+      <PistePoint className="top-[62%] left-[70%]" />
+    </section>
+  );
+}

@@ -1,10 +1,103 @@
 {
   "seo": {
-    "title": "Zomaar Wintert",
-    "description": "De wintereditie van Zomaar Zomert. Info volgt."
+    "title": "Zomaar Wintert · Gratis après-ski in Itterbeek · {date}",
+    "description": "Gratis après-ski in Sint-Anna-Pede, Itterbeek. Op {date} vanaf 17u, met DJ Squirre, Double-U, een jeneverbar en een foodtruck."
   },
-  "placeholder": {
-    "title": "Zomaar Wintert",
-    "body": "Info volgt."
+  "nav": {
+    "label": "Op deze pagina",
+    "top": "Terug naar boven",
+    "lineup": "Line-up",
+    "info": "Info",
+    "contact": "Contact",
+    "time": "17u",
+    "free": "Gratis"
+  },
+  "hero": {
+    "time": "vanaf 17u",
+    "place": "Itterbeek",
+    "spot": "Sint-Anna-Pede",
+    "free": "Gratis inkom",
+    "agenda": "Zet in je agenda"
+  },
+  "pitch": {
+    "line1": "Itterbeek heeft geen bergen.",
+    "line2": "Wel après-ski.",
+    "body": "Eén zaterdag in februari wordt Sint-Anna-Pede een skidorp. Met vuur, muziek, jenever en een hele bende volk."
+  },
+  "lineup": {
+    "title": "Line-up."
+  },
+  "lift": {
+    "title": "Vorige winter.",
+    "label": "Foto's van vorige winter",
+    "photos": {
+      "hug": "Drie vriendinnen in een dikke knuffel, lachend naar de camera",
+      "gang": "Een bende vrienden op een hoopje op de dansvloer",
+      "hands": "Mensen dansen hand in hand met de armen in de lucht",
+      "laugh": "Twee vrienden schateren met een pint in de hand",
+      "decks": "Een dj aan de draaitafels met zicht op een volle tent",
+      "crew": "Een grote groep lacht en zwaait op de dansvloer",
+      "shots": "Shotjes worden ingeschonken op de toog",
+      "camera": "Een vrouw kijkt lachend omhoog naar haar camera",
+      "bucket": "Iemand draagt een emmer vol bekers door de menigte",
+      "friends": "Twee mannen lachen voluit in de tent"
+    }
+  },
+  "stops": {
+    "title": "Onderweg.",
+    "bar": {
+      "title": "Jeneverbar",
+      "body": "Een klein glaasje tegen de kou. En nog eentje, want het blijft koud.",
+      "glass": "Drink glaasje {number} leeg",
+      "refill": "Nog een rondje",
+      "hint": "Tik ze leeg."
+    },
+    "food": {
+      "title": "Foodtruck",
+      "body": "Warm eten. Want van naar ski's kijken krijg je honger."
+    },
+    "apres": {
+      "title": "Après-ski",
+      "body": "Vuurtje aan, skibril op, pint in de hand. Skiën hoeft niet."
+    },
+    "nail": {
+      "button": "Sla op de nagel",
+      "hint": "Sla de nagel erin.",
+      "done": "Erin in {count, plural, one {# slag} other {# slagen}}.",
+      "again": "Nieuwe nagel"
+    }
+  },
+  "snow": {
+    "title": "Veeg de sneeuw weg.",
+    "reveal": "Straks sta jij hier tussen.",
+    "alt": "Een volle tent vol dansende mensen onder oranje licht"
+  },
+  "info": {
+    "title": "Tot beneden.",
+    "pass": "Skipas",
+    "when": "Wanneer",
+    "from": "Vanaf",
+    "time": "17u",
+    "where": "Waar",
+    "place": "Sint-Anna-Pede, Itterbeek",
+    "price": "Prijs",
+    "free": "Gratis inkom",
+    "with": "Met",
+    "agenda": "Zet in je agenda",
+    "route": "Toon de weg"
+  },
+  "contact": {
+    "title": "Vraagske?",
+    "body": "Roep maar. We lezen alles.",
+    "mail": "Of mail naar",
+    "successTitle": "Bericht verstuurd.",
+    "success": "We komen zo snel mogelijk bij je terug. Tot op de piste.",
+    "again": "Nog een bericht sturen",
+    "errorTitle": "Oei, uitgegleden.",
+    "error": "Je bericht is niet verstuurd. Je tekst staat er nog, dus probeer gerust opnieuw."
+  },
+  "footer": {
+    "summer": "Liever zon? Zomaar Zomert",
+    "copy": "Zomaar Wintert · Webdesign door <studio>Leunes Studios</studio>"
   }
 }

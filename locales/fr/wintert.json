@@ -1,10 +1,103 @@
 {
   "seo": {
-    "title": "Zomaar Wintert",
-    "description": "L'édition hivernale de Zomaar Zomert. Infos à venir."
+    "title": "Zomaar Wintert · Après-ski gratuit à Itterbeek · {date}",
+    "description": "Après-ski gratuit à Sint-Anna-Pede, Itterbeek. Le {date} dès 17h, avec DJ Squirre, Double-U, un bar à genièvre et un foodtruck."
   },
-  "placeholder": {
-    "title": "Zomaar Wintert",
-    "body": "Infos à venir."
+  "nav": {
+    "label": "Sur cette page",
+    "top": "Retour en haut",
+    "lineup": "Line-up",
+    "info": "Infos",
+    "contact": "Contact",
+    "time": "17h",
+    "free": "Gratuit"
+  },
+  "hero": {
+    "time": "dès 17h",
+    "place": "Itterbeek",
+    "spot": "Sint-Anna-Pede",
+    "free": "Entrée gratuite",
+    "agenda": "Ajouter à l'agenda"
+  },
+  "pitch": {
+    "line1": "Itterbeek n'a pas de montagnes.",
+    "line2": "On a l'après-ski.",
+    "body": "Un samedi de février, Sint-Anna-Pede devient un village de ski. Avec du feu, de la musique, du genièvre et une sacrée bande de copains."
+  },
+  "lineup": {
+    "title": "Line-up."
+  },
+  "lift": {
+    "title": "L'hiver dernier.",
+    "label": "Photos de l'hiver dernier",
+    "photos": {
+      "hug": "Trois amies se serrent dans les bras en riant",
+      "gang": "Une bande d'amis entassés sur la piste de danse",
+      "hands": "Des gens dansent main dans la main, les bras en l'air",
+      "laugh": "Deux amis éclatent de rire, une bière à la main",
+      "decks": "Un DJ aux platines face à une tente pleine",
+      "crew": "Un grand groupe rit et fait signe sur la piste de danse",
+      "shots": "Des shots servis au comptoir",
+      "camera": "Une femme regarde son appareil photo en riant",
+      "bucket": "Quelqu'un porte un seau rempli de gobelets à travers la foule",
+      "friends": "Deux hommes rient aux éclats sous la tente"
+    }
+  },
+  "stops": {
+    "title": "En chemin.",
+    "bar": {
+      "title": "Bar à genièvre",
+      "body": "Un petit verre contre le froid. Et un deuxième, parce qu'il fait toujours froid.",
+      "glass": "Vider le verre {number}",
+      "refill": "Encore une tournée",
+      "hint": "Touche-les pour les vider."
+    },
+    "food": {
+      "title": "Foodtruck",
+      "body": "De quoi manger chaud, parce que regarder les skis des autres, ça creuse."
+    },
+    "apres": {
+      "title": "Après-ski",
+      "body": "Un feu, un masque de ski, une bière à la main. Skier n'est pas obligatoire."
+    },
+    "nail": {
+      "button": "Frapper le clou",
+      "hint": "Enfonce le clou.",
+      "done": "Enfoncé en {count, plural, one {# coup} other {# coups}}.",
+      "again": "Nouveau clou"
+    }
+  },
+  "snow": {
+    "title": "Balaie la neige.",
+    "reveal": "Bientôt, tu seras dans la foule.",
+    "alt": "Une tente pleine de gens qui dansent sous une lumière orange"
+  },
+  "info": {
+    "title": "Rendez-vous en bas.",
+    "pass": "Forfait ski",
+    "when": "Quand",
+    "from": "Dès",
+    "time": "17h",
+    "where": "Où",
+    "place": "Sint-Anna-Pede, Itterbeek",
+    "price": "Prix",
+    "free": "Entrée gratuite",
+    "with": "Avec",
+    "agenda": "Ajouter à l'agenda",
+    "route": "Voir l'itinéraire"
+  },
+  "contact": {
+    "title": "Une question ?",
+    "body": "Vas-y, crie. On lit tout.",
+    "mail": "Ou écris à",
+    "successTitle": "Message envoyé.",
+    "success": "On te répond au plus vite. À bientôt sur la piste.",
+    "again": "Envoyer un autre message",
+    "errorTitle": "Oups, on a glissé.",
+    "error": "Ton message n'est pas parti. Ton texte est toujours là, alors réessaie."
+  },
+  "footer": {
+    "summer": "Plutôt soleil ? Zomaar Zomert",
+    "copy": "Zomaar Wintert · Webdesign par <studio>Leunes Studios</studio>"
   }
 }

@@ -3,29 +3,16 @@
 import { Button } from "@components/ui/button";
 import { Input } from "@components/ui/input";
 import { Textarea } from "@components/ui/textarea";
+import {
+  CONTACT_FORM_NAME,
+  type ContactFormValues,
+  submitContactForm,
+} from "@lib/contact-form";
 import { ChevronRight, MailCheck } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
-
-type FormValues = {
-  naam: string;
-  email: string;
-  telefoon?: string;
-  onderwerp: string;
-  bericht: string;
-};
-
-const FORM_NAME = "contactformulier";
-
-function encodeForm(values: FormValues) {
-  const params = new URLSearchParams({ "form-name": FORM_NAME });
-  for (const [key, value] of Object.entries(values)) {
-    params.set(key, value);
-  }
-  return params.toString();
-}
 
 export function Form() {
   const t = useTranslations("contact");
@@ -37,19 +24,13 @@ export function Form() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<FormValues>();
+  } = useForm<ContactFormValues>();
 
-  const onSubmit = useCallback(async (values: FormValues) => {
+  const onSubmit = useCallback(async (values: ContactFormValues) => {
     setIsSubmitted(false);
     setIsSubmitting(true);
     try {
-      const response = await fetch("/__forms.html", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: encodeForm(values),
-      });
-      if (!response.ok)
-        throw new Error(`Form submit failed: ${response.status}`);
+      await submitContactForm(values);
       setIsSubmitted(true);
     } catch (error) {
       console.error(error);
@@ -96,13 +77,13 @@ export function Form() {
   return (
     <form
       className="grid items-start gap-4"
-      name={FORM_NAME}
+      name={CONTACT_FORM_NAME}
       method="POST"
       data-netlify="true"
       onSubmit={handleSubmit(onSubmit)}
       {...{ "netlify-honeypot": "bot-field" }}
     >
-      <input type="hidden" name="form-name" value={FORM_NAME} />
+      <input type="hidden" name="form-name" value={CONTACT_FORM_NAME} />
       <label className="hidden" aria-hidden="true">
         Don&apos;t fill this out if you&apos;re human:
         <input name="bot-field" tabIndex={-1} />

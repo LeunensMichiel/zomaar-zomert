@@ -1,8 +1,9 @@
 import "../../../globals.css";
 
 import { fontVariables } from "@lib/fonts";
-import { routing } from "@lib/i18n/routing";
+import { type Locale, routing } from "@lib/i18n/routing";
 import { WINTERT_URL } from "@lib/sites";
+import { getWintertDate } from "@lib/wintert";
 import { oswaldLightVariable } from "@lib/wintert-fonts";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
@@ -28,8 +29,10 @@ export async function generateMetadata({
 }: Pick<Props, "params">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "wintert" });
-  const title = t("seo.title");
-  const description = t("seo.description");
+  const { day, month } = getWintertDate(locale as Locale);
+  const date = `${day} ${month}`;
+  const title = t("seo.title", { date });
+  const description = t("seo.description", { date });
 
   return {
     metadataBase: new URL(WINTERT_URL),
@@ -60,6 +63,7 @@ export default async function WintertLayout({ children, params }: Props) {
     <html
       lang={locale}
       data-brand="wintert"
+      data-scroll-behavior="smooth"
       className={`${fontVariables} ${oswaldLightVariable}`}
     >
       <body>

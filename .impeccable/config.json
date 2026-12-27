@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gray-on-color",
+        "value": "*",
+        "files": [
+          "app/(wintert)/[locale]/wintert/_components/reveal.tsx"
+        ],
+        "createdAt": "2026-12-27T12:40:10.495Z",
+        "reason": "Claude: false positive. gray-900 is the brand near-black #1a1a1a on yellow #ffb600, about 10:1 contrast"
+      }
+    ]
+  }
+}
