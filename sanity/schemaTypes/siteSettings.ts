@@ -11,11 +11,20 @@ export const siteSettings = defineType({
       name: "recap",
       title: "Off-season recap",
       description:
-        "Home page “Dit was Zomaar Zomert” block, shown from the day after the festival until 1 March. Only appears when both the album link and at least one photo are set.",
+        "Home page “Dit was Zomaar Zomert” block, shown from the day after the festival until 1 March. Only appears when it is switched on and both the album link and at least one photo are set.",
       options: { collapsible: true, collapsed: true },
     },
   ],
   fields: [
+    defineField({
+      name: "recapEnabled",
+      title: "Show the recap",
+      description:
+        "Off hides the block, also during the off-season. It can show together with the Zomaar Wintert ad.",
+      type: "boolean",
+      fieldset: "recap",
+      initialValue: false,
+    }),
     defineField({
       name: "recapAlbumUrl",
       title: "Photo album link",

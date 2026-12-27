@@ -114,13 +114,14 @@ export default async function Home({ params }: Props) {
 
   // Only hit Sanity while the recap can actually show; outside the window
   // the hourly revalidation drops the query entirely.
-  const recap = isRecapWindow()
-    ? await client.fetch<Recap | null>(
-        RECAP_QUERY,
-        {},
-        { next: { tags: ["siteSettings"] } },
-      )
-    : null;
+  const recap =
+    settings?.recapEnabled && isRecapWindow()
+      ? await client.fetch<Recap | null>(
+          RECAP_QUERY,
+          {},
+          { next: { tags: ["siteSettings"] } },
+        )
+      : null;
   const recapPhotos = recap?.photos ?? [];
   const showRecap = !!recap?.albumUrl && recapPhotos.length > 0;
   const showWintert = isWintertUpcoming();

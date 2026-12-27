@@ -169,6 +169,7 @@ export const SITE_SETTINGS_QUERY = defineQuery(/* groq */ `
     "marqueeItems": marqueeItems[] {
       "value": ${localizedFlat("text")}
     },
+    recapEnabled,
     paellaDetailsVisibleFrom,
     petanqueDetailsVisibleFrom,
     quizDetailsVisibleFrom,
@@ -426,6 +427,7 @@ export type SiteSettings = {
   contactAddress: string;
   socials: { network: SocialNetwork; url: string }[] | null;
   marqueeItems: { value: string }[] | null;
+  recapEnabled: boolean | null;
   paellaDetailsVisibleFrom: string | null;
   petanqueDetailsVisibleFrom: string | null;
   quizDetailsVisibleFrom: string | null;

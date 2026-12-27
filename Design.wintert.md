@@ -221,7 +221,7 @@ Everything stands still with reduced motion, and nothing is hidden behind an ani
 
 ## Wintert inside a summer page
 
-[wintert-promo.tsx](<app/(site)/[locale]/_components/wintert-promo.tsx>) on the summer home page is the reference: a print ad with a shouted headline on top and a cream sign-off strip with the logo, date and button. The whole ad is one link. It hides itself after `WINTERT_END`. It took the spot of the recap gallery; set `RECAP_ENABLED` in [lib/models.ts](lib/models.ts) to `true` to bring that back (both can show together).
+[wintert-promo.tsx](<app/(site)/[locale]/_components/wintert-promo.tsx>) on the summer home page is the reference: a print ad with a shouted headline on top and a cream sign-off strip with the logo, date and button. The whole ad is one link. It hides itself after `WINTERT_END`. It took the spot of the recap gallery; switch on “Show the recap” in the site settings in Sanity to bring that back (both can show together).
 
 ```tsx
 <section data-brand="wintert" className={cn("relative", wintertFontVariables)}>
