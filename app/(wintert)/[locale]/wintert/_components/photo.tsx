@@ -8,7 +8,6 @@ export type WintertPhotoName =
   | "camera"
   | "chalet"
   | "cheers"
-  | "crew"
   | "decks"
   | "drone"
   | "fire"
@@ -23,6 +22,7 @@ export type WintertPhotoName =
   | "log"
   | "nails"
   | "pan"
+  | "peace"
   | "pour"
   | "shots"
   | "tent";

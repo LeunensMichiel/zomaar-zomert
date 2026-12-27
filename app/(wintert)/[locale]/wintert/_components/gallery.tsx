@@ -16,7 +16,7 @@ const CABINS = [
   "camera",
   "decks",
   "friends",
-  "crew",
+  "peace",
 ] as const;
 
 export async function Gallery({ locale }: { locale: Locale }) {
