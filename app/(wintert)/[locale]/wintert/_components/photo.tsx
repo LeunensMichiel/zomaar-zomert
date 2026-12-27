@@ -16,14 +16,11 @@ export type WintertPhotoName =
   | "gang"
   | "hands"
   | "hug"
-  | "laser"
   | "laugh"
   | "lights"
   | "log"
   | "nails"
-  | "pan"
   | "peace"
-  | "pour"
   | "shots"
   | "tent";
 

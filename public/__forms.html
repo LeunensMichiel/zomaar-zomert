@@ -4,7 +4,8 @@
   Netlify registers forms by parsing static HTML at the end of the build. The
   real contact form is rendered client-side (components/form.tsx), so the build
   bot can't see it. This hidden replica — same form name and field names — is
-  what gets detected and registered. Keep the fields in sync with FormValues.
+  what gets detected and registered. Keep the fields in sync with
+  ContactFormValues in lib/contact-form.ts.
 -->
 <!doctype html>
 <html lang="nl">
