@@ -64,12 +64,8 @@ export async function Valley({ locale }: { locale: Locale }) {
 
       <div className="container-wide relative z-20">
         <div className="relative">
-          {/* On desktop the track passes the title on its right, however long
-              the translation is. */}
-          <h2 className="relative w-fit text-[13vw] leading-none text-white md:text-[6.6vw]">
+          <h2 className="w-fit text-[13vw] leading-none text-white md:text-[6.6vw]">
             {t("title")}
-            <PistePoint className="-top-24 left-[calc(100%+5vw)] max-lg:hidden" />
-            <PistePoint className="bottom-0 left-[calc(100%+5vw)] max-lg:hidden" />
           </h2>
           <PistePoint className="bottom-0 left-[98%] lg:hidden" />
         </div>

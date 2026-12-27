@@ -3,6 +3,7 @@
 import { cn } from "@lib/utils";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { BeerSkier, riggedSkier } from "./beer-skier";
 import {
@@ -20,6 +21,13 @@ const TAPER = { edge: 5, fill: 7 } as const;
 
 type Zone = { from: number; to: number };
 
+/** A pinned stretch of the page, with the run drawn inside it. */
+type Pin = Zone & { frame: HTMLElement; holder: HTMLElement };
+
+/**
+ * Heights leave out the scroll length that a pin adds: the run stands still
+ * along with the photo, and doesn't change when that length is taken out.
+ */
 type Course = {
   width: number;
   height: number;
@@ -29,8 +37,17 @@ type Course = {
   tunnels: Zone[];
   /** Stretches where the rider sits lower, to stay in view under the photos. */
   lows: Zone[];
+  /** Where the run lies in front of the content. */
+  pin: Pin | null;
   scale: number;
 };
+
+/** Space the rider needs above the tip, so they never slip behind a photo. */
+const RIDER = 190;
+
+/** How far a pinned frame has moved down along its holder. */
+const pinShift = ({ frame, holder }: Pick<Pin, "frame" | "holder">) =>
+  frame.getBoundingClientRect().top - holder.getBoundingClientRect().top;
 
 const bandsFor = (scale: number): readonly Band[] => [
   { offset: -21 * scale, half: 12 * scale, seed: 3 },
@@ -57,22 +74,43 @@ export function Piste() {
   const snow = useSnow();
   const reduceMotion = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
   const riderRef = useRef<HTMLDivElement>(null);
+  const riderLayerRef = useRef<HTMLDivElement>(null);
   const [course, setCourse] = useState<Course | null>(null);
 
   useEffect(() => {
     const root = rootRef.current;
     const parent = root?.parentElement;
     if (!root || !parent) return;
+    let known = "";
 
     const measure = () => {
       const box = root.getBoundingClientRect();
+      const frame = parent.querySelector<HTMLElement>("[data-piste-pin]");
+      const holder = frame?.closest<HTMLElement>("section");
+      let pin: Pin | null = null;
+      let shift = 0;
+      let extra = 0;
+      if (frame && holder) {
+        const from = holder.getBoundingClientRect().top - box.top;
+        pin = { frame, holder, from, to: from + frame.offsetHeight };
+        shift = pinShift(pin);
+        extra = holder.offsetHeight - frame.offsetHeight;
+      }
+      const runY = (el: HTMLElement, pageY: number) => {
+        if (!pin) return pageY;
+        if (pin.frame.contains(el)) return pageY - shift;
+        return pageY > pin.from + extra ? pageY - extra : pageY;
+      };
+      const height = box.height - extra;
       const zones = (selector: string): Zone[] =>
         [...parent.querySelectorAll<HTMLElement>(selector)].map((el) => {
           const r = el.getBoundingClientRect();
-          return { from: r.top - box.top, to: r.bottom - box.top };
+          return {
+            from: runY(el, r.top - box.top),
+            to: runY(el, r.bottom - box.top),
+          };
         });
       const points = [
         ...parent.querySelectorAll<HTMLElement>("[data-piste-point]"),
@@ -80,18 +118,24 @@ export function Piste() {
         .filter((el) => el.getClientRects().length > 0)
         .map((el) => {
           const r = el.getBoundingClientRect();
-          return { x: r.left - box.left, y: r.top - box.top };
+          return { x: r.left - box.left, y: runY(el, r.top - box.top) };
         })
-        .filter((p) => p.y >= 0 && p.y <= box.height)
+        .filter((p) => p.y >= 0 && p.y <= height)
         .sort((a, b) => a.y - b.y);
       if (points.length < 2) return;
+      const key = [box.width, height, ...points.flatMap((p) => [p.x, p.y])]
+        .map(Math.round)
+        .join();
+      if (key === known) return;
+      known = key;
       setCourse({
         width: box.width,
-        height: box.height,
+        height,
         points,
         samples: samplePiste(points),
         tunnels: zones("[data-piste-tunnel]"),
         lows: zones("[data-piste-low]"),
+        pin,
         scale: box.width < DESKTOP ? 0.62 : 1,
       });
     };
@@ -105,29 +149,32 @@ export function Piste() {
 
   useEffect(() => {
     const root = rootRef.current;
-    const svg = svgRef.current;
     const anchor = anchorRef.current;
     const riderEl = riderRef.current;
-    if (!course || !root || !svg) return;
-    if (!anchor || !riderEl) return;
+    const riderLayer = riderLayerRef.current;
+    if (!course || !root?.parentElement) return;
+    if (!anchor || !riderEl || !riderLayer) return;
     if (reduceMotion) return;
 
-    const { points, samples, tunnels, lows, scale } = course;
+    const { points, samples, tunnels, lows, pin, scale } = course;
     const bands = bandsFor(scale);
-    const chunks = [...svg.querySelectorAll<SVGPathElement>("[data-chunk]")];
+    const chunks = [
+      ...root.parentElement.querySelectorAll<SVGPathElement>("[data-chunk]"),
+    ];
     const start = points[0].y;
     const end = points[points.length - 1].y;
-    const eyeNow = () =>
-      anchor.getBoundingClientRect().top - root.getBoundingClientRect().top;
-    let glide = eyeNow();
+    let glide =
+      anchor.getBoundingClientRect().top -
+      root.getBoundingClientRect().top -
+      (pin ? pinShift(pin) : 0);
     let glideSpeed = 0;
     let offset = Number(root.dataset.offset ?? 0);
     let offsetSpeed = 0;
     let carved = Number(root.dataset.carved ?? start);
     const pose = riggedSkier(riderEl);
     let lean = 0;
-    let facing = 1;
-    let face = 1;
+    let facing = Number(root.dataset.facing ?? 1);
+    let face = facing;
     let pace = 0;
     let cheer = 0;
     let shown = -1;
@@ -169,7 +216,8 @@ export function Piste() {
       const dt = Math.min(0.04, (now - last) / 1000);
       last = now;
       const box = root.getBoundingClientRect();
-      const eye = eyeNow();
+      const top = box.top + (pin ? pinShift(pin) : 0);
+      const eye = anchor.getBoundingClientRect().top - top;
       const vh = window.innerHeight;
 
       // Touch scroll reaches us in uneven steps. This evens them out without
@@ -209,6 +257,9 @@ export function Piste() {
       if (tip > carved) carved = tip;
       carve(false);
 
+      const over = pin && tip > pin.from && tip < pin.to + RIDER * scale;
+      riderLayer.style.zIndex = over ? "25" : "";
+
       const { x, slope } = pisteAt(points, tip);
       const angle = (-Math.atan(slope) * 180) / Math.PI;
       const finished = end - tip < 4;
@@ -236,7 +287,7 @@ export function Piste() {
       if (!hidden && speed > 260 && Math.random() < 0.55) {
         snow.burst(
           x + box.left,
-          tip + box.top,
+          tip + top,
           speed > 900 ? 3 : 1,
           -slope * 60,
           -60,
@@ -246,11 +297,12 @@ export function Piste() {
 
       if (finished && !root.dataset.finished) {
         root.dataset.finished = "true";
-        snow.burst(x + box.left, tip + box.top, 26, 0, -170, 320);
+        snow.burst(x + box.left, tip + top, 26, 0, -170, 320);
       }
 
       root.dataset.offset = String(offset);
       root.dataset.carved = String(carved);
+      root.dataset.facing = String(facing);
       frame = requestAnimationFrame(tick);
     };
 
@@ -261,10 +313,69 @@ export function Piste() {
     };
   }, [course, reduceMotion, snow]);
 
-  const chunkCount = course ? Math.ceil(course.samples.length / CHUNK) : 0;
   const bands = bandsFor(course?.scale ?? 1);
-  const top = course?.points[0].y ?? 0;
+  const start = course?.points[0].y ?? 0;
   const finish = course?.points.at(-1);
+
+  /** The part of the run between two heights, as an SVG of that size. */
+  const drawRun = (from: number, to: number, className: string) => {
+    if (!course) return null;
+    const { samples, scale, width } = course;
+    const last = samples.length - 1;
+    const chunks = Array.from(
+      { length: Math.ceil(samples.length / CHUNK) },
+      (_, chunk) => chunk,
+    ).filter((chunk) => {
+      const end = samples[Math.min((chunk + 1) * CHUNK + 1, last)].y;
+      return end > from - RIDER && samples[chunk * CHUNK].y < to + RIDER;
+    });
+    return (
+      <svg
+        width={width}
+        height={to - from}
+        viewBox={`0 ${from} ${width} ${to - from}`}
+        aria-hidden="true"
+        // Its own layer, so carving doesn't repaint the sections below it.
+        className={cn(
+          "pointer-events-none absolute left-0 will-change-transform",
+          className,
+        )}
+      >
+        {(["edge", "fill"] as const).map((layer) =>
+          bands.map((band, b) =>
+            chunks.map((chunk) => (
+              <path
+                key={`${layer}-${b}-${chunk}`}
+                data-chunk={chunk}
+                data-band={b}
+                data-layer={layer}
+                fill={
+                  layer === "edge"
+                    ? "var(--color-winter-cream)"
+                    : `url(#${id}-${b})`
+                }
+                d={
+                  reduceMotion
+                    ? bandPath(
+                        samples,
+                        chunk * CHUNK,
+                        Math.min(chunk * CHUNK + CHUNK + 1, last),
+                        last,
+                        layer === "edge"
+                          ? { ...band, half: band.half + 3 * scale }
+                          : band,
+                        (layer === "edge" ? 5 : 1.5) * scale,
+                        TAPER[layer],
+                      )
+                    : undefined
+                }
+              />
+            )),
+          ),
+        )}
+      </svg>
+    );
+  };
 
   return (
     <>
@@ -273,78 +384,44 @@ export function Piste() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 overflow-clip"
       >
-        {course && (
-          <svg
-            ref={svgRef}
-            width={course.width}
-            height={course.height}
-            className="absolute inset-0"
-          >
-            <defs>
-              <linearGradient
-                id={`${id}-0`}
-                gradientUnits="userSpaceOnUse"
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="900"
-                spreadMethod="reflect"
-              >
-                <stop offset="0.05" stopColor="var(--color-yellow-400)" />
-                <stop offset="0.93" stopColor="var(--color-winter-purple)" />
-              </linearGradient>
-              <linearGradient
-                id={`${id}-1`}
-                gradientUnits="userSpaceOnUse"
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="900"
-                spreadMethod="reflect"
-              >
-                <stop offset="0.02" stopColor="var(--color-winter-turquoise)" />
-                <stop offset="0.98" stopColor="var(--color-blue-900)" />
-              </linearGradient>
-            </defs>
-            {(["edge", "fill"] as const).map((layer) =>
-              bands.map((band, b) =>
-                Array.from({ length: chunkCount }, (_, chunk) => (
-                  <path
-                    key={`${layer}-${b}-${chunk}`}
-                    data-chunk={chunk}
-                    data-band={b}
-                    data-layer={layer}
-                    fill={
-                      layer === "edge"
-                        ? "var(--color-winter-cream)"
-                        : `url(#${id}-${b})`
-                    }
-                    d={
-                      reduceMotion
-                        ? bandPath(
-                            course.samples,
-                            chunk * CHUNK,
-                            Math.min(
-                              chunk * CHUNK + CHUNK + 1,
-                              course.samples.length - 1,
-                            ),
-                            course.samples.length - 1,
-                            layer === "edge"
-                              ? { ...band, half: band.half + 3 * course.scale }
-                              : band,
-                            (layer === "edge" ? 5 : 1.5) * course.scale,
-                            TAPER[layer],
-                          )
-                        : undefined
-                    }
-                  />
-                )),
-              ),
-            )}
-          </svg>
-        )}
+        <svg className="absolute size-0">
+          <defs>
+            <linearGradient
+              id={`${id}-0`}
+              gradientUnits="userSpaceOnUse"
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="900"
+              spreadMethod="reflect"
+            >
+              <stop offset="0.05" stopColor="var(--color-yellow-400)" />
+              <stop offset="0.93" stopColor="var(--color-winter-purple)" />
+            </linearGradient>
+            <linearGradient
+              id={`${id}-1`}
+              gradientUnits="userSpaceOnUse"
+              x1="0"
+              y1="0"
+              x2="0"
+              y2="900"
+              spreadMethod="reflect"
+            >
+              <stop offset="0.02" stopColor="var(--color-winter-turquoise)" />
+              <stop offset="0.98" stopColor="var(--color-blue-900)" />
+            </linearGradient>
+          </defs>
+        </svg>
+        {course && drawRun(0, course.pin?.from ?? course.height, "top-0")}
+        {course?.pin && drawRun(course.pin.to, course.height, "bottom-0")}
       </div>
+      {course?.pin &&
+        createPortal(
+          drawRun(course.pin.from, course.pin.to, "top-0"),
+          course.pin.frame,
+        )}
       <div
+        ref={riderLayerRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 overflow-clip"
       >
@@ -352,7 +429,11 @@ export function Piste() {
             rider scrolls with the page, so there is no scroll to correct. */}
         <div
           className="absolute inset-x-0"
-          style={finish && { top, height: finish.y - top }}
+          style={
+            course && finish
+              ? { top: start, bottom: course.height - finish.y }
+              : undefined
+          }
         >
           <div
             ref={anchorRef}
@@ -367,7 +448,7 @@ export function Piste() {
               style={
                 reduceMotion && finish
                   ? {
-                      transform: `translate(${finish.x}px, ${finish.y - top}px)`,
+                      transform: `translate(${finish.x}px, ${finish.y - start}px)`,
                     }
                   : undefined
               }

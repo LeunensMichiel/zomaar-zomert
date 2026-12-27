@@ -368,6 +368,11 @@ export class SnowEngine {
     }
   }
 
+  /** Call when the page jumps by code, so the snow in the air stays put. */
+  skipScroll(distance: number) {
+    this.lastScroll += distance;
+  }
+
   private play() {
     if (this.frame) return;
     this.last = performance.now();

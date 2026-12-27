@@ -3,20 +3,26 @@
 import { LocaleSwitcher } from "@components/locale-switcher";
 import { LogoIcon } from "@components/ui/logo-icon";
 import { cn } from "@lib/utils";
-import { useMotionValueEvent, useScroll } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const LINKS = ["lineup", "info", "contact"] as const;
+
+const onScroll = (notify: () => void) => {
+  window.addEventListener("scroll", notify, { passive: true });
+  return () => {
+    window.removeEventListener("scroll", notify);
+  };
+};
 
 /** Behaves like the summer navbar: see-through, then a small dark pill. */
 export function TopBar({ summerUrl }: { summerUrl: string }) {
   const t = useTranslations("wintert.nav");
-  const [scrolled, setScrolled] = useState(false);
-  const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", (y) => {
-    setScrolled(y > 24);
-  });
+  const scrolled = useSyncExternalStore(
+    onScroll,
+    () => window.scrollY > 24,
+    () => false,
+  );
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] text-white">

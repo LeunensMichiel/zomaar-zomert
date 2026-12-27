@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useScroll, useSpring, useTransform } from "motion/react";
+import { useScrollProgress } from "@lib/use-scroll-progress";
+import { motion, useSpring, useTransform } from "motion/react";
 import { type ReactNode, useRef } from "react";
 
 type Props = {
@@ -21,11 +22,8 @@ export function Drift({
   className,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
+  const scrollProgress = useScrollProgress(ref, "cross");
+  const progress = useSpring(scrollProgress, { stiffness: 140, damping: 30 });
   const moveX = useTransform(progress, [0, 1], [-x, x]);
   const moveY = useTransform(progress, [0, 1], [y, -y]);
   const turn = useTransform(progress, [0, 1], [-rotate, rotate]);
@@ -34,7 +32,7 @@ export function Drift({
     <div ref={ref} className={className}>
       <motion.div
         style={{ x: moveX, y: moveY, rotate: turn }}
-        className="motion-reduce:transform-none!"
+        className="will-change-transform motion-reduce:transform-none!"
       >
         {children}
       </motion.div>

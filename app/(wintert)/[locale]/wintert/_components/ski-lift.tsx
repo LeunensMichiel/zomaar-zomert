@@ -1,12 +1,12 @@
 "use client";
 
+import { useScrollProgress } from "@lib/use-scroll-progress";
 import { cn } from "@lib/utils";
 import {
   motion,
   type MotionValue,
   useInView,
   useReducedMotion,
-  useScroll,
   useSpring,
   useTransform,
   useVelocity,
@@ -48,7 +48,8 @@ function LiftCabin({
   return (
     <motion.li
       style={{ rotate }}
-      className="flex shrink-0 origin-top flex-col items-center"
+      // A layer per cabin, or every swing repaints all the photos on screen.
+      className="flex shrink-0 origin-top flex-col items-center will-change-transform motion-reduce:will-change-auto"
     >
       <span aria-hidden="true" className="h-3 w-10 bg-gray-900" />
       <span
@@ -111,13 +112,8 @@ export function SkiLift({
     };
   }, []);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end end"],
-  });
-  const x = useTransform(scrollYProgress, (p) =>
-    reduceMotion ? 0 : -p * distance,
-  );
+  const progress = useScrollProgress(sectionRef, "pin");
+  const x = useTransform(progress, (p) => (reduceMotion ? 0 : -p * distance));
   const velocity = useVelocity(x);
   const push = useTransform(velocity, (v) =>
     Math.max(-15, Math.min(15, v / 150)),
@@ -143,7 +139,7 @@ export function SkiLift({
             ref={railRef}
             aria-label={label}
             style={{ x }}
-            className="flex w-max items-start gap-10 px-[8vw] md:gap-20 md:px-[14vw]"
+            className="flex w-max items-start gap-10 px-[8vw] will-change-transform motion-reduce:will-change-auto md:gap-20 md:px-[14vw]"
           >
             {cabins.map((cabin, i) => (
               <LiftCabin
