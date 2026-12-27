@@ -20,13 +20,13 @@
   "pitch": {
     "line1": "Itterbeek heeft geen bergen.",
     "line2": "Wel après-ski.",
-    "body": "Eén zaterdag in februari wordt Sint-Anna-Pede een skidorp. Met vuur, muziek, jenever en een hele bende volk."
+    "body": "Eén zaterdag in februari wordt Sint-Anna-Pede een skidorp. Met ambiance, muziek, shotjes en een tent vol party people."
   },
   "lineup": {
-    "title": "Line-up."
+    "title": "Line-up"
   },
   "lift": {
-    "title": "Vorige winter.",
+    "title": "Laaaast Winter",
     "label": "Foto's van vorige winter",
     "photos": {
       "hug": "Drie vriendinnen in een dikke knuffel, lachend naar de camera",
@@ -42,17 +42,17 @@
     }
   },
   "stops": {
-    "title": "Onderweg.",
+    "title": "En route",
     "bar": {
       "title": "Jeneverbar",
-      "body": "Een klein glaasje tegen de kou. En nog eentje, want het blijft koud.",
+      "body": "Naar 't schijnt is een shotje Jägermeister al eens goed tegen een hoestje.",
       "glass": "Drink glaasje {number} leeg",
-      "refill": "Nog een rondje",
+      "refill": "Doe nog ké vol",
       "hint": "Tik ze leeg."
     },
     "food": {
       "title": "Foodtruck",
-      "body": "Warm eten. Want van naar ski's kijken krijg je honger."
+      "body": "Ne goeie fond leggen is de basis van een goeie avond."
     },
     "apres": {
       "title": "Après-ski"
@@ -69,12 +69,12 @@
     }
   },
   "snow": {
-    "title": "Veeg de sneeuw weg.",
+    "title": "Veeg de sneeuw weg!",
     "reveal": "Straks sta jij hier tussen.",
     "alt": "Een volle tent vol dansende mensen onder oranje licht"
   },
   "info": {
-    "title": "Tot beneden.",
+    "title": "We zijn der!",
     "pass": "Skipas",
     "when": "Wanneer",
     "from": "Vanaf",
@@ -89,7 +89,7 @@
   },
   "contact": {
     "title": "Vraagske?",
-    "body": "Roep maar. We lezen alles.",
+    "body": "Roep maar. Da kan nooit geen kwaad.",
     "namePlaceholder": "DJ Noenkel",
     "emailPlaceholder": "djnoenkel@example.com",
     "mail": "Of mail naar",

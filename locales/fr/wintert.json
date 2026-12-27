@@ -20,13 +20,13 @@
   "pitch": {
     "line1": "Itterbeek n'a pas de montagnes.",
     "line2": "On a l'après-ski.",
-    "body": "Un samedi de février, Sint-Anna-Pede devient un village de ski. Avec du feu, de la musique, du genièvre et une sacrée bande de copains."
+    "body": "Un samedi de février, Sint-Anna-Pede devient un village de ski. Avec de l'ambiance, de la musique, des shots et une tente pleine de fêtards."
   },
   "lineup": {
-    "title": "Line-up."
+    "title": "Line-up"
   },
   "lift": {
-    "title": "L'hiver dernier.",
+    "title": "Laaaast Winter",
     "label": "Photos de l'hiver dernier",
     "photos": {
       "hug": "Trois amies se serrent dans les bras en riant",
@@ -42,17 +42,17 @@
     }
   },
   "stops": {
-    "title": "En chemin.",
+    "title": "En route",
     "bar": {
       "title": "Bar à genièvre",
-      "body": "Un petit verre contre le froid. Et un deuxième, parce qu'il fait toujours froid.",
+      "body": "Il paraît qu'un petit shot de Jägermeister, c'est souverain contre la toux.",
       "glass": "Vider le verre {number}",
-      "refill": "Encore une tournée",
-      "hint": "Touche-les pour les vider."
+      "refill": "Remets-nous ça",
+      "hint": "Vide-les."
     },
     "food": {
       "title": "Foodtruck",
-      "body": "De quoi manger chaud, parce que regarder les skis des autres, ça creuse."
+      "body": "Une bonne soirée, ça commence par un estomac bien calé."
     },
     "apres": {
       "title": "Après-ski"
@@ -69,12 +69,12 @@
     }
   },
   "snow": {
-    "title": "Balaie la neige.",
+    "title": "Balaie la neige !",
     "reveal": "Bientôt, tu seras dans la foule.",
     "alt": "Une tente pleine de gens qui dansent sous une lumière orange"
   },
   "info": {
-    "title": "Rendez-vous en bas.",
+    "title": "On y est !",
     "pass": "Forfait ski",
     "when": "Quand",
     "from": "Dès",
@@ -89,7 +89,7 @@
   },
   "contact": {
     "title": "Une question ?",
-    "body": "Vas-y, crie. On lit tout.",
+    "body": "Vas-y, crie. Ça peut pas faire de mal.",
     "namePlaceholder": "DJ Noenkel",
     "emailPlaceholder": "djnoenkel@example.com",
     "mail": "Ou écris à",

@@ -20,13 +20,13 @@
   "pitch": {
     "line1": "Itterbeek has no mountains.",
     "line2": "Just après-ski.",
-    "body": "One Saturday in February, Sint-Anna-Pede turns into a ski village. With fires, music, jenever and a whole lot of people."
+    "body": "One Saturday in February, Sint-Anna-Pede turns into a ski village. With a proper buzz, music, shots and a tent full of party people."
   },
   "lineup": {
-    "title": "Line-up."
+    "title": "Line-up"
   },
   "lift": {
-    "title": "Last winter.",
+    "title": "Laaaast Winter",
     "label": "Photos from last winter",
     "photos": {
       "hug": "Three friends in a big hug, laughing at the camera",
@@ -42,17 +42,17 @@
     }
   },
   "stops": {
-    "title": "On the way.",
+    "title": "En route",
     "bar": {
       "title": "Jenever bar",
-      "body": "One small glass against the cold. Then another, because it's still cold.",
+      "body": "Word has it a shot of Jägermeister does wonders for a tickly cough.",
       "glass": "Empty glass {number}",
-      "refill": "Another round",
-      "hint": "Tap to empty them."
+      "refill": "Fill 'em up",
+      "hint": "Tap 'em dry."
     },
     "food": {
       "title": "Food truck",
-      "body": "Hot food for anyone who gets hungry from watching other people's skis."
+      "body": "Line your stomach first. Every good night starts there."
     },
     "apres": {
       "title": "Après-ski"
@@ -69,12 +69,12 @@
     }
   },
   "snow": {
-    "title": "Wipe the snow.",
+    "title": "Wipe the snow away!",
     "reveal": "Soon you'll be in this crowd.",
     "alt": "A packed tent full of people dancing in orange light"
   },
   "info": {
-    "title": "See you down there.",
+    "title": "We made it!",
     "pass": "Ski pass",
     "when": "When",
     "from": "From",
@@ -89,7 +89,7 @@
   },
   "contact": {
     "title": "Questions?",
-    "body": "Just shout. We read everything.",
+    "body": "Just shout. Never hurt nobody.",
     "namePlaceholder": "DJ Noenkel",
     "emailPlaceholder": "djnoenkel@example.com",
     "mail": "Or email",
