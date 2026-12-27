@@ -117,8 +117,12 @@ export function Piste() {
     const chunks = [...svg.querySelectorAll<SVGPathElement>("[data-chunk]")];
     const start = points[0].y;
     const end = points[points.length - 1].y;
-    let tip = Number(root.dataset.tip ?? start);
-    let speed = 0;
+    const eyeNow = () =>
+      anchor.getBoundingClientRect().top - root.getBoundingClientRect().top;
+    let glide = eyeNow();
+    let glideSpeed = 0;
+    let offset = Number(root.dataset.offset ?? 0);
+    let offsetSpeed = 0;
     let carved = Number(root.dataset.carved ?? start);
     const pose = riggedSkier(riderEl);
     let lean = 0;
@@ -165,29 +169,43 @@ export function Piste() {
       const dt = Math.min(0.04, (now - last) / 1000);
       last = now;
       const box = root.getBoundingClientRect();
-      const eye = anchor.getBoundingClientRect().top - box.top;
-      const low = lows.find(({ from, to }) => eye > from && eye < to);
+      const eye = eyeNow();
       const vh = window.innerHeight;
+
+      // Touch scroll reaches us in uneven steps. This evens them out without
+      // falling behind, so the rider stays on the track.
+      const miss = eye - glide;
+      const jumped = Math.abs(miss) > vh * 1.2;
+      glideSpeed = jumped ? 0 : glideSpeed + miss * 144 * dt;
+      glide = jumped ? eye : glide + (glideSpeed + miss * 24) * dt;
+
+      const low = lows.find(({ from, to }) => glide > from && glide < to);
       const drop = low
         ? 0.23 *
           vh *
           Math.min(
             1,
-            (eye - low.from) / (0.5 * vh),
-            (low.to - eye) / (0.9 * vh),
+            (glide - low.from) / (0.5 * vh),
+            (low.to - glide) / (0.9 * vh),
           )
         : 0;
-      const target = Math.max(start, Math.min(end, eye + drop));
 
       // Critically damped, so the rider trails a fast scroll and catches up.
+      // Only this offset moves them on screen, never the raw scroll position.
       const stiffness = 70;
-      speed +=
-        ((target - tip) * stiffness - speed * 2 * Math.sqrt(stiffness)) * dt;
-      tip += speed * dt;
-      if (Math.abs(target - tip) > vh * 1.2) {
-        tip = target;
-        speed = 0;
+      const trail = Math.max(-0.5 * vh, Math.min(0.3 * vh, -glideSpeed * 0.24));
+      offsetSpeed +=
+        ((drop + trail - offset) * stiffness -
+          offsetSpeed * 2 * Math.sqrt(stiffness)) *
+        dt;
+      offset += offsetSpeed * dt;
+      if (jumped) {
+        offset = drop;
+        offsetSpeed = 0;
       }
+      const onRun = (y: number) => Math.max(start, Math.min(end, y));
+      const tip = onRun(glide + offset);
+      const speed = glideSpeed + offsetSpeed;
       if (tip > carved) carved = tip;
       carve(false);
 
@@ -203,7 +221,7 @@ export function Piste() {
       cheer += ((finished ? 1 : 0) - cheer) * follow(5);
       const idle = Math.sin(now / 520) * (1 - pace);
 
-      riderEl.style.transform = `translate3d(${x}px, ${tip - eye}px, 0)`;
+      riderEl.style.transform = `translate3d(${x}px, ${onRun(eye + offset) - eye}px, 0)`;
       pose({
         angle,
         lean: lean + idle * 1.5 + cheer * Math.sin(now / 260) * 4,
@@ -231,7 +249,7 @@ export function Piste() {
         snow.burst(x + box.left, tip + box.top, 26, 0, -170, 320);
       }
 
-      root.dataset.tip = String(tip);
+      root.dataset.offset = String(offset);
       root.dataset.carved = String(carved);
       frame = requestAnimationFrame(tick);
     };
@@ -245,6 +263,7 @@ export function Piste() {
 
   const chunkCount = course ? Math.ceil(course.samples.length / CHUNK) : 0;
   const bands = bandsFor(course?.scale ?? 1);
+  const top = course?.points[0].y ?? 0;
   const finish = course?.points.at(-1);
 
   return (
@@ -329,24 +348,32 @@ export function Piste() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 overflow-clip"
       >
-        {/* Sticky, so a slow frame can't make the rider jitter while scrolling. */}
+        {/* Sticky only along the run. Before the start and after the finish the
+            rider scrolls with the page, so there is no scroll to correct. */}
         <div
-          ref={anchorRef}
-          className={cn(
-            "sticky top-[60svh] h-0 motion-reduce:absolute motion-reduce:top-0 motion-reduce:left-0",
-            !course && "invisible",
-          )}
+          className="absolute inset-x-0"
+          style={finish && { top, height: finish.y - top }}
         >
           <div
-            ref={riderRef}
-            className="absolute top-0 left-0 size-0"
-            style={
-              reduceMotion && finish
-                ? { transform: `translate(${finish.x}px, ${finish.y}px)` }
-                : undefined
-            }
+            ref={anchorRef}
+            className={cn(
+              "sticky top-[60svh] h-0 motion-reduce:absolute motion-reduce:top-0 motion-reduce:left-0",
+              !course && "invisible",
+            )}
           >
-            <BeerSkier scale={course?.scale} />
+            <div
+              ref={riderRef}
+              className="absolute top-0 left-0 size-0"
+              style={
+                reduceMotion && finish
+                  ? {
+                      transform: `translate(${finish.x}px, ${finish.y - top}px)`,
+                    }
+                  : undefined
+              }
+            >
+              <BeerSkier scale={course?.scale} />
+            </div>
           </div>
         </div>
       </div>
