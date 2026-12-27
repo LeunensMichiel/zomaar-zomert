@@ -1,8 +1,11 @@
 import { Button } from "@components/ui/button";
+import { Cutout } from "@components/wintert/cutout";
+import { Drift } from "@components/wintert/drift";
 import { WintertLogo } from "@components/wintert/logo";
 import { WinterPattern } from "@components/wintert/patterns";
 import { Snipper } from "@components/wintert/snipper";
 import { SnowCap } from "@components/wintert/snow-cap";
+import { TornEdge } from "@components/wintert/torn-edge";
 import type { Locale } from "@lib/i18n/routing";
 import { ZZ_MAPS_URL } from "@lib/models";
 import {
@@ -15,12 +18,9 @@ import { CalendarPlus, MapPin } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
-import { Cutout } from "./cutout";
-import { Drift } from "./drift";
 import { WintertPhoto } from "./photo";
 import { PistePoint } from "./piste";
 import { SnowLedge } from "./snow";
-import { TornEdge } from "./torn-edge";
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -44,7 +44,7 @@ export async function Valley({ locale }: { locale: Locale }) {
   return (
     <section
       id="info"
-      className="relative bg-gray-900 pt-24 pb-36 md:pt-32 md:pb-72"
+      className="relative -scroll-mt-20 bg-gray-900 pt-24 pb-36 md:pt-32 md:pb-72"
     >
       {/* On phones the section is so tall that a full-height photo would only
           show a blurry slice of it. */}

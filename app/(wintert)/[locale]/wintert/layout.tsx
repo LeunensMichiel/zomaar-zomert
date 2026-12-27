@@ -17,7 +17,7 @@ type Props = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#193d6b",
+  themeColor: "#1a1a1a",
 };
 
 export function generateStaticParams() {

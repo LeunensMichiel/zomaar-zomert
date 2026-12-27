@@ -18,6 +18,7 @@ import {
   ZZ_RECAP_YEAR,
   ZZ_YEAR,
 } from "@lib/models";
+import { isWintertUpcoming } from "@lib/wintert";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -47,6 +48,7 @@ import { PhotoMarquees } from "./_components/photo-marquees";
 import { RecapGallery } from "./_components/recap-gallery";
 import { RevealCard } from "./_components/reveal-card";
 import { TickerStrip } from "./_components/ticker-strip";
+import { WintertPromo } from "./_components/wintert-promo";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -121,6 +123,7 @@ export default async function Home({ params }: Props) {
     : null;
   const recapPhotos = recap?.photos ?? [];
   const showRecap = !!recap?.albumUrl && recapPhotos.length > 0;
+  const showWintert = isWintertUpcoming();
 
   const sideEventDetails = await client.fetch<SideEventDetails[]>(
     SIDE_EVENT_DETAILS_QUERY,
@@ -269,14 +272,23 @@ export default async function Home({ params }: Props) {
         </div>
       </section>
 
+      {showWintert && (
+        <WintertPromo
+          locale={locale}
+          nextColor={showRecap ? "white" : "blue-500"}
+        />
+      )}
+
       {showRecap && recap.albumUrl && (
         <section className="relative isolate bg-white text-gray-900">
-          <PaperTear
-            edge="top"
-            tear={4}
-            color="yellow-400"
-            className="absolute inset-x-0 top-0 z-30"
-          />
+          {!showWintert && (
+            <PaperTear
+              edge="top"
+              tear={4}
+              color="yellow-400"
+              className="absolute inset-x-0 top-0 z-30"
+            />
+          )}
           <RecapGallery
             photos={recapPhotos}
             albumUrl={recap.albumUrl}
@@ -294,7 +306,9 @@ export default async function Home({ params }: Props) {
       )}
 
       <section className="relative bg-blue-500 text-white">
-        {!showRecap && <PaperTear edge="top" tear={4} color="yellow-400" />}
+        {!showRecap && !showWintert && (
+          <PaperTear edge="top" tear={4} color="yellow-400" />
+        )}
         <Doodle
           shape="asterisk"
           color="linear-sunset"

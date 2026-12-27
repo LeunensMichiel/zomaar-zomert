@@ -1,11 +1,11 @@
 import { WinterPattern } from "@components/wintert/patterns";
+import { TornEdge, UnderTear } from "@components/wintert/torn-edge";
 import type { Locale } from "@lib/i18n/routing";
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 
 import { PistePoint } from "./piste";
 import { SnowLedge } from "./snow";
-import { TornEdge, UnderTear } from "./torn-edge";
 import { TornPhoto } from "./torn-photo";
 
 export async function Pitch({ locale }: { locale: Locale }) {

@@ -1,16 +1,16 @@
+import { Cutout } from "@components/wintert/cutout";
+import { Drift } from "@components/wintert/drift";
+import { TornEdge, TornHem } from "@components/wintert/torn-edge";
 import type { Locale } from "@lib/i18n/routing";
 import { cn } from "@lib/utils";
 import { WINTERT_ARTISTS } from "@lib/wintert";
 import { getTranslations } from "next-intl/server";
 
-import { Cutout } from "./cutout";
 import { DjName } from "./dj-name";
-import { Drift } from "./drift";
 import { GlovedBeer } from "./gloved-beer";
 import { WintertPhoto } from "./photo";
 import { PistePoint } from "./piste";
 import { SnowLedge } from "./snow";
-import { TornEdge, TornHem } from "./torn-edge";
 import { TornPhoto } from "./torn-photo";
 
 const BANDS = [

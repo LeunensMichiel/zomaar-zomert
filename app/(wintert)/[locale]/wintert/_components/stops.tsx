@@ -1,15 +1,15 @@
+import { Cutout } from "@components/wintert/cutout";
+import { Drift } from "@components/wintert/drift";
 import { Snipper } from "@components/wintert/snipper";
+import { BehindTear, TornEdge } from "@components/wintert/torn-edge";
 import { WinterElement } from "@components/wintert/winter-element";
 import type { Locale } from "@lib/i18n/routing";
 import { cn } from "@lib/utils";
 import { getTranslations } from "next-intl/server";
 
-import { Cutout } from "./cutout";
-import { Drift } from "./drift";
 import { NailGame } from "./nail-game";
 import { PistePoint } from "./piste";
 import { ShotSki } from "./shot-ski";
-import { BehindTear, TornEdge } from "./torn-edge";
 import { TornPhoto } from "./torn-photo";
 
 function Stop({

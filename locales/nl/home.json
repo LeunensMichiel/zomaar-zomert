@@ -32,6 +32,12 @@
     "edition": "#ZZ{year}",
     "album": "Bekijk alle foto's"
   },
+  "wintert": {
+    "far": "Juli is nog ver.",
+    "near": "Februari niet.",
+    "body": "Eén avond après-ski in Itterbeek, met {artists}.",
+    "cta": "Naar Zomaar Wintert"
+  },
   "lineup": {
     "heading": "Line-up",
     "all": "Bekijk de volledige line-up",

@@ -32,6 +32,12 @@
     "edition": "#ZZ{year}",
     "album": "See all the photos"
   },
+  "wintert": {
+    "far": "July is ages away.",
+    "near": "February isn't.",
+    "body": "One night of après-ski in Itterbeek, with {artists}.",
+    "cta": "Go to Zomaar Wintert"
+  },
   "lineup": {
     "heading": "Line-up",
     "all": "See the full line-up",

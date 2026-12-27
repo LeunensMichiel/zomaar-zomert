@@ -1,13 +1,13 @@
+import { Cutout } from "@components/wintert/cutout";
+import { Drift } from "@components/wintert/drift";
 import { WinterPattern } from "@components/wintert/patterns";
+import { TornEdge } from "@components/wintert/torn-edge";
 import type { Locale } from "@lib/i18n/routing";
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 
 import { WintertContactForm } from "./contact-form";
-import { Cutout } from "./cutout";
-import { Drift } from "./drift";
 import { SnowLedge } from "./snow";
-import { TornEdge } from "./torn-edge";
 
 export async function Contact({
   locale,

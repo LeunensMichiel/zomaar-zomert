@@ -1,10 +1,10 @@
 import { WinterPattern } from "@components/wintert/patterns";
+import { TornEdge } from "@components/wintert/torn-edge";
 import type { Locale } from "@lib/i18n/routing";
 import { getTranslations } from "next-intl/server";
 
 import { PistePoint } from "./piste";
 import { SkiLift } from "./ski-lift";
-import { TornEdge } from "./torn-edge";
 
 const CABINS = [
   "hug",

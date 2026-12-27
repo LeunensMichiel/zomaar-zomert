@@ -1,6 +1,9 @@
 import { Button } from "@components/ui/button";
+import { Cutout } from "@components/wintert/cutout";
+import { Drift } from "@components/wintert/drift";
 import { WintertLogo } from "@components/wintert/logo";
 import { Snipper } from "@components/wintert/snipper";
+import { TornEdge } from "@components/wintert/torn-edge";
 import type { Locale } from "@lib/i18n/routing";
 import {
   getWintertDate,
@@ -11,11 +14,8 @@ import { CalendarPlus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 
-import { Cutout } from "./cutout";
-import { Drift } from "./drift";
 import { PistePoint } from "./piste";
 import { SnowText } from "./snow";
-import { TornEdge } from "./torn-edge";
 
 const slap = (delay: number) =>
   ({ "--slap-delay": `${delay}ms` }) as CSSProperties;

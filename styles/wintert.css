@@ -92,6 +92,9 @@
   }
 }
 html[data-brand="wintert"] {
+  /* Shows when the page bounces past its ends: the hero starts and the footer
+     ends in this colour. */
+  background-color: var(--color-gray-900);
   scroll-padding-top: 5rem;
 }
 html[data-brand="wintert"] :focus-visible {
@@ -148,5 +151,47 @@ html[data-brand="wintert"] [data-surface="paper"] :focus-visible {
   animation: wintert-sway 1400ms ease-in-out infinite alternate;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
+  }
+}
+
+/* Snow for one winter block on a summer page; the winter page has its own
+   engine. The layers are one tile taller than the block, so they can loop. */
+@keyframes wintert-snowfall {
+  to {
+    transform: translate3d(0, var(--tile), 0);
+  }
+}
+@utility wintert-snowfall {
+  overflow: clip;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--tile)) 0 0;
+    background-size: var(--tile) var(--tile);
+    animation: wintert-snowfall var(--fall) linear infinite;
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+  &::before {
+    --tile: 420px;
+    --fall: 26s;
+    background-image:
+      radial-gradient(circle at 12% 18%, #fff 3px, transparent 3.5px),
+      radial-gradient(circle at 64% 9%, #fff 2px, transparent 2.5px),
+      radial-gradient(circle at 83% 47%, #fff 3.5px, transparent 4px),
+      radial-gradient(circle at 37% 61%, #fff 2.5px, transparent 3px),
+      radial-gradient(circle at 71% 88%, #fff 2px, transparent 2.5px);
+  }
+  &::after {
+    --tile: 290px;
+    --fall: 34s;
+    opacity: 0.6;
+    background-image:
+      radial-gradient(circle at 24% 33%, #fff 1.5px, transparent 2px),
+      radial-gradient(circle at 78% 21%, #fff 1px, transparent 1.5px),
+      radial-gradient(circle at 51% 76%, #fff 1.5px, transparent 2px),
+      radial-gradient(circle at 9% 84%, #fff 1px, transparent 1.5px);
   }
 }
