@@ -4,7 +4,8 @@ export const WINTERT_START = new Date("2027-02-27T17:00:00+01:00");
 export const WINTERT_END = new Date("2027-02-27T23:59:59+01:00");
 export const isWintertUpcoming = (now: Date = new Date()) => now < WINTERT_END;
 export const WINTERT_ARTISTS = ["DJ Squirre", "Double-U"] as const;
-export const WINTERT_AGENDA_PATH = "/api/wintert/agenda";
+export const getWintertAgendaPath = (locale: Locale) =>
+  `/api/wintert/agenda?locale=${locale}`;
 
 const formatStart = (locale: Locale, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat(locale, {

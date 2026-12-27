@@ -410,12 +410,16 @@ export class SnowEngine {
 
   private readonly resize = () => {
     if (!this.canvas || !this.ctx) return;
-    // The large viewport, so the mobile URL bar doesn't reset the snow.
-    this.width = this.canvas.offsetWidth;
-    this.height = this.canvas.offsetHeight;
+    const { offsetWidth, offsetHeight } = this.canvas;
     const dpr = Math.min(window.devicePixelRatio, 1.5);
-    this.canvas.width = this.width * dpr;
-    this.canvas.height = this.height * dpr;
+    const width = Math.floor(offsetWidth * dpr);
+    const height = Math.floor(offsetHeight * dpr);
+    // The mobile URL bar fires resize too, but the canvas keeps its size.
+    if (this.canvas.width === width && this.canvas.height === height) return;
+    this.width = offsetWidth;
+    this.height = offsetHeight;
+    this.canvas.width = width;
+    this.canvas.height = height;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.ctx.fillStyle = "#fff";
 

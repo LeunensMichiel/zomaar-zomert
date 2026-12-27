@@ -9,8 +9,8 @@ import { TornEdge } from "@components/wintert/torn-edge";
 import type { Locale } from "@lib/i18n/routing";
 import { ZZ_MAPS_URL } from "@lib/models";
 import {
+  getWintertAgendaPath,
   getWintertDate,
-  WINTERT_AGENDA_PATH,
   WINTERT_ARTISTS,
   WINTERT_START,
 } from "@lib/wintert";
@@ -138,7 +138,7 @@ export async function Valley({ locale }: { locale: Locale }) {
                 </Button>
                 <Button
                   as="a"
-                  href={WINTERT_AGENDA_PATH}
+                  href={getWintertAgendaPath(locale)}
                   size="lg"
                   fullWidth
                   iconRight={<CalendarPlus />}

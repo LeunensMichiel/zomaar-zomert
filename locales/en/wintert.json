@@ -17,6 +17,9 @@
     "free": "Free entrance",
     "agenda": "Add to calendar"
   },
+  "calendar": {
+    "description": "Après-ski. {artists}. Free entrance."
+  },
   "pitch": {
     "line1": "Itterbeek has no mountains.",
     "line2": "Just après-ski.",

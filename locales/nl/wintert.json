@@ -17,6 +17,9 @@
     "free": "Gratis inkom",
     "agenda": "Zet in je agenda"
   },
+  "calendar": {
+    "description": "Après-ski. {artists}. Gratis inkom."
+  },
   "pitch": {
     "line1": "Itterbeek heeft geen bergen.",
     "line2": "Wel après-ski.",

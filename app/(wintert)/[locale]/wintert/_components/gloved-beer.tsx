@@ -1,3 +1,5 @@
+import { PAPER } from "./paper-stroke";
+
 const PALM =
   "M428 134L506 80C492 62 482 48 477 28C474 0 468 -30 446 -46C420 -58 376 -50 354 -30C334 -10 326 24 342 48C358 70 392 82 408 100Z";
 const BACK_OF_HAND =
@@ -12,12 +14,6 @@ const FINGERS = [
   "M450 14L342 33",
   "M442 39L355 54",
 ];
-
-const PAPER = {
-  stroke: "#ffffff",
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-} as const;
 
 const INK = {
   stroke: "var(--color-gray-900)",

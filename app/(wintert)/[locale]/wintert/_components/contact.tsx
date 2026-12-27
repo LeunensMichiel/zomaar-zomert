@@ -1,10 +1,10 @@
+import { chars } from "@components/wintert/chars";
 import { Cutout } from "@components/wintert/cutout";
 import { Drift } from "@components/wintert/drift";
 import { WinterPattern } from "@components/wintert/patterns";
 import { TornEdge } from "@components/wintert/torn-edge";
 import type { Locale } from "@lib/i18n/routing";
 import { getTranslations } from "next-intl/server";
-import type { CSSProperties } from "react";
 
 import { WintertContactForm } from "./contact-form";
 import { SnowLedge } from "./snow";
@@ -32,7 +32,7 @@ export async function Contact({
       <div className="container-wide relative grid gap-y-0 lg:grid-cols-12">
         <div className="relative z-20 lg:col-span-5 lg:pb-[calc(31vw-8rem)]">
           <h2
-            style={{ "--chars": title.length } as CSSProperties}
+            style={chars(title)}
             className="text-[min(16.4vw,calc(196vw/var(--chars)))] leading-none whitespace-nowrap md:text-[8.7vw] lg:text-[min(7.2vw,calc(81vw/var(--chars)),9rem,calc(101rem/var(--chars)))]"
           >
             {title}

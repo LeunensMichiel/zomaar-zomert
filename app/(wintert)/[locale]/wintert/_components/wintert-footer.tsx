@@ -1,28 +1,12 @@
-import { Facebook } from "@components/icons/facebook";
-import { Instagram } from "@components/icons/instagram";
-import { Spotify } from "@components/icons/spotify";
-import { Tiktok } from "@components/icons/tiktok";
-import { Youtube } from "@components/icons/youtube";
 import { LocaleSwitcher } from "@components/locale-switcher";
+import { SOCIAL_ICONS } from "@components/social-icons";
 import { WintertLogo } from "@components/wintert/logo";
 import type { Locale } from "@lib/i18n/routing";
 import { SITE_URL } from "@lib/sites";
 import { cn } from "@lib/utils";
 import { getTranslations } from "next-intl/server";
-import type { ComponentType } from "react";
 
-import type { SiteSettings, SocialNetwork } from "@/sanity/lib/queries";
-
-const SOCIALS: Record<
-  SocialNetwork,
-  { Icon: ComponentType<{ className?: string }>; label: string }
-> = {
-  instagram: { Icon: Instagram, label: "Instagram" },
-  facebook: { Icon: Facebook, label: "Facebook" },
-  spotify: { Icon: Spotify, label: "Spotify" },
-  youtube: { Icon: Youtube, label: "YouTube" },
-  tiktok: { Icon: Tiktok, label: "TikTok" },
-};
+import type { SiteSettings } from "@/sanity/lib/queries";
 
 const TILES = [
   "-rotate-3 bg-winter-purple",
@@ -47,7 +31,7 @@ export async function WintertFooter({
           <div className="flex flex-col gap-6 md:items-end">
             <ul className="flex gap-4">
               {(settings?.socials ?? []).map(({ network, url }, i) => {
-                const { Icon, label } = SOCIALS[network];
+                const { Icon, label } = SOCIAL_ICONS[network];
                 return (
                   <li key={url}>
                     <a

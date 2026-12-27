@@ -105,6 +105,8 @@ export function ShotSki() {
 
   const refill = () => {
     setEmpty(FULL);
+    // This button disappears, so its focus would get lost.
+    scope.current.querySelector("button")?.focus({ preventScroll: true });
     if (reduceMotion) return;
     void animate(
       scope.current,

@@ -6,8 +6,8 @@ import { Snipper } from "@components/wintert/snipper";
 import { TornEdge } from "@components/wintert/torn-edge";
 import type { Locale } from "@lib/i18n/routing";
 import {
+  getWintertAgendaPath,
   getWintertDate,
-  WINTERT_AGENDA_PATH,
   WINTERT_START,
 } from "@lib/wintert";
 import { CalendarPlus } from "lucide-react";
@@ -57,7 +57,7 @@ export async function Hero({ locale }: { locale: Locale }) {
 
         <Button
           as="a"
-          href={WINTERT_AGENDA_PATH}
+          href={getWintertAgendaPath(locale)}
           variant="winter-purple"
           size="lg"
           sticker

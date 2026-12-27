@@ -12,6 +12,7 @@ import { ChevronRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
+import { flushSync } from "react-dom";
 import { useForm } from "react-hook-form";
 
 import { useSnow } from "./snow";
@@ -43,6 +44,7 @@ export function WintertContactForm({
     register,
     handleSubmit,
     reset,
+    setFocus,
     formState: { errors },
   } = useForm<ContactFormValues>({
     defaultValues: { onderwerp: "Zomaar Wintert" },
@@ -96,7 +98,11 @@ export function WintertContactForm({
         <button
           type="button"
           onClick={() => {
-            setStatus("idle");
+            // The form has to be back before its first field can take focus.
+            flushSync(() => {
+              setStatus("idle");
+            });
+            setFocus("naam");
           }}
           className="font-display text-winter-purple-deep mt-5 w-fit cursor-pointer text-lg font-bold uppercase underline decoration-2 underline-offset-4 hover:text-blue-900"
         >

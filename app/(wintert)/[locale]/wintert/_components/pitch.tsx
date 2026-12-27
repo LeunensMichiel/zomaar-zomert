@@ -1,8 +1,8 @@
+import { chars } from "@components/wintert/chars";
 import { WinterPattern } from "@components/wintert/patterns";
 import { TornEdge, UnderTear } from "@components/wintert/torn-edge";
 import type { Locale } from "@lib/i18n/routing";
 import { getTranslations } from "next-intl/server";
-import type { CSSProperties } from "react";
 
 import { PistePoint } from "./piste";
 import { SnowLedge } from "./snow";
@@ -24,7 +24,7 @@ export async function Pitch({ locale }: { locale: Locale }) {
           {t("line1")}
         </h2>
         <p
-          style={{ "--chars": line2.length } as CSSProperties}
+          style={chars(line2)}
           className="font-headline relative mt-6 w-fit -rotate-2 bg-gray-900 px-[3vw] pt-[4vw] pb-[0.8vw] text-[min(16.6vw,calc(196vw/var(--chars)))] leading-none whitespace-nowrap text-yellow-400 uppercase md:-ml-[1vw] md:px-[1.8vw] md:pt-[2vw] md:pb-[0.3vw] md:text-[min(10vw,calc(134vw/var(--chars)))]"
         >
           {line2}

@@ -17,6 +17,9 @@
     "free": "Entrée gratuite",
     "agenda": "Ajouter à l'agenda"
   },
+  "calendar": {
+    "description": "Après-ski. {artists}. Entrée gratuite."
+  },
   "pitch": {
     "line1": "Itterbeek n'a pas de montagnes.",
     "line2": "On a l'après-ski.",
@@ -61,9 +64,9 @@
       "button": "Frapper le clou",
       "hint": "Enfonce le clou.",
       "done": "Enfoncé en {count, plural, one {# coup} other {# coups}}.",
-      "missed": "Espagnol!",
+      "missed": "Espagnol !",
       "best": "Ton record : {count} coups",
-      "newBest": "Nouveau record!",
+      "newBest": "Nouveau record !",
       "rounds": "Tournées à payer : {count}",
       "again": "Nouveau clou"
     }

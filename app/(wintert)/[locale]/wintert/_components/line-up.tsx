@@ -56,7 +56,7 @@ export async function LineUp({ locale }: { locale: Locale }) {
 
       <ul data-piste-tunnel="" className="relative z-20 mt-[26vw] md:mt-[8vw]">
         {WINTERT_ARTISTS.map((artist, i) => {
-          const { className, color, tear } = BANDS[i];
+          const { className, color, tear } = BANDS[i % BANDS.length];
           return (
             <li
               key={artist}

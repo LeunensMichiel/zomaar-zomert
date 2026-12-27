@@ -5,11 +5,9 @@ import { FooterStarSpin } from "@components/footer-star-spin";
 import { FOOTER_TEAR_VAR } from "@components/footer-tear-color";
 import { GrainOverlay } from "@components/grain-overlay";
 import { HotGradient } from "@components/hot-gradient";
-import { Facebook } from "@components/icons/facebook";
-import { Instagram } from "@components/icons/instagram";
-import { Youtube } from "@components/icons/youtube";
 import { LocaleSwitcher } from "@components/locale-switcher";
 import { PaperTear } from "@components/paper-tear";
+import { SOCIAL_ICONS } from "@components/social-icons";
 import { Sticker } from "@components/sticker";
 import { Link } from "@lib/i18n/navigation";
 import { ZZ_DATES } from "@lib/models";
@@ -17,8 +15,6 @@ import { cn } from "@lib/utils";
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { Spotify } from "@/components/icons/spotify";
-import { Tiktok } from "@/components/icons/tiktok";
 import { client } from "@/sanity/lib/client";
 import {
   type Partner,
@@ -27,17 +23,6 @@ import {
   type SiteSettings,
   type SocialNetwork,
 } from "@/sanity/lib/queries";
-
-const socialIconMap: Record<
-  SocialNetwork,
-  { Icon: React.ComponentType<{ className?: string }>; label: string }
-> = {
-  instagram: { Icon: Instagram, label: "Instagram" },
-  facebook: { Icon: Facebook, label: "Facebook" },
-  spotify: { Icon: Spotify, label: "Spotify" },
-  youtube: { Icon: Youtube, label: "YouTube" },
-  tiktok: { Icon: Tiktok, label: "TikTok" },
-};
 
 const socialTileMap: Record<SocialNetwork, string> = {
   instagram: "bg-pink-400 text-gray-950",
@@ -214,7 +199,7 @@ export async function Footer() {
             {socials.length > 0 && (
               <ul className="flex items-center justify-center gap-4 md:gap-6">
                 {socials.map(({ network, url }, index) => {
-                  const { Icon, label } = socialIconMap[network];
+                  const { Icon, label } = SOCIAL_ICONS[network];
                   const rotate =
                     SOCIAL_ROTATIONS[index % SOCIAL_ROTATIONS.length];
                   return (

@@ -37,7 +37,7 @@ export function TopBar({ summerUrl }: { summerUrl: string }) {
           )}
         >
           <LogoIcon aria-hidden="true" className="h-8 w-auto md:h-9" />
-          <span className="font-oswald-light text-sm leading-[1.1] uppercase md:text-base">
+          <span className="font-oswald-light text-sm leading-[1.1] uppercase max-[359px]:hidden md:text-base">
             Zomaar
             <br />
             Zomert
@@ -58,7 +58,7 @@ export function TopBar({ summerUrl }: { summerUrl: string }) {
                 key={key}
                 href={`#${key}`}
                 className={cn(
-                  "font-display px-2 py-3 text-xs leading-none font-bold tracking-wide whitespace-nowrap text-white uppercase hover:text-yellow-400 md:px-3 md:text-sm",
+                  "font-display flex h-11 items-center px-2 text-xs leading-none font-bold tracking-wide whitespace-nowrap text-white uppercase hover:text-yellow-400 md:px-3 md:text-sm",
                   key === "contact" && "max-md:hidden",
                 )}
               >
@@ -66,7 +66,10 @@ export function TopBar({ summerUrl }: { summerUrl: string }) {
               </a>
             ))}
           </nav>
-          <LocaleSwitcher className="ml-1 gap-0 border-l border-white/20 pl-1.5 md:ml-2 md:pl-2.5" />
+          <LocaleSwitcher
+            className="ml-1 gap-0 before:mr-1 before:h-5 before:w-px before:bg-white/20 md:ml-2 md:before:mr-1.5"
+            buttonClassName="h-11 min-w-9 min-[390px]:min-w-11"
+          />
         </div>
       </div>
     </header>

@@ -1,5 +1,6 @@
 import { type TearColor } from "@components/paper-tear";
 import { Button } from "@components/ui/button";
+import { chars } from "@components/wintert/chars";
 import { Cutout } from "@components/wintert/cutout";
 import { Drift } from "@components/wintert/drift";
 import { WintertLogo } from "@components/wintert/logo";
@@ -13,15 +14,12 @@ import { getWintertDate, WINTERT_ARTISTS, WINTERT_START } from "@lib/wintert";
 import { wintertFontVariables } from "@lib/wintert-fonts";
 import { ChevronRight } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
-import type { CSSProperties } from "react";
 
 type Props = {
   locale: Locale;
   /** Colour of the section below, for the torn edge. */
   nextColor: TearColor;
 };
-
-const chars = (text: string) => ({ "--chars": text.length }) as CSSProperties;
 
 export async function WintertPromo({ locale, nextColor }: Props) {
   const t = await getTranslations({ locale, namespace: "home.wintert" });

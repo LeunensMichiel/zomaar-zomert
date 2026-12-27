@@ -16,6 +16,8 @@ const LANG_CODES: Record<Locale, string> = {
 
 type Props = {
   className?: string;
+  /** Sizes the tap area without moving the underline off the letters. */
+  buttonClassName?: string;
 };
 
 /**
@@ -28,7 +30,7 @@ type Props = {
  * Replaces the older globe-icon-opens-a-dialog pattern with a single tap
  * to switch.
  */
-export function LocaleSwitcher({ className }: Props) {
+export function LocaleSwitcher({ className, buttonClassName }: Props) {
   const lang = useLocale() as Locale;
   const router = useRouter();
   const pathname = usePathname();
@@ -77,20 +79,23 @@ export function LocaleSwitcher({ className }: Props) {
             aria-pressed={isActive}
             disabled={isPending}
             className={cn(
-              "relative cursor-pointer px-1.5 py-1 transition-opacity outline-none",
+              "inline-flex cursor-pointer items-center justify-center transition-opacity outline-none",
               "focus-visible:opacity-100",
               isActive ? "opacity-100" : "opacity-50 hover:opacity-100",
+              buttonClassName,
             )}
           >
-            {LANG_CODES[lng]}
-            {isActive && (
-              <motion.span
-                layoutId={`locale-bar-${barId}`}
-                aria-hidden="true"
-                className="absolute inset-x-1 -bottom-0.5 h-px bg-yellow-400"
-                transition={{ type: "spring", duration: 0.45, bounce: 0.25 }}
-              />
-            )}
+            <span className="relative px-1.5 py-1">
+              {LANG_CODES[lng]}
+              {isActive && (
+                <motion.span
+                  layoutId={`locale-bar-${barId}`}
+                  aria-hidden="true"
+                  className="absolute inset-x-1 -bottom-0.5 h-px bg-yellow-400"
+                  transition={{ type: "spring", duration: 0.45, bounce: 0.25 }}
+                />
+              )}
+            </span>
           </button>
         );
       })}

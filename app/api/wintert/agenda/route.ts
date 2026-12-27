@@ -1,27 +1,44 @@
+import { routing } from "@lib/i18n/routing";
 import { ZZ_LATITUDE, ZZ_LONGITUDE } from "@lib/models";
 import { WINTERT_URL } from "@lib/sites";
 import { WINTERT_ARTISTS, WINTERT_END, WINTERT_START } from "@lib/wintert";
+import type { NextRequest } from "next/server";
+import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
 
 const TITLE = "Zomaar Wintert";
 const PLACE = "Sint-Anna-Pede, Itterbeek";
-const DESCRIPTION = `Après-ski. ${WINTERT_ARTISTS.join(" + ")}. Gratis.`;
 
 const toIcsDate = (date: Date) =>
   date.toISOString().replace(/[-:]|\.\d{3}/g, "");
 
-const getGoogleCalendarUrl = (start: string, end: string) => {
+const escapeIcs = (text: string) => text.replace(/[\\;,]/g, "\\$&");
+
+const getGoogleCalendarUrl = (
+  start: string,
+  end: string,
+  description: string,
+) => {
   const url = new URL("https://calendar.google.com/calendar/render");
   url.search = new URLSearchParams({
     action: "TEMPLATE",
     text: TITLE,
     dates: `${start}/${end}`,
     location: PLACE,
-    details: `${DESCRIPTION}\n${WINTERT_URL}`,
+    details: `${description}\n${WINTERT_URL}`,
   }).toString();
   return url.toString();
 };
 
-export function GET(request: Request) {
+export async function GET(request: NextRequest) {
+  const requested = request.nextUrl.searchParams.get("locale");
+  const locale = hasLocale(routing.locales, requested)
+    ? requested
+    : routing.defaultLocale;
+  const t = await getTranslations({ locale, namespace: "wintert.calendar" });
+  const description = t("description", {
+    artists: WINTERT_ARTISTS.join(" + "),
+  });
   const start = toIcsDate(WINTERT_START);
   const end = toIcsDate(WINTERT_END);
 
@@ -30,7 +47,7 @@ export function GET(request: Request) {
     return new Response(null, {
       status: 302,
       headers: {
-        Location: getGoogleCalendarUrl(start, end),
+        Location: getGoogleCalendarUrl(start, end, description),
         "Cache-Control": "private, no-store",
       },
     });
@@ -46,9 +63,9 @@ export function GET(request: Request) {
     `DTSTART:${start}`,
     `DTEND:${end}`,
     `SUMMARY:${TITLE}`,
-    `LOCATION:${PLACE.replace(",", "\\,")}`,
+    `LOCATION:${escapeIcs(PLACE)}`,
     `GEO:${ZZ_LATITUDE};${ZZ_LONGITUDE}`,
-    `DESCRIPTION:${DESCRIPTION}`,
+    `DESCRIPTION:${escapeIcs(description)}`,
     `URL:${WINTERT_URL}`,
     "END:VEVENT",
     "END:VCALENDAR",

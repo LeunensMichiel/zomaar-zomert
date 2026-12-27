@@ -6,48 +6,15 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { BeerSkier, riggedSkier } from "./beer-skier";
-import {
-  type Band,
-  bandPath,
-  pisteAt,
-  type Sample,
-  samplePiste,
-} from "./piste-geometry";
+import { type Course, measureCourse, pinShift } from "./piste-course";
+import { type Band, bandPath, pisteAt } from "./piste-geometry";
 import { useSnow } from "./snow";
 
 const CHUNK = 48;
-const DESKTOP = 1024;
 const TAPER = { edge: 5, fill: 7 } as const;
-
-type Zone = { from: number; to: number };
-
-/** A pinned stretch of the page, with the run drawn inside it. */
-type Pin = Zone & { frame: HTMLElement; holder: HTMLElement };
-
-/**
- * Heights leave out the scroll length that a pin adds: the run stands still
- * along with the photo, and doesn't change when that length is taken out.
- */
-type Course = {
-  width: number;
-  height: number;
-  points: { x: number; y: number }[];
-  samples: Sample[];
-  /** Stretches where the run is mostly covered, so it throws no snow there. */
-  tunnels: Zone[];
-  /** Stretches where the rider sits lower, to stay in view under the photos. */
-  lows: Zone[];
-  /** Where the run lies in front of the content. */
-  pin: Pin | null;
-  scale: number;
-};
 
 /** Space the rider needs above the tip, so they never slip behind a photo. */
 const RIDER = 190;
-
-/** How far a pinned frame has moved down along its holder. */
-const pinShift = ({ frame, holder }: Pick<Pin, "frame" | "holder">) =>
-  frame.getBoundingClientRect().top - holder.getBoundingClientRect().top;
 
 const bandsFor = (scale: number): readonly Band[] => [
   { offset: -21 * scale, half: 12 * scale, seed: 3 },
@@ -86,58 +53,15 @@ export function Piste() {
     let known = "";
 
     const measure = () => {
-      const box = root.getBoundingClientRect();
-      const frame = parent.querySelector<HTMLElement>("[data-piste-pin]");
-      const holder = frame?.closest<HTMLElement>("section");
-      let pin: Pin | null = null;
-      let shift = 0;
-      let extra = 0;
-      if (frame && holder) {
-        const from = holder.getBoundingClientRect().top - box.top;
-        pin = { frame, holder, from, to: from + frame.offsetHeight };
-        shift = pinShift(pin);
-        extra = holder.offsetHeight - frame.offsetHeight;
-      }
-      const runY = (el: HTMLElement, pageY: number) => {
-        if (!pin) return pageY;
-        if (pin.frame.contains(el)) return pageY - shift;
-        return pageY > pin.from + extra ? pageY - extra : pageY;
-      };
-      const height = box.height - extra;
-      const zones = (selector: string): Zone[] =>
-        [...parent.querySelectorAll<HTMLElement>(selector)].map((el) => {
-          const r = el.getBoundingClientRect();
-          return {
-            from: runY(el, r.top - box.top),
-            to: runY(el, r.bottom - box.top),
-          };
-        });
-      const points = [
-        ...parent.querySelectorAll<HTMLElement>("[data-piste-point]"),
-      ]
-        .filter((el) => el.getClientRects().length > 0)
-        .map((el) => {
-          const r = el.getBoundingClientRect();
-          return { x: r.left - box.left, y: runY(el, r.top - box.top) };
-        })
-        .filter((p) => p.y >= 0 && p.y <= height)
-        .sort((a, b) => a.y - b.y);
-      if (points.length < 2) return;
-      const key = [box.width, height, ...points.flatMap((p) => [p.x, p.y])]
+      const next = measureCourse(root, parent);
+      if (!next) return;
+      const { width, height, points } = next;
+      const key = [width, height, ...points.flatMap((p) => [p.x, p.y])]
         .map(Math.round)
         .join();
       if (key === known) return;
       known = key;
-      setCourse({
-        width: box.width,
-        height,
-        points,
-        samples: samplePiste(points),
-        tunnels: zones("[data-piste-tunnel]"),
-        lows: zones("[data-piste-low]"),
-        pin,
-        scale: box.width < DESKTOP ? 0.62 : 1,
-      });
+      setCourse(next);
     };
 
     const observer = new ResizeObserver(measure);
