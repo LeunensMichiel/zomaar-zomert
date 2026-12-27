@@ -2,11 +2,9 @@
 
 Visual language, tokens, and components for Zomaar Wintert, the small winter edition of Zomaar Zomert. Read [Design.md](Design.md) first: everything there about square corners, 2px black borders, sticker shadows, tilt, section layering, containers, spacing and motion also applies here. This file covers what is different.
 
-See every token and component at `/wintert/stijl` while running `yarn dev`. That page returns 404 in production.
-
 ## Direction
 
-Après-ski collage. Same family as summer (torn paper, halftone, big Oswald capitals), but at night and in the snow.
+Après-ski collage. Same family as summer (torn paper, halftone, big capitals), but at night and in the snow.
 
 1. **Night-blue base** with loud purple, turquoise and yellow pieces on top. Cream is the paper colour. No red, no pink.
 2. **Two-edge torn paper.** Every snipper shows a second torn edge in a contrasting colour, offset like a shadow. This is the signature; summer tears are one flat colour.
@@ -82,9 +80,18 @@ At most one gradient per section, as in summer.
 
 ### Type
 
-Oswald 700 and Open Sans, as in summer. Oswald Light is a second voice next to bold capitals ("**DILBEEK,** SINT-ANNA-PEDE"): use `font-oswald-light`.
+| Utility             | Font               | Use                                                                     |
+| ------------------- | ------------------ | ----------------------------------------------------------------------- |
+| `font-headline`     | Londrina Solid 900 | Headings and big text: hero date, DJ names, tilted strips, the ski pass |
+| `font-display`      | Oswald 700         | Buttons, navigation, form labels, facts and other small capitals        |
+| `font-oswald-light` | Oswald 300         | Second voice next to bold capitals ("**DILBEEK,** SINT-ANNA-PEDE")      |
+| `font-sans`         | Open Sans          | Body text                                                               |
 
-The light weight is its own font family, loaded by [lib/wintert-fonts.ts](lib/wintert-fonts.ts). **Don't add weight 300 to `Oswald` in `lib/fonts.ts`**: some summer text uses Oswald at weight 400, which shows as bold today and would switch to light. On a summer page, put `oswaldLightVariable` in the `className` of the winter section.
+`h1` to `h4` inside a winter scope get `font-headline` by themselves. Below about 2rem, use Oswald: Londrina 900 clogs up. Don't add `font-bold` to `font-headline`, it already sets its weight.
+
+Londrina capitals are 12% lower and 9% narrower than Oswald at the same size, so set headlines about 10% larger than you would in Oswald. They sit in the middle of their line, so a coloured strip needs hardly any extra padding at the bottom.
+
+Both winter fonts are loaded by [lib/wintert-fonts.ts](lib/wintert-fonts.ts). Oswald Light is its own font family there. **Don't add weight 300 to `Oswald` in `lib/fonts.ts`**: some summer text uses Oswald at weight 400, which shows as bold today and would switch to light. On a summer page, put `wintertFontVariables` in the `className` of the winter section; without it, headlines fall back to Oswald.
 
 ## Components
 
@@ -114,6 +121,7 @@ These are the only two variants. The iced logo from the poster is not used on th
 - `color`: any colour or gradient name above. `edge`: any colour; pick one that contrasts with both `color` and the background.
 - `patternScale` multiplies the tile, `patternRotate` turns it.
 - Size with a height utility plus `w-auto`.
+- `turn` (0, 90, 180, 270) and `mirror` change which way the shape faces. `mirror` flips left and right after the turn.
 
 | Shape    | File  | Shape       | File  |
 | -------- | ----- | ----------- | ----- |
@@ -130,6 +138,24 @@ These are the only two variants. The iced logo from the poster is not used on th
 | `slide`  | 16112 | `ski-track` | 15012 |
 
 `badge` and `ski-track` come from `bewerkte scheuren/`, the rest from `blanco scheuren/`. The overview page shows combinations based on the brand files.
+
+#### Hard sides
+
+Many shapes have straight sides. Those must run off a section or screen edge, or sit behind a tear; see the rule in [Design.md](Design.md#torn-pieces-and-cutouts-hide-the-hard-edges). `SNIPPER_HARD_SIDES` in [snipper-shapes.ts](components/wintert/snipper-shapes.ts) holds this list.
+
+| Hard sides (before `turn`) | Shapes                                                    |
+| -------------------------- | --------------------------------------------------------- |
+| none, may float            | `badge`, `blob`, `oval`, `star`                           |
+| bottom                     | `banner`, `mound`, `notch`, `peaks`, `ski-track`, `slide` |
+| left and right             | `icicle`, `strip`                                         |
+| top and right              | `corner`                                                  |
+| top and left               | `flag`                                                    |
+| bottom, left and right     | `hill`, `mountain`                                        |
+| top, left and right        | `ledge`, `step`                                           |
+| top, bottom and left       | `shard`, `slope`                                          |
+| top, bottom and right      | `bend`, `cliff`                                           |
+
+`notch` is the easiest one for a photo that grows out of a side: `turn={270}` docks right, `turn={270} mirror` docks left. Push it about 2vw past the screen edge, so its wavy end doesn't show.
 
 ### Patterns
 
@@ -175,21 +201,28 @@ In [public/assets/wintert/](public/assets/wintert/), taken from `05 Media/2026 Z
 
 ## The page
 
-[page.tsx](<app/(wintert)/[locale]/wintert/page.tsx>) is one ski run: a track is carved down the page while you scroll and ends at the ski pass with all the practical info. The top bar keeps date, place and price on screen. Date, line-up and start time live in [lib/wintert.ts](lib/wintert.ts); update them for a new edition.
+[page.tsx](<app/(wintert)/[locale]/wintert/page.tsx>) is one ski run: a track is carved down the page while you scroll and ends at the ski pass with all the practical info. Date, line-up and start time live in [lib/wintert.ts](lib/wintert.ts); update them for a new edition.
+
+**Hierarchy.** One thing leads per section. In the hero that is the logo, then the date in yellow, then time and price, then one button. Section titles stay smaller than the names, photos or objects they introduce, and body text grows with the screen (`md:text-[clamp(1.25rem,1.6vw,2.4rem)]`).
+
+**Top bar.** See-through like the summer navbar, with the ZZ mark linking to Zomaar Zomert. That link fades out after scrolling, and the other links get a dark pill behind them.
+
+**Stops.** Bar, food and après-ski are three sections with their own paper colour, so every photo has an edge to grow out of.
 
 Building blocks in [\_components/](<app/(wintert)/[locale]/wintert/_components/>):
 
-- `<SnowProvider>` lets snow fall over the page. `<SnowLedge>` collects it on the top edge of a `relative` parent, `<SnowText>` on the letters of one line of text. The pointer wipes it off.
-- `<Piste>` draws the track through every `<PistePoint>`. Place points next to text, not behind it. `data-piste-tunnel` marks a section that covers the track, `data-piste-front` one where the skier rides in front of the content. Titles differ in length per language, so check the track in all three.
-- Layers inside `<main>`: section background, paper (`z-1` to `z-5`), track (`z-10`), content (`z-20`), snow (`z-40`), top bar (`z-50`). Don't put a `z-index` on a section, or its content can't rise above the track.
-- `<TornEdge>` is the two-edge section break. `<Cutout>`, `<TornPhoto>` and `<WintertPhoto>` show the photos; `<Drift>` adds collage depth.
+- `<SnowProvider>` lets snow fall over the page. `<SnowLedge>` collects it on the top edge of a `relative` parent, `<SnowText>` on the letters of one line of text. The pointer wipes it off. Falling flakes only drift aside a little when the pointer is close; they never follow it.
+- `<Piste>` draws the track through every `<PistePoint>`. Place points next to text, not behind it. `data-piste-tunnel` marks a section that covers the track, `data-piste-low` one where the skier rides lower on the screen, so they stay in view under the gallery photos. The skier always passes behind the content. Titles differ in length per language, so check the track in all three, and hang a point inside the element it has to avoid when a percentage isn't safe. Both ends taper; the last point is covered by a pile of snow (`<SnowCap cap="ridge">`).
+- `<BeerSkier>` is the mascot, drawn as inline SVG. `riggedSkier()` returns the function that poses it (lean, tuck, poles, scarf), so scrolling never re-renders React.
+- Layers inside `<main>`: section background and paper (`z-0`), `<TornEdge>` (`z-1`), track (`z-10`), content (`z-20`), strips that lie across two sections (`z-30`), snow (`z-40`), top bar (`z-50`). Don't put a `z-index` on a section, or its content can't rise above the track. Paper that hangs below its section stays at `z-0`, so the next section covers it.
+- `<TornEdge>` is the two-edge section break, `<TornHem>` the same tear hanging under a block such as a line-up band. `<UnderTear>` lets a piece run up to the tear of the section above, instead of stopping at the seam. `<BehindTear>` does the opposite at the bottom: its cutout stays above the track, but is cut off along the section's own tear. `<Cutout>`, `<TornPhoto>` and `<WintertPhoto>` show the photos (`<TornPhoto>` takes `turn` and `mirror` too, which turn the tear and not the photo); `<Drift>` adds collage depth.
 
 Everything stands still with reduced motion, and nothing is hidden behind an animation or a game.
 
 ## Wintert inside a summer page
 
 ```tsx
-<section data-brand="wintert" className={cn("relative", oswaldLightVariable)}>
+<section data-brand="wintert" className={cn("relative", wintertFontVariables)}>
   <PaperTear edge="top" color="blue-500" />…
 </section>
 ```

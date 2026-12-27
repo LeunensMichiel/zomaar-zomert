@@ -5,12 +5,10 @@
   },
   "nav": {
     "label": "Sur cette page",
-    "top": "Retour en haut",
+    "summer": "Vers Zomaar Zomert",
     "lineup": "Line-up",
     "info": "Infos",
-    "contact": "Contact",
-    "time": "17h",
-    "free": "Gratuit"
+    "contact": "Contact"
   },
   "hero": {
     "time": "dès 17h",
@@ -57,13 +55,16 @@
       "body": "De quoi manger chaud, parce que regarder les skis des autres, ça creuse."
     },
     "apres": {
-      "title": "Après-ski",
-      "body": "Un feu, un masque de ski, une bière à la main. Skier n'est pas obligatoire."
+      "title": "Après-ski"
     },
     "nail": {
       "button": "Frapper le clou",
       "hint": "Enfonce le clou.",
       "done": "Enfoncé en {count, plural, one {# coup} other {# coups}}.",
+      "missed": "Espagnol!",
+      "best": "Ton record : {count} coups",
+      "newBest": "Nouveau record!",
+      "rounds": "Tournées à payer : {count}",
       "again": "Nouveau clou"
     }
   },
@@ -89,6 +90,8 @@
   "contact": {
     "title": "Une question ?",
     "body": "Vas-y, crie. On lit tout.",
+    "namePlaceholder": "DJ Noenkel",
+    "emailPlaceholder": "djnoenkel@example.com",
     "mail": "Ou écris à",
     "successTitle": "Message envoyé.",
     "success": "On te répond au plus vite. À bientôt sur la piste.",

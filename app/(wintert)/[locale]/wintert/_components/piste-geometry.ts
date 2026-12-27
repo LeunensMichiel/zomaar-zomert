@@ -45,21 +45,26 @@ export function samplePiste(points: readonly Point[], spacing = 9) {
   return samples;
 }
 
-/** Outline of one torn strip between two samples. */
+/** Outline of one torn strip between two samples. The run fades to a brush
+ *  tip over `taper` samples at both ends, so it never stops dead. */
 export function bandPath(
   samples: readonly Sample[],
   from: number,
   to: number,
+  tip: number,
   band: Band,
   tear: number,
+  taper: number,
 ) {
   if (to <= from) return "";
   const left: string[] = [];
   const right: string[] = [];
   for (let i = from; i <= to; i++) {
     const s = samples[i];
-    const l = band.offset - band.half - hash(i + band.seed) * tear;
-    const r = band.offset + band.half + hash(i * 1.7 + band.seed + 40) * tear;
+    const inset = Math.min(1, Math.min(i, tip - i) / taper);
+    const half = band.half * Math.sqrt(1 - (1 - inset) ** 2);
+    const l = band.offset - half - hash(i + band.seed) * tear;
+    const r = band.offset + half + hash(i * 1.7 + band.seed + 40) * tear;
     left.push(`${(s.x + s.nx * l).toFixed(1)} ${(s.y + s.ny * l).toFixed(1)}`);
     right.push(`${(s.x + s.nx * r).toFixed(1)} ${(s.y + s.ny * r).toFixed(1)}`);
   }

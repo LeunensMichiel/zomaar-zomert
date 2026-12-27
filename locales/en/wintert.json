@@ -5,12 +5,10 @@
   },
   "nav": {
     "label": "On this page",
-    "top": "Back to the top",
+    "summer": "Go to Zomaar Zomert",
     "lineup": "Line-up",
     "info": "Info",
-    "contact": "Contact",
-    "time": "5 pm",
-    "free": "Free"
+    "contact": "Contact"
   },
   "hero": {
     "time": "from 5 pm",
@@ -57,13 +55,16 @@
       "body": "Hot food for anyone who gets hungry from watching other people's skis."
     },
     "apres": {
-      "title": "Après-ski",
-      "body": "Fire lit, goggles on, beer in hand. Skiing is optional."
+      "title": "Après-ski"
     },
     "nail": {
       "button": "Hit the nail",
       "hint": "Hammer it in.",
       "done": "In with {count, plural, one {# hit} other {# hits}}.",
+      "missed": "Espagnol!",
+      "best": "Your best: {count} hits",
+      "newBest": "New personal best!",
+      "rounds": "Rounds to buy: {count}",
       "again": "New nail"
     }
   },
@@ -89,6 +90,8 @@
   "contact": {
     "title": "Questions?",
     "body": "Just shout. We read everything.",
+    "namePlaceholder": "DJ Noenkel",
+    "emailPlaceholder": "djnoenkel@example.com",
     "mail": "Or email",
     "successTitle": "Message sent.",
     "success": "We'll get back to you as soon as we can. See you on the slopes.",

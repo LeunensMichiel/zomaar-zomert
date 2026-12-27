@@ -30,14 +30,16 @@ export async function Contact({
         className="opacity-15"
       />
       <div className="container-wide relative grid gap-y-0 lg:grid-cols-12">
-        <div className="relative z-20 lg:col-span-5">
+        <div className="relative z-20 lg:col-span-5 lg:pb-[calc(31vw-8rem)]">
           <h2
             style={{ "--chars": title.length } as CSSProperties}
-            className="text-[min(17vw,calc(180vw/var(--chars)))] leading-none whitespace-nowrap md:text-[9vw] lg:text-[min(8vw,calc(76vw/var(--chars)))]"
+            className="text-[min(16.4vw,calc(196vw/var(--chars)))] leading-none whitespace-nowrap md:text-[8.7vw] lg:text-[min(7.2vw,calc(81vw/var(--chars)),9rem,calc(101rem/var(--chars)))]"
           >
             {title}
           </h2>
-          <p className="mt-3 text-xl font-semibold md:text-2xl">{t("body")}</p>
+          <p className="mt-3 text-xl font-semibold md:text-[clamp(1.25rem,1.6vw,2.4rem)]">
+            {t("body")}
+          </p>
           <Cutout
             name="shout"
             className="ml-auto h-auto w-[70vw] max-w-md scale-x-[-1] lg:hidden"
@@ -45,7 +47,7 @@ export async function Contact({
         </div>
         <div
           data-surface="paper"
-          className="shadow-sticker-lg relative z-20 rotate-[0.6deg] border-2 border-gray-900 p-5 [--color-brand-500:var(--color-winter-purple-deep)] [--color-brand-700:var(--color-winter-purple-deep)] [--color-pink-50:#ffffff] md:p-10 lg:col-span-6 lg:col-start-7"
+          className="shadow-sticker-lg relative z-20 rotate-[0.6deg] border-2 border-gray-900 p-5 [--color-brand-500:var(--color-winter-purple-deep)] [--color-brand-700:var(--color-winter-purple-deep)] [--color-gray-400:var(--color-gray-500)] [--color-pink-50:#ffffff] md:p-10 lg:col-span-7 lg:col-start-6 lg:self-center xl:col-span-6 xl:col-start-7"
         >
           <SnowLedge max={20} />
           <WintertContactForm
@@ -57,12 +59,15 @@ export async function Contact({
           />
         </div>
       </div>
-      <Drift
-        x={-18}
-        className="absolute bottom-0 left-[-3vw] z-20 w-[45vw] max-lg:hidden"
-      >
-        <Cutout name="shout" className="h-auto w-full scale-x-[-1]" />
-      </Drift>
+      {/* Hangs low so the tear hides the straight cut under the elbow. */}
+      <div className="pointer-events-none absolute inset-0 z-20 overflow-clip max-lg:hidden">
+        <Drift
+          x={-18}
+          className="absolute bottom-[-2.8vw] left-[-3vw] w-[45vw]"
+        >
+          <Cutout name="shout" className="h-auto w-full scale-x-[-1]" />
+        </Drift>
+      </div>
       <TornEdge
         tear={2}
         color="gray-900"

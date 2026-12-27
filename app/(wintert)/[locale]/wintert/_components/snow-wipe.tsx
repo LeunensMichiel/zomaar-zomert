@@ -18,6 +18,75 @@ const plough = (t: number, width: number, height: number) => {
   };
 };
 
+const STAMP = 150;
+/** How far the loose powder reaches past the brush itself. */
+const SPILL = 1.4;
+
+const stamp = (draw: (ctx: CanvasRenderingContext2D) => void) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = STAMP * 2 * SPILL;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.translate(STAMP * SPILL, STAMP * SPILL);
+    draw(ctx);
+  }
+  return canvas;
+};
+
+/** Faint, because the strokes lay many of these on top of each other. */
+const rimStamp = () =>
+  stamp((ctx) => {
+    const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, STAMP * SPILL);
+    shade.addColorStop(0.6, "rgb(150 186 206 / 0.2)");
+    shade.addColorStop(0.78, "rgb(178 206 221 / 0.09)");
+    shade.addColorStop(1, "rgb(207 224 233 / 0)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(
+      -STAMP * SPILL,
+      -STAMP * SPILL,
+      STAMP * 2 * SPILL,
+      STAMP * 2 * SPILL,
+    );
+  });
+
+/** A hole with a soft, uneven border and grains knocked loose around it. */
+const holeStamp = () =>
+  stamp((ctx) => {
+    const phase = Math.random() * Math.PI * 2;
+    // Only the shadow lands on the canvas: Safari has no `ctx.filter` blur.
+    const aside = STAMP * 4;
+    ctx.shadowColor = "#000";
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetX = aside;
+    ctx.beginPath();
+    for (let i = 0; i < 90; i++) {
+      const angle = (i / 90) * Math.PI * 2;
+      const reach =
+        STAMP *
+        (0.86 +
+          Math.sin(angle * 5 + phase) * 0.035 +
+          Math.sin(angle * 11 - phase) * 0.02 +
+          (Math.random() - 0.5) * 0.05);
+      ctx.lineTo(Math.cos(angle) * reach - aside, Math.sin(angle) * reach);
+    }
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    for (let i = 0; i < 70; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const away = Math.random() ** 2;
+      const reach = STAMP * (0.84 + away * 0.3);
+      ctx.beginPath();
+      ctx.arc(
+        Math.cos(angle) * reach,
+        Math.sin(angle) * reach,
+        (1 - away * 0.7) * (0.8 + Math.random() * 2.6),
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+    }
+  });
+
 /**
  * A photo buried under snow. Wipe it with a finger or the mouse; scrolling on
  * clears it too, so nobody misses the photo.
@@ -46,18 +115,22 @@ export function SnowWipe({
     let pointer: { x: number; y: number } | null = null;
     let alive = true;
 
+    const rim = rimStamp();
+    const holes = Array.from({ length: 5 }, holeStamp);
+
+    /** Shades the snow around the hole, then takes the snow out. */
     const brush = (x: number, y: number, radius: number) => {
+      const size = radius * 2 * SPILL;
+      const hole = holes[Math.floor(Math.random() * holes.length)];
+      ctx.globalCompositeOperation = "source-atop";
+      ctx.drawImage(rim, x - size / 2, y - size / 2, size, size);
+
       ctx.globalCompositeOperation = "destination-out";
-      ctx.beginPath();
-      for (let i = 0; i < 7; i++) {
-        const angle = (i / 7) * Math.PI * 2;
-        const wobble = radius * (0.35 + (((x + y) * (i + 3)) % 17) / 60);
-        const cx = x + Math.cos(angle) * wobble;
-        const cy = y + Math.sin(angle) * wobble;
-        ctx.moveTo(cx + radius * 0.7, cy);
-        ctx.arc(cx, cy, radius * 0.7, 0, Math.PI * 2);
-      }
-      ctx.fill();
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.random() * Math.PI * 2);
+      ctx.drawImage(hole, -size / 2, -size / 2, size, size);
+      ctx.restore();
     };
 
     const stroke = (
@@ -132,9 +205,9 @@ export function SnowWipe({
       const lines: string[] = [];
       const narrow = width < 768;
       const max = width * 0.88;
-      let size = narrow ? width * 0.27 : Math.min(width * 0.155, height * 0.34);
+      let size = narrow ? width * 0.295 : Math.min(width * 0.17, height * 0.37);
       for (const word of words) {
-        ctx.font = `700 ${size}px ${family}`;
+        ctx.font = `900 ${size}px ${family}`;
         const previous = lines.at(-1);
         const joined = previous ? `${previous} ${word}` : word;
         if (previous && ctx.measureText(joined).width < max) {
@@ -143,11 +216,11 @@ export function SnowWipe({
       }
       const widest = Math.max(...lines.map((l) => ctx.measureText(l).width));
       if (widest > max) size *= max / widest;
-      ctx.font = `700 ${size}px ${family}`;
+      ctx.font = `900 ${size}px ${family}`;
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
       lines.forEach((line, i) => {
-        const y = height / 2 + (i - (lines.length - 1) / 2) * size * 1.02;
+        const y = height / 2 + (i - (lines.length - 1) / 2) * size * 0.94;
         ctx.fillStyle = "#b9d3e2";
         ctx.fillText(line, width / 2, y - size * 0.03);
         ctx.fillStyle = "#193d6b";
@@ -167,9 +240,10 @@ export function SnowWipe({
       const t = Math.max(0, Math.min(1, (progress - 0.22) / 0.55));
       if (t <= done) return;
       ploughTo(t);
+      if (t === 1) canvas.style.opacity = "0";
       const tip = plough(t, width, height);
       const view = canvas.getBoundingClientRect();
-      snow.burst(view.left + tip.x, view.top + tip.y, 5, 0, -120, 260);
+      snow.burst(view.left + tip.x, view.top + tip.y, 3, 0, -60, 160);
     };
 
     const onPointer = (event: PointerEvent) => {
@@ -184,10 +258,10 @@ export function SnowWipe({
         snow.burst(
           event.clientX,
           event.clientY,
-          3,
-          (at.x - pointer.x) * 6,
-          -60,
-          150,
+          1,
+          (at.x - pointer.x) * 2,
+          -10,
+          60,
         );
       }
       pointer = at;
@@ -225,7 +299,7 @@ export function SnowWipe({
         <canvas
           ref={canvasRef}
           aria-hidden="true"
-          className="font-display absolute inset-0 size-full cursor-grab touch-pan-y motion-reduce:hidden"
+          className="font-headline absolute inset-0 size-full cursor-grab touch-pan-y transition-opacity duration-700 motion-reduce:hidden"
         />
       </div>
     </div>

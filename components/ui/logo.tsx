@@ -4,6 +4,8 @@ import { Link } from "@lib/i18n/navigation";
 import { cn } from "@lib/utils";
 import { type ComponentProps } from "react";
 
+import { LogoIcon } from "./logo-icon";
+
 type LogoProps = {
   className?: string;
   variant?: "icon" | "full";
@@ -22,24 +24,7 @@ export function Logo({ className, variant = "icon", ...props }: LogoProps) {
         aria-label="Home"
         className="text-current hover:text-current"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 252.4 482.5"
-          tabIndex={0}
-          className={sharedClass}
-          {...props}
-        >
-          <g>
-            <path
-              fill="currentColor"
-              d="M11.5,471.8c-17.9-83.4,16-150.4,24.8-223.2c1.2-9.9-1.6-22,0-31.9c4.7-28.3,15.9-71.3,21.2-109.8 c1.9-13.4,18.7-42.2-7.1-46.1c-17.8,1.1-8.3,29.5-10.6,46.1c-17.1,1.1-14.4,3.6-35.4,3.5c-5-30.3-5.1-80.9-3.6-106.3 c27.5-8,69.4-1.4,102.7-3.5c8,149.1-38.9,272.4-49.6,414.5c10-2.9,9.2,5,17.7,3.5c15.5-8.6-3.9-36.3,7.1-53.1h35.4 c11.4,26.4,5.7,69.8,7.1,106.3C97.4,483.3,43.7,474.3,11.5,471.8"
-            />
-            <path
-              fill="currentColor"
-              d="M148.6,478.8c-10.3-87.5,3.4-174,21.2-248c3.6-14.8,12.7-72.4,14.2-88.6c1.2-13.1,6.6-30,7.1-46 c0.3-10.2,12-32.7-10.6-31.9c-15.3,2.4-3.3,32.2-7.1,46.1c-9.3,3.7-21.8,4.2-35.4,3.5c-5.3-31.3-7-66.2-7.1-102.7 c30.5-7.3,74.7-0.9,106.3-7.1c12.6,73.2-7.6,137.6-17.7,219.6c-8.1,65.8-26.5,130.5-31.9,194.8h24.8c9.5-8.8-8.4-34.4,3.5-46.1 c2.5-4.5,6.6-3.3,10.9-1.7c5.2,2,11-1.6,15.2-0.5c4.2,1.1,7.6,16.9,9.1,30c3.2,26.7-0.5,61-3.4,82 C212.2,478.1,182.3,487.2,148.6,478.8"
-            />
-          </g>
-        </svg>
+        <LogoIcon tabIndex={0} className={sharedClass} {...props} />
       </Link>
     );
   }

@@ -1,67 +1,68 @@
+"use client";
+
 import { LocaleSwitcher } from "@components/locale-switcher";
-import { Sticker } from "@components/sticker";
-import { WintertLogo } from "@components/wintert/logo";
-import type { Locale } from "@lib/i18n/routing";
-import { getWintertDate, WINTERT_START } from "@lib/wintert";
-import { getTranslations } from "next-intl/server";
+import { LogoIcon } from "@components/ui/logo-icon";
+import { cn } from "@lib/utils";
+import { useMotionValueEvent, useScroll } from "motion/react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 
-import { TornStrip } from "./torn-edge";
+const LINKS = ["lineup", "info", "contact"] as const;
 
-const linkClass =
-  "font-display py-2 text-sm font-bold whitespace-nowrap text-white uppercase hover:text-yellow-400 md:text-base";
-
-/** Date, place and price stay on screen the whole way down. */
-export async function TopBar({ locale }: { locale: Locale }) {
-  const t = await getTranslations({ locale, namespace: "wintert.nav" });
-  const place = await getTranslations({ locale, namespace: "wintert.hero" });
-  const date = getWintertDate(locale);
+/** Behaves like the summer navbar: see-through, then a small dark pill. */
+export function TopBar({ summerUrl }: { summerUrl: string }) {
+  const t = useTranslations("wintert.nav");
+  const [scrolled, setScrolled] = useState(false);
+  const { scrollY } = useScroll();
+  useMotionValueEvent(scrollY, "change", (y) => {
+    setScrolled(y > 24);
+  });
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-gray-900 text-white">
-      <div className="container-wide flex h-14 items-center gap-2.5 md:h-16 md:gap-6">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)] text-white">
+      <div className="container-wide flex h-16 items-center justify-between md:h-20">
         <a
-          href="#top"
-          aria-label={t("top")}
-          className="shrink-0 text-white hover:text-white"
+          href={summerUrl}
+          aria-label={t("summer")}
+          inert={scrolled}
+          className={cn(
+            "flex items-center gap-2.5 text-white transition-opacity duration-300 hover:text-yellow-400",
+            scrolled ? "opacity-0" : "pointer-events-auto",
+          )}
         >
-          <WintertLogo variant="mark" className="h-9 w-auto md:h-10" />
-        </a>
-        <p className="font-display text-sm leading-tight font-bold uppercase md:text-xl">
-          <time dateTime={WINTERT_START.toISOString()}>
-            {date.short} · {t("time")}
-          </time>
-          <span className="font-oswald-light block md:ml-3 md:inline">
-            {place("place")}
+          <LogoIcon aria-hidden="true" className="h-8 w-auto md:h-9" />
+          <span className="font-oswald-light text-sm leading-[1.1] uppercase md:text-base">
+            Zomaar
+            <br />
+            Zomert
           </span>
-        </p>
-        <Sticker
-          size="xs"
-          rotate={-3}
-          className="border-yellow-400 shadow-none md:px-3 md:py-1.5 md:text-base md:shadow-none"
+        </a>
+
+        <div
+          className={cn(
+            "pointer-events-auto -mr-3 flex items-center rounded-full border px-3 transition-colors duration-300 md:px-4",
+            scrolled
+              ? "border-white/15 bg-gray-900/85 backdrop-blur-md"
+              : "border-transparent",
+          )}
         >
-          {t("free")}
-        </Sticker>
-        <nav
-          aria-label={t("label")}
-          className="ml-auto flex items-center gap-3 md:gap-7"
-        >
-          <a href="#lineup" className={linkClass}>
-            {t("lineup")}
-          </a>
-          <a href="#info" className={linkClass}>
-            {t("info")}
-          </a>
-          <a href="#contact" className={`${linkClass} max-md:hidden`}>
-            {t("contact")}
-          </a>
-        </nav>
-        <LocaleSwitcher className="gap-0 max-md:hidden" />
+          <nav aria-label={t("label")} className="flex items-center">
+            {LINKS.map((key) => (
+              <a
+                key={key}
+                href={`#${key}`}
+                className={cn(
+                  "font-display px-2 py-3 text-xs leading-none font-bold tracking-wide whitespace-nowrap text-white uppercase hover:text-yellow-400 md:px-3 md:text-sm",
+                  key === "contact" && "max-md:hidden",
+                )}
+              >
+                {t(key)}
+              </a>
+            ))}
+          </nav>
+          <LocaleSwitcher className="ml-1 gap-0 border-l border-white/20 pl-1.5 md:ml-2 md:pl-2.5" />
+        </div>
       </div>
-      <TornStrip
-        tear={4}
-        color="gray-900"
-        className="top-full -mt-px h-2.5 scale-y-[-1] md:h-4"
-      />
     </header>
   );
 }

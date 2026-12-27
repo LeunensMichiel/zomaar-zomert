@@ -1,6 +1,7 @@
 import type { Locale } from "@lib/i18n/routing";
 
 export const WINTERT_START = new Date("2027-02-27T17:00:00+01:00");
+export const WINTERT_END = new Date("2027-02-27T23:59:59+01:00");
 export const WINTERT_ARTISTS = ["DJ Squirre", "Double-U"] as const;
 export const WINTERT_AGENDA_PATH = "/api/wintert/agenda";
 
@@ -14,10 +15,6 @@ export const getWintertDate = (locale: Locale) => ({
   day: formatStart(locale, { day: "numeric" }),
   month: formatStart(locale, { month: "long" }),
   weekday: formatStart(locale, { weekday: "long" }),
-  short: formatStart(locale, { day: "numeric", month: "short" }).replace(
-    ".",
-    "",
-  ),
   full: formatStart(locale, {
     weekday: "long",
     day: "numeric",

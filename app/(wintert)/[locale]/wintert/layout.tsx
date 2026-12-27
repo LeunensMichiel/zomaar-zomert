@@ -4,7 +4,7 @@ import { fontVariables } from "@lib/fonts";
 import { type Locale, routing } from "@lib/i18n/routing";
 import { WINTERT_URL } from "@lib/sites";
 import { getWintertDate } from "@lib/wintert";
-import { oswaldLightVariable } from "@lib/wintert-fonts";
+import { wintertFontVariables } from "@lib/wintert-fonts";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
@@ -64,7 +64,7 @@ export default async function WintertLayout({ children, params }: Props) {
       lang={locale}
       data-brand="wintert"
       data-scroll-behavior="smooth"
-      className={`${fontVariables} ${oswaldLightVariable}`}
+      className={`${fontVariables} ${wintertFontVariables}`}
     >
       <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>

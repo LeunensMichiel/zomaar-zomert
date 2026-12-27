@@ -5,12 +5,10 @@
   },
   "nav": {
     "label": "Op deze pagina",
-    "top": "Terug naar boven",
+    "summer": "Naar Zomaar Zomert",
     "lineup": "Line-up",
     "info": "Info",
-    "contact": "Contact",
-    "time": "17u",
-    "free": "Gratis"
+    "contact": "Contact"
   },
   "hero": {
     "time": "vanaf 17u",
@@ -57,13 +55,16 @@
       "body": "Warm eten. Want van naar ski's kijken krijg je honger."
     },
     "apres": {
-      "title": "Après-ski",
-      "body": "Vuurtje aan, skibril op, pint in de hand. Skiën hoeft niet."
+      "title": "Après-ski"
     },
     "nail": {
       "button": "Sla op de nagel",
       "hint": "Sla de nagel erin.",
       "done": "Erin in {count, plural, one {# slag} other {# slagen}}.",
+      "missed": "Espagnol!",
+      "best": "Jouw record: {count} slagen",
+      "newBest": "Nieuw record!",
+      "rounds": "Rondjes trakteren: {count}",
       "again": "Nieuwe nagel"
     }
   },
@@ -89,6 +90,8 @@
   "contact": {
     "title": "Vraagske?",
     "body": "Roep maar. We lezen alles.",
+    "namePlaceholder": "DJ Noenkel",
+    "emailPlaceholder": "djnoenkel@example.com",
     "mail": "Of mail naar",
     "successTitle": "Bericht verstuurd.",
     "success": "We komen zo snel mogelijk bij je terug. Tot op de piste.",

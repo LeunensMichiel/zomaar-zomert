@@ -89,7 +89,7 @@ export function WintertContactForm({
         >
           {successArt}
         </motion.div>
-        <p className="font-display mt-6 text-4xl leading-none font-bold uppercase md:text-5xl">
+        <p className="font-headline mt-6 text-[2.5rem] leading-none uppercase md:text-[3.3rem]">
           {t("successTitle")}
         </p>
         <p className="mt-3 max-w-[36ch] text-lg">{t("success")}</p>
@@ -122,31 +122,39 @@ export function WintertContactForm({
         Don&apos;t fill this out if you&apos;re human:
         <input name="bot-field" tabIndex={-1} />
       </label>
+      <Input
+        label={tForm("name.label")}
+        type="text"
+        autoComplete="name"
+        placeholder={t("namePlaceholder")}
+        error={errors.naam}
+        {...register("naam", { required: tForm("name.error") })}
+      />
       <div className="grid gap-3 md:grid-cols-2 md:gap-5">
-        <Input
-          label={tForm("name.label")}
-          type="text"
-          autoComplete="name"
-          placeholder={tForm("name.placeholder")}
-          error={errors.naam}
-          {...register("naam", { required: tForm("name.error") })}
-        />
         <Input
           label={tForm("email.label")}
           type="email"
           autoComplete="email"
-          placeholder={tForm("email.placeholder")}
+          placeholder={t("emailPlaceholder")}
           error={errors.email}
           {...register("email", {
             required: tForm("email.error"),
             pattern: { value: EMAIL, message: tForm("email.error") },
           })}
         />
+        <Input
+          label={tForm("phone.label")}
+          type="tel"
+          autoComplete="tel"
+          placeholder={tForm("phone.placeholder")}
+          {...register("telefoon")}
+        />
       </div>
       <Textarea
         label={tForm("message.label")}
         placeholder={tForm("message.placeholder")}
         error={errors.bericht}
+        className="lg:min-h-[clamp(10rem,12vw,15rem)]"
         {...register("bericht", { required: tForm("message.error") })}
       />
 
@@ -159,7 +167,7 @@ export function WintertContactForm({
           className="relative grid border-2 border-gray-900 bg-yellow-400 md:grid-cols-[1fr_13rem]"
         >
           <div className="p-5">
-            <p className="font-display text-3xl leading-none font-bold uppercase">
+            <p className="font-headline text-[2rem] leading-none uppercase">
               {t("errorTitle")}
             </p>
             <p className="mt-2 text-base">{t("error")}</p>

@@ -1,5 +1,5 @@
-import { WinterElement } from "@components/wintert/winter-element";
 import type { Locale } from "@lib/i18n/routing";
+import { SITE_URL } from "@lib/sites";
 import { setRequestLocale } from "next-intl/server";
 
 import { client } from "@/sanity/lib/client";
@@ -33,7 +33,7 @@ export default async function WintertPage({ params }: Props) {
 
   return (
     <SnowProvider>
-      <TopBar locale={locale} />
+      <TopBar summerUrl={SITE_URL} />
       {/* No z-index on the sections: the piste runs over their backgrounds
           (z-10) and under their content (z-20). */}
       <main className="relative">
@@ -45,17 +45,7 @@ export default async function WintertPage({ params }: Props) {
         <Reveal locale={locale} />
         <Valley locale={locale} />
         <Contact locale={locale} email={settings?.contactEmail} />
-        <Piste
-          rider={
-            <div className="relative">
-              <WinterElement name="beer-mug" className="h-auto w-full" />
-              <WinterElement
-                name="goggles"
-                className="absolute top-[30%] left-[-10%] h-auto w-[96%]"
-              />
-            </div>
-          }
-        />
+        <Piste />
       </main>
       <WintertFooter locale={locale} settings={settings} />
     </SnowProvider>

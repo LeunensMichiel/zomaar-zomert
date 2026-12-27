@@ -1,169 +1,193 @@
 import { Snipper } from "@components/wintert/snipper";
 import { WinterElement } from "@components/wintert/winter-element";
 import type { Locale } from "@lib/i18n/routing";
+import { cn } from "@lib/utils";
 import { getTranslations } from "next-intl/server";
-import type { CSSProperties } from "react";
 
 import { Cutout } from "./cutout";
 import { Drift } from "./drift";
 import { NailGame } from "./nail-game";
 import { PistePoint } from "./piste";
 import { ShotSki } from "./shot-ski";
-import { TornEdge } from "./torn-edge";
+import { BehindTear, TornEdge } from "./torn-edge";
 import { TornPhoto } from "./torn-photo";
 
-const bodyClass = "mt-4 max-w-[min(32ch,76vw)] text-lg md:text-xl";
-
-// Scaled by length, because "Bar à genièvre" is much longer than "Jeneverbar".
-function StopTitle({ children }: { children: string }) {
+function Stop({
+  title,
+  body,
+  className,
+}: {
+  title: string;
+  body: string;
+  className?: string;
+}) {
   return (
-    <h3
-      style={{ "--chars": children.length } as CSSProperties}
-      className="text-[min(13vw,calc(145vw/var(--chars)))] leading-none whitespace-nowrap md:text-[5.6vw] lg:text-[min(6.4vw,calc(80vw/var(--chars)))]"
-    >
-      {children}
-    </h3>
+    <div className={cn("relative z-20", className)}>
+      <h3 className="text-[10.4vw] leading-none md:text-[4.7vw]">{title}</h3>
+      <p className="mt-3 max-w-[34ch] text-lg md:mt-5 md:text-[clamp(1.25rem,1.6vw,2.4rem)]">
+        {body}
+      </p>
+    </div>
   );
 }
 
+/** Three stops, each with its own paper, so every collage has a torn edge to
+ *  grow out of. */
 export async function Stops({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "wintert.stops" });
 
   return (
-    <section
-      data-surface="paper"
-      className="relative pt-16 pb-40 md:pt-28 md:pb-72"
-    >
-      <div className="container-wide">
-        <h2 className="relative z-20 text-[14.5vw] leading-none md:text-[9vw]">
-          {t("title")}
-        </h2>
-
-        <div className="mt-10 grid items-end gap-y-20 md:mt-16 md:grid-cols-12">
-          <div className="relative md:z-20 md:col-span-6">
-            <Snipper
-              shape="badge"
-              color="turquoise"
-              edge="ink"
-              pattern="confetti"
-              patternScale={0.7}
-              className="absolute bottom-[4%] left-[-6%] h-auto w-[104%] md:w-[96%]"
-            />
-            <Drift y={16} className="relative z-10 ml-[8%] w-[74%] md:w-[70%]">
-              {/* Cropped, so the photo stops behind the paper bar. */}
-              <div className="aspect-[708/800] overflow-clip">
-                <Cutout name="bottles" className="h-auto w-full" />
-              </div>
-            </Drift>
-            {/* The photo stops at his sleeve; this paper hides the cut. */}
-            <Snipper
-              shape="icicle"
-              color="yellow"
-              edge="ink"
-              pattern="halftone"
-              rotate={8}
-              className="absolute bottom-[2%] left-[74%] z-10 h-[56%] w-auto md:left-[71%]"
-            />
-            <Snipper
-              shape="ledge"
-              color="purple"
-              edge="yellow"
-              pattern="crosses"
-              rotate={-2}
-              className="absolute bottom-[-13%] left-[-7%] z-20 h-auto w-[106%] scale-x-[-1] md:w-[98%]"
-            />
-            <TornPhoto
-              shape="notch"
-              name="pour"
-              edge="ink"
-              rotate={5}
-              sizes="(max-width: 767px) 48vw, 24vw"
-              className="absolute right-[-4%] bottom-[-14%] z-20 w-[50%] md:w-[48%]"
-            />
-            <PistePoint className="top-[24%] left-[95%] md:top-[10%] md:left-[102%]" />
-            <PistePoint className="top-[90%] left-[94%] md:top-[74%] md:left-[102%]" />
-          </div>
-          <div className="relative z-20 md:col-span-5 md:col-start-8 md:pb-10">
-            <StopTitle>{t("bar.title")}</StopTitle>
-            <p className={bodyClass}>{t("bar.body")}</p>
-            <ShotSki />
-          </div>
+    <>
+      <section
+        data-surface="paper"
+        className="relative pt-14 md:pt-24 md:pb-[13vw]"
+      >
+        <div className="container-wide">
+          <h2 className="relative z-20 text-[15.4vw] leading-none md:text-[8.8vw]">
+            {t("title")}
+          </h2>
+          <Stop
+            title={t("bar.title")}
+            body={t("bar.body")}
+            className="mt-10 max-md:pr-[14vw] md:mt-[5vw] md:w-[44vw]"
+          />
+        </div>
+        <div className="relative z-20 mt-10 w-[80vw] md:mt-[4vw] md:w-[46vw]">
+          <ShotSki />
+          <PistePoint className="-top-4 left-[115%] md:hidden" />
         </div>
 
-        <div className="mt-24 grid items-center gap-y-8 md:mt-40 md:grid-cols-12">
-          <div className="relative z-20 max-md:order-2 md:col-span-4">
-            <StopTitle>{t("food.title")}</StopTitle>
-            <p className={bodyClass}>{t("food.body")}</p>
-          </div>
-          <div className="relative aspect-[10/9] md:col-span-8 md:aspect-[16/11]">
-            <TornPhoto
-              shape="step"
-              name="chalet"
-              edge="purple"
-              rotate={2}
-              sizes="(max-width: 767px) 90vw, 50vw"
-              className="absolute top-0 right-[-4%] z-20 w-[82%] md:w-[74%]"
-            />
+        {/* His cut-off sleeve leaves the screen, his waist goes behind the
+            tear. */}
+        <div className="relative ml-auto h-[104vw] w-full max-md:mt-14 md:absolute md:right-0 md:bottom-0 md:h-[60vw] md:w-[52vw]">
+          <PistePoint className="top-[14vw] left-[9%] md:hidden" />
+          <Snipper
+            shape="badge"
+            color="turquoise"
+            edge="ink"
+            pattern="confetti"
+            patternScale={0.7}
+            className="absolute right-[-16vw] bottom-[4vw] z-0 h-auto w-[98vw] md:right-[-7vw] md:bottom-[5vw] md:w-[51vw]"
+          />
+          <Drift
+            y={16}
+            className="absolute right-[-1vw] bottom-[-6vw] z-0 w-[72vw] md:bottom-[-5vw] md:w-[41vw]"
+          >
+            <Cutout name="bottles" className="h-auto w-full" />
+          </Drift>
+        </div>
+
+        <TornEdge tear={2} color="yellow-400" edge="winter-purple" />
+        <PistePoint className="top-[2%] left-[80%] md:top-[4%] md:left-[70%]" />
+        <PistePoint className="top-[46%] left-[52%] max-md:hidden" />
+        <PistePoint className="top-[94%] left-[9%] md:left-[50%]" />
+      </section>
+
+      <section className="relative bg-yellow-400 pt-14 text-gray-900 md:pt-[6vw]">
+        <div className="container-wide md:flex md:justify-end">
+          <Stop
+            title={t("food.title")}
+            body={t("food.body")}
+            className="max-md:ml-[16vw] md:w-[36vw]"
+          />
+        </div>
+        <div className="relative h-[118vw] md:h-[40vw]">
+          <PistePoint className="-top-4 left-[8%] md:hidden" />
+          <PistePoint className="top-[48vw] left-[84%] md:hidden" />
+          <TornPhoto
+            shape="notch"
+            turn={270}
+            mirror
+            name="chalet"
+            edge="purple"
+            sizes="(max-width: 767px) 150vw, 90vw"
+            className="absolute bottom-[-4vw] left-[-2vw] z-0 w-[72vw] md:bottom-[-3vw] md:w-[39vw]"
+          />
+          <Drift
+            x={-18}
+            rotate={4}
+            className="absolute top-[4vw] right-[-8vw] z-20 w-[72vw] md:top-auto md:right-[-3vw] md:bottom-[7vw] md:w-[46vw]"
+          >
+            <Cutout name="hotdog" className="h-auto w-full" />
+          </Drift>
+        </div>
+
+        {/* She orders the hotdog, vouchers at the ready. */}
+        <BehindTear tear={7}>
+          <Drift
+            y={12}
+            className="absolute bottom-0 left-[14vw] w-[66vw] md:left-[18vw] md:w-[36vw]"
+          >
+            <Cutout name="vouchers" className="h-auto w-full" />
+          </Drift>
+        </BehindTear>
+
+        <TornEdge tear={7} color="blue-900" edge="winter-turquoise" />
+        <PistePoint className="top-[18%] left-[50%] max-md:hidden" />
+        <PistePoint className="top-[60%] left-[46%] max-md:hidden" />
+        <PistePoint className="top-[96%] left-[88%] md:top-[96%] md:left-[52%]" />
+      </section>
+
+      <section className="relative bg-blue-900 pt-14 text-white md:min-h-[53vw] md:pt-[6vw] md:pb-[10vw]">
+        <div className="w-fit px-6 md:px-[4vw]">
+          <NailGame
+            title={
+              <h3 className="text-[9.5vw] leading-none md:text-[4.2vw]">
+                {t("apres.title")}
+              </h3>
+            }
+            log={<WinterElement name="log" className="h-auto w-full" />}
+            hammer={<WinterElement name="hammer" className="h-auto w-full" />}
+          />
+        </div>
+        <div className="relative h-[116vw] max-md:mt-6 md:absolute md:right-0 md:bottom-0 md:h-full md:w-[56vw]">
+          <TornPhoto
+            shape="notch"
+            turn={270}
+            name="fire"
+            edge="yellow"
+            sizes="(max-width: 767px) 150vw, 90vw"
+            className="absolute right-[-2vw] bottom-[-6vw] z-20 w-[72vw] md:bottom-[-4vw] md:w-[31vw]"
+          />
+          <Drift
+            y={26}
+            rotate={2}
+            className="absolute bottom-[15vw] left-[4vw] z-20 w-[48vw] md:right-[20vw] md:bottom-[8.5vw] md:left-auto md:w-[17vw]"
+          >
             <TornPhoto
               shape="blob"
-              name="pan"
-              edge="turquoise"
-              rotate={-5}
-              sizes="(max-width: 767px) 46vw, 26vw"
-              className="absolute bottom-0 left-[-3%] z-20 w-[46%] md:left-[4%] md:w-[36%]"
-            />
-            <Drift
-              x={-22}
-              rotate={5}
-              className="absolute right-[-4%] bottom-[2%] z-20 w-[66%] md:right-[4%] md:w-[54%]"
-            >
-              <Cutout name="hotdog" className="h-auto w-full" />
-            </Drift>
-            <PistePoint className="top-0 left-[94%] md:top-[14%] md:left-[10%]" />
-            <PistePoint className="top-[56%] left-[34%] md:hidden" />
-            <PistePoint className="top-[98%] left-[94%] md:top-[98%] md:left-[34%]" />
-          </div>
-        </div>
-
-        <div className="mt-24 grid items-center gap-y-12 md:mt-40 md:grid-cols-12">
-          <div className="relative aspect-[7/6] md:col-span-6">
-            <TornPhoto
-              shape="shard"
-              name="fire"
-              edge="ink"
-              rotate={-3}
-              sizes="(max-width: 767px) 84vw, 44vw"
-              className="absolute top-0 left-[-6%] z-20 w-[88%]"
-            />
-            <TornPhoto
-              shape="notch"
               name="barrel"
-              edge="yellow"
-              rotate={4}
-              sizes="(max-width: 767px) 52vw, 28vw"
-              className="absolute right-[-4%] bottom-0 z-20 w-[54%] md:right-[9%]"
+              edge="turquoise"
+              rotate={-4}
+              sizes="(max-width: 767px) 72vw, 36vw"
             />
-            <PistePoint className="top-[4%] left-[93%] md:top-[4%] md:left-[86%]" />
-            <PistePoint className="top-[98%] left-[95%] md:top-[84%] md:left-[101%]" />
-          </div>
-          <div className="relative z-20 md:col-span-6 md:pl-[6vw]">
-            <StopTitle>{t("apres.title")}</StopTitle>
-            <p className={bodyClass}>{t("apres.body")}</p>
-            <div className="mt-4 flex justify-center md:justify-start">
-              <NailGame
-                log={<WinterElement name="log" className="h-auto w-full" />}
-                hammer={
-                  <WinterElement name="hammer" className="h-auto w-full" />
-                }
-              />
-            </div>
-          </div>
+          </Drift>
+          <Drift
+            y={14}
+            className="absolute top-0 left-[3vw] z-20 w-[84vw] md:top-auto md:right-[2.5vw] md:bottom-[21.5vw] md:left-auto md:w-[31vw]"
+          >
+            <TornPhoto
+              shape="oval"
+              turn={90}
+              mirror
+              name="nails"
+              edge="purple"
+              rotate={3}
+              sizes="(max-width: 767px) 84vw, 31vw"
+            />
+          </Drift>
         </div>
-      </div>
 
-      <TornEdge tear={6} color="white" edge="blue-500" className="z-30" />
-      <PistePoint className="top-[1%] left-[91%] md:top-[4%] md:left-[70%]" />
-      <PistePoint className="top-[97%] left-[88%] md:top-[95%] md:left-[56%]" />
-    </section>
+        <TornEdge
+          tear={6}
+          color="white"
+          edge="winter-turquoise"
+          className="z-30"
+        />
+        <PistePoint className="top-[8%] left-[92%] md:top-[14%] md:left-[60%]" />
+        <PistePoint className="top-[60%] left-[90%] md:top-[56%] md:left-[59.5%]" />
+        <PistePoint className="top-[98%] left-[72%] md:top-[98%] md:left-[52%]" />
+      </section>
+    </>
   );
 }

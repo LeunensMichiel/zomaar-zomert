@@ -129,6 +129,16 @@ Inlines the torn-paper paths from [tear-paths.ts](components/tear-paths.ts) so `
 
 Pass the **adjacent** section's colour: `edge="bottom"` takes the colour of the section below, `edge="top"` the colour of the section above. Override the anchor through `className` when the tear must hang outside its parent (`top-auto bottom-full`, or `bottom-auto` with a custom `top`).
 
+### Torn pieces and cutouts: hide the hard edges
+
+Some torn pieces ("snippers"), photos and cutouts have one or more straight sides, because the paper or the photo simply stopped there. A straight side must never be visible in the middle of a section.
+
+- **Do:** rotate, mirror and scale the piece so every straight side runs off a section or screen edge, or disappears behind a tear or another piece. It should look as if it grows out of that edge.
+- **Don't:** let it float with a straight side in view, not even behind text.
+- Only pieces that are torn all the way round can go anywhere.
+
+This holds for both brands. The straight sides of every winter shape are listed in [Design.wintert.md](Design.wintert.md#hard-sides).
+
 ### Server-only primitives in client trees
 
 `<Doodle>` and `<PaperTear>` can't be imported from `'use client'` files. Render them in `page.tsx` and pass them through as `children` or a named ReactNode prop (`topTear`, `bottomTear`, …). See [/line-up/page.tsx](<app/(site)/[locale]/line-up/page.tsx>). Last resort: `<Image src="/assets/doodles/{shape}.svg">`, losing per-layer theming.

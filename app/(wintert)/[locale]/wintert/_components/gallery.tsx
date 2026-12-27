@@ -23,7 +23,7 @@ export async function Gallery({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "wintert.lift" });
 
   return (
-    <section data-piste-front="" className="relative bg-blue-500">
+    <section data-piste-low="" className="relative bg-blue-500">
       <WinterPattern
         pattern="grid"
         patternColor="navy"
@@ -37,8 +37,8 @@ export async function Gallery({ locale }: { locale: Locale }) {
       />
       <div className="h-[14vw]" />
       <TornEdge tear={2} color="winter-cream" edge="winter-purple" />
-      <PistePoint className="top-[30%] left-[34%]" />
-      <PistePoint className="top-[62%] left-[70%]" />
+      <PistePoint className="top-[24%] left-[78%] md:left-[66%]" />
+      <PistePoint className="top-[60%] left-[70%] md:left-[78%]" />
     </section>
   );
 }

@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-27T12:40:10.495Z",
         "reason": "Claude: false positive. gray-900 is the brand near-black #1a1a1a on yellow #ffb600, about 10:1 contrast"
+      },
+      {
+        "rule": "gray-on-color",
+        "value": "*",
+        "files": [
+          "app/(wintert)/[locale]/wintert/_components/stops.tsx"
+        ],
+        "createdAt": "2026-12-27T13:27:27.342Z",
+        "reason": "Claude: false positive, gray-900 is the brand black #1a1a1a on yellow-400 #ffb600, 9.9:1 per the contrast table in Design.wintert.md"
       }
     ]
   }

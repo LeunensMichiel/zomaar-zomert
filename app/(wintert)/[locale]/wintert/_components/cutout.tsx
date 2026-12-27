@@ -11,6 +11,7 @@ const CUTOUTS = {
   rider: [561, 1100],
   shout: [1162, 886],
   shrug: [1015, 926],
+  vouchers: [955, 1005],
 } as const;
 
 type Props = {

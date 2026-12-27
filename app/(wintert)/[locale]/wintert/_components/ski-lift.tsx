@@ -89,25 +89,15 @@ export function SkiLift({
   const sectionRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLUListElement>(null);
   const reduceMotion = useReducedMotion();
-  const titleRef = useRef<HTMLHeadingElement>(null);
   const [distance, setDistance] = useState(0);
-  const [titleDistance, setTitleDistance] = useState(0);
 
   useEffect(() => {
     const rail = railRef.current;
-    const heading = titleRef.current;
-    if (!rail || !heading) return;
+    if (!rail) return;
     const observer = new ResizeObserver(() => {
       setDistance(Math.max(0, rail.scrollWidth - window.innerWidth));
-      setTitleDistance(
-        Math.max(
-          0,
-          heading.offsetWidth + heading.offsetLeft * 2 - window.innerWidth,
-        ),
-      );
     });
     observer.observe(rail);
-    observer.observe(heading);
     return () => {
       observer.disconnect();
     };
@@ -119,9 +109,6 @@ export function SkiLift({
   });
   const x = useTransform(scrollYProgress, (p) =>
     reduceMotion ? 0 : -p * distance,
-  );
-  const titleX = useTransform(scrollYProgress, (p) =>
-    reduceMotion ? 0 : -p * titleDistance,
   );
   const velocity = useVelocity(x);
   const push = useTransform(velocity, (v) =>
@@ -135,15 +122,11 @@ export function SkiLift({
       className="relative h-[460svh] motion-reduce:h-auto motion-reduce:pb-16"
     >
       <div className="sticky top-0 z-20 h-svh overflow-clip motion-reduce:relative motion-reduce:h-auto motion-reduce:overflow-x-auto">
-        <motion.h2
-          ref={titleRef}
-          style={{ x: titleX }}
-          className="absolute bottom-[3svh] left-6 text-[25vw] leading-[0.85] whitespace-nowrap text-white motion-reduce:relative motion-reduce:bottom-auto motion-reduce:pt-24 motion-reduce:text-[11vw]! md:left-10 md:text-[17vw] xl:text-[17vw]"
-        >
+        <h2 className="absolute bottom-[4svh] left-6 text-[13vw] leading-none whitespace-nowrap text-white motion-reduce:relative motion-reduce:bottom-auto motion-reduce:pt-24 md:text-[min(8.8vw,17.5svh)] 2xl:left-[max(1.5rem,calc(50vw-796px))]">
           {title}
-        </motion.h2>
+        </h2>
 
-        <div className="absolute inset-x-0 top-[15svh] origin-left rotate-3 motion-reduce:static motion-reduce:rotate-0">
+        <div className="absolute inset-x-0 top-[12svh] origin-left rotate-2 motion-reduce:static motion-reduce:rotate-0">
           <div
             aria-hidden="true"
             className="absolute -inset-x-10 top-1 h-1 bg-gray-900"

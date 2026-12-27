@@ -4,7 +4,7 @@ import { cn } from "@lib/utils";
 import { useInView } from "motion/react";
 import { useRef } from "react";
 
-/** The letters jump like an equaliser while the name is on screen. */
+/** The letters sway softly to the music while the name is on screen. */
 export function DjName({
   name,
   className,
@@ -28,8 +28,7 @@ export function DjName({
             key={i}
             className="group-data-[live=true]/eq:animate-wintert-eq inline-block origin-bottom whitespace-pre"
             style={{
-              animationDelay: `${(i * 0.37) % 0.9}s`,
-              animationDuration: `${0.42 + ((i * 7) % 5) * 0.06}s`,
+              animationDelay: `${i * -0.34}s`,
             }}
           >
             {letter}

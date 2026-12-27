@@ -15,6 +15,13 @@
    and phones on their side get the phone layout, scaled up. */
 @custom-variant hero-wide (@media (min-width: 48rem) and (min-height: 34rem) and (min-aspect-ratio: 1/1));
 
+/* Wide enough for text next to the nail game, or too low for text under it. */
+@custom-variant beside {
+  @media (min-width: 48rem), (max-height: 30rem) and (orientation: landscape) {
+    @slot;
+  }
+}
+
 @layer base {
   /* Override the semantic tokens themselves: `--color-primary` is already
      resolved on `:root`, so changing `--color-brand-500` here does nothing. */
@@ -34,6 +41,10 @@
     --color-link-hover: var(--color-yellow-400);
     background-color: var(--color-background);
     color: var(--color-foreground);
+  }
+
+  [data-brand="wintert"] :is(h1, h2, h3, h4) {
+    @apply font-headline;
   }
 
   /* Cream paper inside a winter scope: turquoise links would vanish here. */
@@ -61,7 +72,14 @@
   background: linear-gradient(45deg, #cd2eff 0%, #3b84db 100%);
 }
 
-/* Needs `oswaldLightVariable` from lib/wintert-fonts.ts on an ancestor. */
+/* Both need `wintertFontVariables` from lib/wintert-fonts.ts on an ancestor.
+   Headlines and big text only; buttons and small labels stay `font-display`. */
+@utility font-headline {
+  font-family:
+    var(--font-londrina, var(--font-oswald)), "Helvetica Neue", system-ui,
+    sans-serif;
+  font-weight: 900;
+}
 @utility font-oswald-light {
   font-family:
     var(--font-oswald-light), "Helvetica Neue", system-ui, sans-serif;
@@ -104,19 +122,15 @@ html[data-brand="wintert"] [data-surface="paper"] :focus-visible {
 }
 
 @keyframes wintert-eq {
-  0%,
-  100% {
-    transform: scaleY(1);
+  from {
+    transform: scaleY(0.97);
   }
-  35% {
-    transform: scaleY(1.24);
-  }
-  70% {
-    transform: scaleY(0.84);
+  to {
+    transform: scaleY(1.04);
   }
 }
 @utility animate-wintert-eq {
-  animation: wintert-eq 500ms ease-in-out infinite;
+  animation: wintert-eq 1100ms ease-in-out infinite alternate;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
@@ -131,7 +145,7 @@ html[data-brand="wintert"] [data-surface="paper"] :focus-visible {
   }
 }
 @utility animate-wintert-sway {
-  animation: wintert-sway 620ms ease-in-out infinite alternate;
+  animation: wintert-sway 1400ms ease-in-out infinite alternate;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }

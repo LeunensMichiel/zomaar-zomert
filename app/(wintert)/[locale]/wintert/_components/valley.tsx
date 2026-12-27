@@ -1,8 +1,8 @@
-import { Sticker } from "@components/sticker";
 import { Button } from "@components/ui/button";
 import { WintertLogo } from "@components/wintert/logo";
 import { WinterPattern } from "@components/wintert/patterns";
 import { Snipper } from "@components/wintert/snipper";
+import { SnowCap } from "@components/wintert/snow-cap";
 import type { Locale } from "@lib/i18n/routing";
 import { ZZ_MAPS_URL } from "@lib/models";
 import {
@@ -20,7 +20,6 @@ import { Drift } from "./drift";
 import { WintertPhoto } from "./photo";
 import { PistePoint } from "./piste";
 import { SnowLedge } from "./snow";
-import { Tilt } from "./tilt";
 import { TornEdge } from "./torn-edge";
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
@@ -58,7 +57,8 @@ export async function Valley({ locale }: { locale: Locale }) {
         <div className="halftone absolute inset-0 opacity-70" />
       </div>
 
-      <div className="absolute inset-x-[-3vw] top-0 h-9 -rotate-1 border-y-2 border-gray-900 bg-yellow-400 md:h-16">
+      {/* Above the content layer, or the photo in the section above cuts it. */}
+      <div className="absolute inset-x-[-3vw] top-0 z-30 h-9 -translate-y-1/2 -rotate-1 border-y-2 border-gray-900 bg-yellow-400 md:h-16">
         <WinterPattern pattern="checker" patternScale={1.6} />
       </div>
 
@@ -66,7 +66,7 @@ export async function Valley({ locale }: { locale: Locale }) {
         <div className="relative">
           {/* On desktop the track passes the title on its right, however long
               the translation is. */}
-          <h2 className="relative w-fit text-[14vw] leading-none text-white md:text-[9vw]">
+          <h2 className="relative w-fit text-[13vw] leading-none text-white md:text-[6.6vw]">
             {t("title")}
             <PistePoint className="-top-24 left-[calc(100%+5vw)] max-lg:hidden" />
             <PistePoint className="bottom-0 left-[calc(100%+5vw)] max-lg:hidden" />
@@ -75,99 +75,90 @@ export async function Valley({ locale }: { locale: Locale }) {
         </div>
 
         <div className="relative mt-28 md:max-w-[52rem] lg:mt-10">
-          <PistePoint className="top-[-40px] left-[78%] lg:top-[52%] lg:left-[calc(100%+84px)]" />
-          <Tilt>
-            <div
-              data-surface="paper"
-              className="shadow-sticker-lg relative -rotate-1 border-2 border-gray-900 md:flex"
-            >
-              <SnowLedge max={22} />
-              <div className="bg-winter-purple relative flex items-center justify-between gap-4 border-gray-900 px-5 py-4 max-md:border-b-2 md:w-36 md:flex-col md:border-r-2 md:py-8">
-                <WintertLogo variant="mark" className="h-14 w-auto md:h-24" />
-                <span
-                  aria-hidden="true"
-                  className="font-display text-4xl leading-none font-bold whitespace-nowrap uppercase md:rotate-180 md:text-7xl md:[writing-mode:vertical-rl]"
-                >
-                  {t("pass")}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="hidden h-4 w-12 rounded-full border-2 border-gray-900 bg-gray-900 md:order-first md:block"
-                />
-              </div>
-              <div className="flex-1 p-5 md:p-9">
-                <dl className="grid gap-5 md:grid-cols-2 md:gap-x-8 md:gap-y-7">
-                  <div className="md:col-span-2">
-                    <dt className="text-sm md:text-base">{t("when")}</dt>
-                    <dd className="font-display font-bold uppercase">
-                      <time dateTime={WINTERT_START.toISOString()}>
-                        <span className="font-oswald-light block text-2xl leading-tight md:text-4xl">
-                          {date.weekday}
-                        </span>
-                        <span className="block text-[13vw] leading-none md:text-7xl lg:text-8xl">
-                          {date.day} {date.month}
-                        </span>
-                      </time>
-                    </dd>
-                  </div>
-                  <Fact label={t("from")}>{t("time")}</Fact>
-                  <Fact label={t("price")}>{t("free")}</Fact>
-                  <Fact label={t("where")}>{t("place")}</Fact>
-                  <Fact label={t("with")}>
-                    {WINTERT_ARTISTS.map((artist) => (
-                      <span key={artist} className="block">
-                        {artist}
-                      </span>
-                    ))}
-                  </Fact>
-                </dl>
-                <div className="mt-8 flex flex-wrap gap-4">
-                  <Button
-                    as="a"
-                    href={ZZ_MAPS_URL}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    variant="accent"
-                    size="lg"
-                    sticker
-                    iconRight={<MapPin />}
-                    className="hover:text-gray-900"
-                  >
-                    {t("route")}
-                  </Button>
-                  <Button
-                    as="a"
-                    href={WINTERT_AGENDA_PATH}
-                    download
-                    variant="winter-turquoise"
-                    size="lg"
-                    sticker
-                    iconRight={<CalendarPlus />}
-                    className="hover:text-gray-900"
-                  >
-                    {t("agenda")}
-                  </Button>
-                  <a
-                    href="#contact"
-                    className="font-display self-center text-lg font-bold uppercase underline decoration-2 underline-offset-4"
-                  >
-                    {tContact("title")}
-                  </a>
-                </div>
-              </div>
+          <PistePoint className="top-[-30px] left-[78%] lg:top-[70%] lg:left-[calc(100%+120px)]" />
+          {/* The run ends in a pile of snow. */}
+          <SnowCap
+            cap="ridge"
+            className="absolute top-[calc(70%+30px)] left-[calc(100%-40px)] h-auto w-80 max-lg:hidden"
+          />
+          <div
+            data-surface="paper"
+            className="shadow-sticker-lg relative -rotate-1 border-2 border-gray-900 md:flex"
+          >
+            <SnowLedge max={22} />
+            <div className="bg-winter-purple relative flex items-center justify-between gap-4 border-gray-900 px-5 py-4 max-md:border-b-2 md:w-36 md:flex-col md:border-r-2 md:py-8">
+              <WintertLogo variant="mark" className="h-14 w-auto md:h-24" />
+              <span
+                aria-hidden="true"
+                className="font-headline text-[2.5rem] leading-none whitespace-nowrap uppercase md:rotate-180 md:text-[5rem] md:[writing-mode:vertical-rl]"
+              >
+                {t("pass")}
+              </span>
+              <span
+                aria-hidden="true"
+                className="hidden h-4 w-12 rounded-full border-2 border-gray-900 bg-gray-900 md:order-first md:block"
+              />
             </div>
-          </Tilt>
-          <span className="absolute top-[5.6rem] right-3 z-20 max-md:origin-top-right max-md:scale-75 md:-top-8 md:-right-3 lg:-right-10">
-            <Sticker
-              aria-hidden="true"
-              color="winter-turquoise"
-              size="xl"
-              rotate={7}
-            >
-              {t("free")}
-              <SnowLedge max={9} />
-            </Sticker>
-          </span>
+            <div className="flex-1 p-5 md:p-9">
+              <dl className="grid gap-5 md:grid-cols-2 md:gap-x-8 md:gap-y-7">
+                <div className="md:col-span-2">
+                  <dt className="text-sm md:text-base">{t("when")}</dt>
+                  <dd className="font-display font-bold uppercase">
+                    <time dateTime={WINTERT_START.toISOString()}>
+                      <span className="font-oswald-light block text-2xl leading-tight md:text-4xl">
+                        {date.weekday}
+                      </span>
+                      <span className="font-headline block text-[14.2vw] leading-none md:text-[5rem] lg:text-[6.6rem]">
+                        {date.day} {date.month}
+                      </span>
+                    </time>
+                  </dd>
+                </div>
+                <Fact label={t("from")}>{t("time")}</Fact>
+                <Fact label={t("price")}>{t("free")}</Fact>
+                <Fact label={t("where")}>{t("place")}</Fact>
+                <Fact label={t("with")}>
+                  {WINTERT_ARTISTS.map((artist) => (
+                    <span key={artist} className="block">
+                      {artist}
+                    </span>
+                  ))}
+                </Fact>
+              </dl>
+              <div className="mt-8 grid gap-4 md:mt-10 md:grid-cols-2 md:gap-x-8">
+                <Button
+                  as="a"
+                  href={ZZ_MAPS_URL}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  variant="accent"
+                  size="lg"
+                  sticker
+                  fullWidth
+                  iconRight={<MapPin />}
+                  className="hover:text-gray-900"
+                >
+                  {t("route")}
+                </Button>
+                <Button
+                  as="a"
+                  href={WINTERT_AGENDA_PATH}
+                  size="lg"
+                  fullWidth
+                  iconRight={<CalendarPlus />}
+                  className="border-gray-900 bg-transparent hover:border-gray-900 hover:bg-white hover:text-gray-900 active:bg-white"
+                >
+                  {t("agenda")}
+                </Button>
+              </div>
+              <a
+                href="#contact"
+                className="mt-4 -mb-2 inline-block py-2 text-base underline underline-offset-4"
+              >
+                {tContact("title")}
+              </a>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -179,12 +170,12 @@ export async function Valley({ locale }: { locale: Locale }) {
         patternScale={0.5}
         className="absolute right-[-10vw] bottom-0 h-auto w-[72vw] max-md:hidden md:w-[46vw]"
       />
-      <Drift
-        y={30}
-        className="absolute right-[4vw] bottom-0 z-20 w-[25vw] max-xl:hidden"
-      >
-        <Cutout name="point" className="h-auto w-full" />
-      </Drift>
+      {/* Clipped, or the drift pushes him past the tear into the next section. */}
+      <div className="pointer-events-none absolute inset-0 z-20 overflow-clip max-xl:hidden">
+        <Drift y={12} className="absolute right-[4vw] bottom-0 w-[25vw]">
+          <Cutout name="point" className="h-auto w-full" />
+        </Drift>
+      </div>
 
       <TornEdge
         tear={7}

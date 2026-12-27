@@ -252,6 +252,9 @@ type Flake = {
   size: number;
   phase: number;
   speed: number;
+  /** Air pushed aside by the pointer, on top of the normal fall. */
+  vx: number;
+  vy: number;
 };
 type Particle = {
   x: number;
@@ -262,7 +265,18 @@ type Particle = {
   life: number;
 };
 
-const MAX_PARTICLES = 260;
+const MAX_PARTICLES = 160;
+// Far flakes are fainter as well as smaller.
+const LAYERS = [
+  { below: 0.55, alpha: 0.5 },
+  { below: 0.8, alpha: 0.75 },
+  { below: 2, alpha: 0.95 },
+] as const;
+const GUST_RADIUS = 110;
+const GUST_LIMIT = 38;
+
+const clamp = (value: number, limit: number) =>
+  Math.max(-limit, Math.min(limit, value));
 
 export class SnowEngine {
   private readonly ledges = new Set<Ledge>();
@@ -273,12 +287,12 @@ export class SnowEngine {
   private frame = 0;
   private last = 0;
   private lastScroll = 0;
-  private wind = 0;
   private width = 0;
   private height = 0;
   private seeds = 0;
   private ticks = 0;
   private pointer: { x: number; y: number } | null = null;
+  private gust: { x: number; y: number; dx: number; dy: number } | null = null;
 
   start(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -339,7 +353,7 @@ export class SnowEngine {
   }
 
   /** Throws snow around, in viewport coordinates. */
-  burst(x: number, y: number, count: number, vx = 0, vy = -90, spread = 160) {
+  burst(x: number, y: number, count: number, vx = 0, vy = -40, spread = 90) {
     if (!this.canvas) return;
     for (let i = 0; i < count; i++) {
       if (this.particles.length >= MAX_PARTICLES) this.particles.shift();
@@ -348,8 +362,8 @@ export class SnowEngine {
         y: y + (Math.random() - 0.5) * 10,
         vx: vx + (Math.random() - 0.5) * spread,
         vy: vy + (Math.random() - 0.5) * spread,
-        size: 1.5 + Math.random() * 3.5,
-        life: 0.6 + Math.random() * 0.7,
+        size: 1 + Math.random() * 2,
+        life: 0.7 + Math.random() * 0.8,
       });
     }
   }
@@ -373,14 +387,19 @@ export class SnowEngine {
   private readonly onPointer = (event: PointerEvent) => {
     const { clientX: x, clientY: y } = event;
     if (this.pointer) {
-      const push = Math.max(-60, Math.min(60, (x - this.pointer.x) * 1.4));
-      this.wind += push;
+      this.gust = {
+        x,
+        y,
+        dx: x - this.pointer.x + (this.gust?.dx ?? 0),
+        dy: y - this.pointer.y + (this.gust?.dy ?? 0),
+      };
     }
     this.pointer = { x, y };
     for (const ledge of this.ledges) {
       if (!ledge.visible) continue;
       const removed = ledge.wipe(ledge.rect(), x, y);
-      if (removed > 6) this.burst(x, y, Math.min(14, 3 + removed / 9));
+      if (removed > 6)
+        this.burst(x, y, Math.min(5, 1 + removed / 24), 0, 0, 50);
     }
   };
 
@@ -396,7 +415,7 @@ export class SnowEngine {
     this.ctx.fillStyle = "#fff";
 
     const amount = Math.round(
-      Math.min(150, Math.max(55, (this.width * this.height) / 9000)),
+      Math.min(100, Math.max(34, (this.width * this.height) / 14000)),
     );
     this.flakes = Array.from({ length: amount }, () => {
       const depth = 0.3 + Math.random() ** 1.6 * 0.7;
@@ -404,9 +423,11 @@ export class SnowEngine {
         x: Math.random() * this.width,
         y: Math.random() * this.height,
         depth,
-        size: 0.8 + depth * 3.2,
+        size: 0.7 + depth * 2.3,
         phase: Math.random() * Math.PI * 2,
         speed: 0.8 + Math.random() * 0.5,
+        vx: 0,
+        vy: 0,
       };
     });
   };
@@ -419,19 +440,29 @@ export class SnowEngine {
     const scroll = window.scrollY;
     const scrolled = scroll - this.lastScroll;
     this.lastScroll = scroll;
-    this.wind *= 0.96;
 
     const active = [...this.ledges]
       .filter((l) => l.visible)
       .map((l) => [l, l.rect()] as const);
 
-    ctx.clearRect(0, 0, this.width, this.height);
-    ctx.beginPath();
+    const breeze = 8 + Math.sin(now / 7000) * 8;
+    const { gust } = this;
+    this.gust = null;
+    const settle = Math.exp(-1.8 * dt);
 
     for (const f of this.flakes) {
-      const sway = Math.sin(now / 900 + f.phase) * 22;
-      f.x += (this.wind + 14 + sway) * f.depth * dt;
-      f.y += 74 * f.depth * f.speed * dt - scrolled * f.depth * 0.55;
+      if (gust) {
+        const near = 1 - Math.hypot(f.x - gust.x, f.y - gust.y) / GUST_RADIUS;
+        if (near > 0) {
+          f.vx = clamp(f.vx + gust.dx * near * near * 0.9, GUST_LIMIT);
+          f.vy = clamp(f.vy + gust.dy * near * near * 0.5, GUST_LIMIT / 2);
+        }
+      }
+      f.vx *= settle;
+      f.vy *= settle;
+      const sway = Math.sin((now / 1500) * f.speed + f.phase) * 16;
+      f.x += ((breeze + sway) * f.depth + f.vx) * dt;
+      f.y += (52 * f.depth * f.speed + f.vy) * dt - scrolled * f.depth * 0.55;
 
       if (f.x > this.width + 8) f.x = -6;
       else if (f.x < -8) f.x = this.width + 6;
@@ -453,13 +484,29 @@ export class SnowEngine {
           }
         }
       }
-      ctx.moveTo(f.x + f.size, f.y);
-      ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
     }
 
+    ctx.clearRect(0, 0, this.width, this.height);
+    let above = 0;
+    for (const { below, alpha } of LAYERS) {
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      for (const f of this.flakes) {
+        if (f.depth < above || f.depth >= below) continue;
+        ctx.moveTo(f.x + f.size, f.y);
+        ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      above = below;
+    }
+
+    // Powder: air slows it down quickly, then it sinks.
+    const drag = Math.exp(-2.6 * dt);
+    ctx.beginPath();
     this.particles = this.particles.filter((p) => {
       p.life -= dt;
-      p.vy += 420 * dt;
+      p.vx *= drag;
+      p.vy = p.vy * drag + 190 * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt - scrolled;
       if (p.life <= 0) return false;
@@ -474,8 +521,7 @@ export class SnowEngine {
     active.forEach(([ledge, rect], i) => {
       ledge.grow(dt);
       const slid = ledge.slide(dt);
-      if (slid)
-        this.burst(rect.left + slid.x, rect.top + slid.y, 14, 0, 30, 70);
+      if (slid) this.burst(rect.left + slid.x, rect.top + slid.y, 7, 0, 20, 40);
       // Snow builds up slowly; repainting every ledge each frame is wasted.
       if ((this.ticks + i) % 4 === 0) ledge.draw();
     });

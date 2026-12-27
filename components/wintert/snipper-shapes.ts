@@ -144,3 +144,51 @@ export const SNIPPER_SHAPES = {
 } as const satisfies Record<string, SnipperAsset>;
 
 export type SnipperShape = keyof typeof SNIPPER_SHAPES;
+
+type Side = "top" | "right" | "bottom" | "left";
+
+/** Straight sides that must stay hidden behind a section or screen edge.
+ *  Only shapes with an empty list may float. See Design.wintert.md. */
+export const SNIPPER_HARD_SIDES: Record<SnipperShape, readonly Side[]> = {
+  badge: [],
+  banner: ["bottom"],
+  bend: ["top", "right", "bottom"],
+  blob: [],
+  cliff: ["top", "right", "bottom"],
+  corner: ["top", "right"],
+  flag: ["top", "left"],
+  hill: ["right", "bottom", "left"],
+  icicle: ["right", "left"],
+  ledge: ["top", "right", "left"],
+  mound: ["bottom"],
+  mountain: ["right", "bottom", "left"],
+  notch: ["bottom"],
+  oval: [],
+  peaks: ["bottom"],
+  shard: ["top", "bottom", "left"],
+  "ski-track": ["bottom"],
+  slide: ["bottom"],
+  slope: ["top", "bottom", "left"],
+  star: [],
+  step: ["top", "right", "left"],
+  strip: ["right", "left"],
+};
+
+export type Turn = 0 | 90 | 180 | 270;
+
+/** Quarter turns that keep the viewBox tight, so a hard side can face
+ *  whichever edge it has to disappear behind. */
+export function turnSnipper(shape: SnipperShape, turn: Turn, mirror: boolean) {
+  const { width, height, edge, fill } = SNIPPER_SHAPES[shape];
+  const sideways = turn % 180 !== 0;
+  const w = sideways ? height : width;
+  const h = sideways ? width : height;
+  const spin = {
+    0: "",
+    90: `translate(${height} 0) rotate(90)`,
+    180: `translate(${width} ${height}) rotate(180)`,
+    270: `translate(0 ${width}) rotate(-90)`,
+  }[turn];
+  const flip = mirror ? `translate(${w} 0) scale(-1 1) ` : "";
+  return { width: w, height: h, edge, fill, transform: `${flip}${spin}` };
+}

@@ -2,8 +2,9 @@
 
 import { cn } from "@lib/utils";
 import { useReducedMotion } from "motion/react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
+import { BeerSkier, riggedSkier } from "./beer-skier";
 import {
   type Band,
   bandPath,
@@ -15,6 +16,7 @@ import { useSnow } from "./snow";
 
 const CHUNK = 48;
 const DESKTOP = 1024;
+const TAPER = { edge: 5, fill: 7 } as const;
 
 type Zone = { from: number; to: number };
 
@@ -25,8 +27,8 @@ type Course = {
   samples: Sample[];
   /** Stretches where the run is mostly covered, so it throws no snow there. */
   tunnels: Zone[];
-  /** Stretches where the rider passes in front of the content, lower down. */
-  fronts: Zone[];
+  /** Stretches where the rider sits lower, to stay in view under the photos. */
+  lows: Zone[];
   scale: number;
 };
 
@@ -50,16 +52,14 @@ export function PistePoint({ className }: { className?: string }) {
  * Two ski tracks that are carved down the page while you scroll. Lives in a
  * `relative` parent that also holds the `<PistePoint>`s.
  */
-export function Piste({ rider }: { rider: ReactNode }) {
+export function Piste() {
   const id = useId();
   const snow = useSnow();
   const reduceMotion = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const layerRef = useRef<HTMLDivElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
   const riderRef = useRef<HTMLDivElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null);
   const [course, setCourse] = useState<Course | null>(null);
 
   useEffect(() => {
@@ -91,7 +91,7 @@ export function Piste({ rider }: { rider: ReactNode }) {
         points,
         samples: samplePiste(points),
         tunnels: zones("[data-piste-tunnel]"),
-        fronts: zones("[data-piste-front]"),
+        lows: zones("[data-piste-low]"),
         scale: box.width < DESKTOP ? 0.62 : 1,
       });
     };
@@ -106,15 +106,13 @@ export function Piste({ rider }: { rider: ReactNode }) {
   useEffect(() => {
     const root = rootRef.current;
     const svg = svgRef.current;
-    const layer = layerRef.current;
     const anchor = anchorRef.current;
     const riderEl = riderRef.current;
-    const body = bodyRef.current;
-    if (!course || !root || !svg || !layer) return;
-    if (!anchor || !riderEl || !body) return;
+    if (!course || !root || !svg) return;
+    if (!anchor || !riderEl) return;
     if (reduceMotion) return;
 
-    const { points, samples, tunnels, fronts, scale } = course;
+    const { points, samples, tunnels, lows, scale } = course;
     const bands = bandsFor(scale);
     const chunks = [...svg.querySelectorAll<SVGPathElement>("[data-chunk]")];
     const start = points[0].y;
@@ -122,8 +120,12 @@ export function Piste({ rider }: { rider: ReactNode }) {
     let tip = Number(root.dataset.tip ?? start);
     let speed = 0;
     let carved = Number(root.dataset.carved ?? start);
+    const pose = riggedSkier(riderEl);
     let lean = 0;
     let facing = 1;
+    let face = 1;
+    let pace = 0;
+    let cheer = 0;
     let shown = -1;
     let last = performance.now();
     let frame = 0;
@@ -137,19 +139,22 @@ export function Piste({ rider }: { rider: ReactNode }) {
         const chunk = Number(el.dataset.chunk);
         const from = chunk * CHUNK;
         const to = Math.min(from + CHUNK + 1, samples.length - 1, index);
-        const wasDone = shown >= from + CHUNK + 1;
+        const wasDone = shown >= from + CHUNK + 1 + TAPER.fill;
         const untouched = from > index && from > shown;
         if (!force && (wasDone || untouched)) continue;
         const band = bands[Number(el.dataset.band)];
         const edge = el.dataset.layer === "edge";
+        const layer = edge ? "edge" : "fill";
         el.setAttribute(
           "d",
           bandPath(
             samples,
             from,
             to,
+            index,
             edge ? { ...band, half: band.half + 3 * scale } : band,
             (edge ? 5 : 1.5) * scale,
+            TAPER[layer],
           ),
         );
       }
@@ -161,19 +166,18 @@ export function Piste({ rider }: { rider: ReactNode }) {
       last = now;
       const box = root.getBoundingClientRect();
       const eye = anchor.getBoundingClientRect().top - box.top;
-      const front = fronts.find(({ from, to }) => eye > from && eye < to);
+      const low = lows.find(({ from, to }) => eye > from && eye < to);
       const vh = window.innerHeight;
-      const drop = front
+      const drop = low
         ? 0.23 *
           vh *
           Math.min(
             1,
-            (eye - front.from) / (0.5 * vh),
-            (front.to - eye) / (0.9 * vh),
+            (eye - low.from) / (0.5 * vh),
+            (low.to - eye) / (0.9 * vh),
           )
         : 0;
       const target = Math.max(start, Math.min(end, eye + drop));
-      layer.style.zIndex = front ? "30" : "";
 
       // Critically damped, so the rider trails a fast scroll and catches up.
       const stiffness = 70;
@@ -189,30 +193,42 @@ export function Piste({ rider }: { rider: ReactNode }) {
 
       const { x, slope } = pisteAt(points, tip);
       const angle = (-Math.atan(slope) * 180) / Math.PI;
-      const pace = Math.min(1, Math.abs(speed) / 900);
-      const targetLean = Math.max(-26, Math.min(26, -angle * 0.4 * pace));
-      lean += (targetLean - lean) * Math.min(1, dt * 8);
+      const finished = end - tip < 4;
+      const follow = (rate: number) => Math.min(1, dt * rate);
+      pace += (Math.min(1, Math.abs(speed) / 900) - pace) * follow(7);
+      lean +=
+        (Math.max(-24, Math.min(24, -angle * 0.45 * pace)) - lean) * follow(8);
       if (Math.abs(slope) > 0.12) facing = slope > 0 ? 1 : -1;
-      const hover = Math.sin(now / 420) * 2 * (1 - pace);
+      face += (facing - face) * follow(11);
+      cheer += ((finished ? 1 : 0) - cheer) * follow(5);
+      const idle = Math.sin(now / 520) * (1 - pace);
 
-      riderEl.style.transform = `translate3d(${x}px, ${tip - eye}px, 0) rotate(${angle}deg)`;
-      body.style.transform = `rotate(${lean - angle}deg) translateY(${hover}px) scaleX(${facing})`;
+      riderEl.style.transform = `translate3d(${x}px, ${tip - eye}px, 0)`;
+      pose({
+        angle,
+        lean: lean + idle * 1.5 + cheer * Math.sin(now / 260) * 4,
+        tuck: pace * 0.9 + idle * 0.12,
+        face,
+        pole:
+          -8 - pace * 62 - idle * 3 - cheer * (128 + Math.sin(now / 130) * 9),
+        scarf: -8 - pace * (118 + Math.sin(now / 85) * 13) - idle * 5,
+      });
 
       const hidden = tunnels.some(({ from, to }) => tip > from && tip < to);
       if (!hidden && speed > 260 && Math.random() < 0.55) {
         snow.burst(
           x + box.left,
           tip + box.top,
-          speed > 900 ? 4 : 2,
-          -slope * 120,
-          -140,
-          190,
+          speed > 900 ? 3 : 1,
+          -slope * 60,
+          -60,
+          110,
         );
       }
 
-      if (end - tip < 4 && !root.dataset.finished) {
+      if (finished && !root.dataset.finished) {
         root.dataset.finished = "true";
-        snow.burst(x + box.left, tip + box.top, 46, 0, -260, 420);
+        snow.burst(x + box.left, tip + box.top, 26, 0, -170, 320);
       }
 
       root.dataset.tip = String(tip);
@@ -293,10 +309,12 @@ export function Piste({ rider }: { rider: ReactNode }) {
                               chunk * CHUNK + CHUNK + 1,
                               course.samples.length - 1,
                             ),
+                            course.samples.length - 1,
                             layer === "edge"
                               ? { ...band, half: band.half + 3 * course.scale }
                               : band,
                             (layer === "edge" ? 5 : 1.5) * course.scale,
+                            TAPER[layer],
                           )
                         : undefined
                     }
@@ -308,7 +326,6 @@ export function Piste({ rider }: { rider: ReactNode }) {
         )}
       </div>
       <div
-        ref={layerRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 overflow-clip"
       >
@@ -316,8 +333,7 @@ export function Piste({ rider }: { rider: ReactNode }) {
         <div
           ref={anchorRef}
           className={cn(
-            "h-0",
-            reduceMotion ? "absolute top-0 left-0" : "sticky top-[60svh]",
+            "sticky top-[60svh] h-0 motion-reduce:absolute motion-reduce:top-0 motion-reduce:left-0",
             !course && "invisible",
           )}
         >
@@ -330,22 +346,7 @@ export function Piste({ rider }: { rider: ReactNode }) {
                 : undefined
             }
           >
-            {[-1, 1].map((side) => (
-              <span
-                key={side}
-                className="absolute -top-[46px] h-[84px] w-3 origin-center rounded-full border-2 border-gray-900 bg-yellow-400 lg:-top-[74px] lg:h-[136px] lg:w-[18px]"
-                style={{
-                  left: `${side * 21 * (course?.scale ?? 1)}px`,
-                  translate: "-50% 0",
-                }}
-              />
-            ))}
-            <div
-              ref={bodyRef}
-              className="absolute -top-[74px] -left-[34px] w-[68px] origin-[50%_80%] lg:-top-[124px] lg:-left-[56px] lg:w-28"
-            >
-              {rider}
-            </div>
+            <BeerSkier scale={course?.scale} />
           </div>
         </div>
       </div>

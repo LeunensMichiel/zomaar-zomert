@@ -11,7 +11,7 @@ import {
   type WinterPaint,
 } from "./colors";
 import { WinterPatternDef, type WinterPatternOptions } from "./patterns";
-import { SNIPPER_SHAPES, type SnipperShape } from "./snipper-shapes";
+import { type SnipperShape, type Turn, turnSnipper } from "./snipper-shapes";
 
 export { type SnipperShape };
 
@@ -20,7 +20,10 @@ type Props = {
   color?: WinterPaint;
   /** The second torn edge. Pick one that contrasts with `color`. */
   edge?: WinterColor;
-  /** Degrees. */
+  /** Quarter turns and mirroring, to aim a hard side at an edge. */
+  turn?: Turn;
+  mirror?: boolean;
+  /** Degrees, on top of `turn`. */
   rotate?: number;
   className?: string;
   style?: CSSProperties;
@@ -34,12 +37,14 @@ export function Snipper({
   patternColor,
   patternScale,
   patternRotate,
+  turn = 0,
+  mirror = false,
   rotate = 0,
   className,
   style,
 }: Props) {
   const id = `sn-${shape}-${useId()}`;
-  const asset = SNIPPER_SHAPES[shape];
+  const asset = turnSnipper(shape, turn, mirror);
   const gradient = isWinterGradient(color) ? WINTER_GRADIENTS[color] : null;
   const fill = isWinterGradient(color)
     ? `url(#${id}-gradient)`
@@ -83,9 +88,11 @@ export function Snipper({
           />
         )}
       </defs>
-      <path d={asset.edge} fill={winterColorVar[edge]} />
-      <path d={asset.fill} fill={fill} />
-      {pattern && <path d={asset.fill} fill={`url(#${id}-pattern)`} />}
+      <g transform={asset.transform || undefined}>
+        <path d={asset.edge} fill={winterColorVar[edge]} />
+        <path d={asset.fill} fill={fill} />
+        {pattern && <path d={asset.fill} fill={`url(#${id}-pattern)`} />}
+      </g>
     </svg>
   );
 }
