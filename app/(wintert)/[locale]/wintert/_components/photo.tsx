@@ -27,9 +27,11 @@ export type WintertPhotoName =
   | "shots"
   | "tent";
 
-// Each photo exists as `<name>-sm.webp` (640w) and `<name>-lg.webp` (1600w).
-const photoLoader = ({ src, width }: ImageLoaderProps) =>
-  `/assets/wintert/photos/${src}-${width <= 640 ? "sm" : "lg"}.webp`;
+// Each photo exists as `<name>-sm.webp` (640w), `-md` (1080w) and `-lg` (1600w).
+const photoLoader = ({ src, width }: ImageLoaderProps) => {
+  const size = width <= 640 ? "sm" : width <= 1080 ? "md" : "lg";
+  return `/assets/wintert/photos/${src}-${size}.webp`;
+};
 
 type Props = {
   name: WintertPhotoName;

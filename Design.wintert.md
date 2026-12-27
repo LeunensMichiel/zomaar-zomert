@@ -197,7 +197,7 @@ Summer only: `HotGradient`, `MenuBackground`, `Doodle`, the footer and the navba
 In [public/assets/wintert/](public/assets/wintert/), taken from `05 Media/2026 Zomaar Wintert/` on the shared drive. Many show recognisable people, so choose deliberately, and never use photos of children.
 
 - `cutouts/`: black-and-white halftone people with a rough white outline and one item left in colour, such as the ski goggles. Some stop dead where the photo ended; hide that flat side behind a snipper, a band or a section edge.
-- `photos/`: colour photos as `<name>-sm.webp` (640w) and `<name>-lg.webp` (1600w).
+- `photos/`: colour photos as `<name>-sm.webp` (640w), `<name>-md.webp` (1080w) and `<name>-lg.webp` (1600w). Every photo needs all three. Make the medium one with `cwebp -m 6 -sharp_yuv -q 74 -resize 1080 0`.
 
 ## The page
 

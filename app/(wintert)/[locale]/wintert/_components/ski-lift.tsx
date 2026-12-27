@@ -4,6 +4,7 @@ import { cn } from "@lib/utils";
 import {
   motion,
   type MotionValue,
+  useInView,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -34,10 +35,12 @@ function LiftCabin({
   cabin,
   index,
   swing,
+  eager,
 }: {
   cabin: Cabin;
   index: number;
   swing: MotionValue<number>;
+  eager: boolean;
 }) {
   const weight = 0.65 + ((index * 5) % 4) * 0.18;
   const rotate = useTransform(swing, (s) => s * weight);
@@ -68,7 +71,9 @@ function LiftCabin({
           <WintertPhoto
             name={cabin.name}
             alt={cabin.alt}
-            sizes="(max-width: 767px) 82vw, 60vw"
+            // Just under the real size: these photos move, so half the bytes wins.
+            sizes="(max-width: 767px) 82vw, 60vh"
+            eager={eager}
           />
         </div>
       </div>
@@ -90,6 +95,9 @@ export function SkiLift({
   const railRef = useRef<HTMLUListElement>(null);
   const reduceMotion = useReducedMotion();
   const [distance, setDistance] = useState(0);
+  // Native lazy loading can't look ahead past the clipped rail, so it would
+  // only fetch a photo once its cabin is already on screen.
+  const near = useInView(sectionRef, { once: true, margin: "150% 0px" });
 
   useEffect(() => {
     const rail = railRef.current;
@@ -143,6 +151,7 @@ export function SkiLift({
                 cabin={cabin}
                 index={i}
                 swing={swing}
+                eager={near}
               />
             ))}
           </motion.ul>
