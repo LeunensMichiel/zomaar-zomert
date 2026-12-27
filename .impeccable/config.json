@@ -20,6 +20,15 @@
         ],
         "createdAt": "2026-12-27T13:27:27.342Z",
         "reason": "Claude: false positive, gray-900 is the brand black #1a1a1a on yellow-400 #ffb600, 9.9:1 per the contrast table in Design.wintert.md"
+      },
+      {
+        "rule": "gray-on-color",
+        "value": "*",
+        "files": [
+          "app/(site)/[locale]/page.tsx"
+        ],
+        "createdAt": "2026-12-27T14:56:36.771Z",
+        "reason": "Claude: false positive. gray-900 is the brand near-black #1a1a1a; measured 9.9:1 on yellow-400, 15.9:1 on pink-50, 8.8:1 on pink-300"
       }
     ]
   }
