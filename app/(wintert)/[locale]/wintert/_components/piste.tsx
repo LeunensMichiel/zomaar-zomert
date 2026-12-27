@@ -2,7 +2,7 @@
 
 import { cn } from "@lib/utils";
 import { useReducedMotion } from "motion/react";
-import { useEffect, useId, useRef, useState } from "react";
+import { type Ref, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { BeerSkier, riggedSkier } from "./beer-skier";
@@ -13,8 +13,12 @@ import { useSnow } from "./snow";
 const CHUNK = 48;
 const TAPER = { edge: 5, fill: 7 } as const;
 
-/** Space the rider needs above the tip, so they never slip behind a photo. */
-const RIDER = 190;
+/** Chunks this close to a stretch of the run are drawn along with it. */
+const MARGIN = 190;
+
+/** How far the front rider continues below the pinned photo, to pass over the
+ *  finish line. Stays above the content of the next section. */
+const FINISH_LINE = 64;
 
 const bandsFor = (scale: number): readonly Band[] => [
   { offset: -21 * scale, half: 12 * scale, seed: 3 },
@@ -32,6 +36,69 @@ export function PistePoint({ className }: { className?: string }) {
   );
 }
 
+/** The rider, cut off outside the stretch between two heights. */
+function RiderLayer({
+  course,
+  from = 0,
+  to = course?.height ?? 0,
+  anchorRef,
+  riderRef,
+  className,
+}: {
+  course: Course | null;
+  from?: number;
+  to?: number;
+  anchorRef?: Ref<HTMLDivElement>;
+  riderRef: Ref<HTMLDivElement>;
+  className: string;
+}) {
+  const reduceMotion = useReducedMotion();
+  const start = course?.points[0].y ?? 0;
+  const finish = course?.points.at(-1);
+
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "pointer-events-none absolute inset-x-0 overflow-clip",
+        className,
+      )}
+      style={{ top: from, bottom: (course?.height ?? 0) - to }}
+    >
+      {/* Sticky only along the run. Before the start and after the finish the
+          rider scrolls with the page, so there is no scroll to correct. */}
+      <div
+        className="absolute inset-x-0"
+        style={
+          finish ? { top: start - from, bottom: to - finish.y } : undefined
+        }
+      >
+        <div
+          ref={anchorRef}
+          className={cn(
+            "sticky top-[60svh] h-0 motion-reduce:absolute motion-reduce:top-0 motion-reduce:left-0",
+            !course && "invisible",
+          )}
+        >
+          <div
+            ref={riderRef}
+            className="absolute top-0 left-0 size-0"
+            style={
+              reduceMotion && finish
+                ? {
+                    transform: `translate(${finish.x}px, ${finish.y - start}px)`,
+                  }
+                : undefined
+            }
+          >
+            <BeerSkier scale={course?.scale} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Two ski tracks that are carved down the page while you scroll. Lives in a
  * `relative` parent that also holds the `<PistePoint>`s.
@@ -43,7 +110,7 @@ export function Piste() {
   const rootRef = useRef<HTMLDivElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
   const riderRef = useRef<HTMLDivElement>(null);
-  const riderLayerRef = useRef<HTMLDivElement>(null);
+  const frontRiderRef = useRef<HTMLDivElement>(null);
   const [course, setCourse] = useState<Course | null>(null);
 
   useEffect(() => {
@@ -74,11 +141,7 @@ export function Piste() {
   useEffect(() => {
     const root = rootRef.current;
     const anchor = anchorRef.current;
-    const riderEl = riderRef.current;
-    const riderLayer = riderLayerRef.current;
-    if (!course || !root?.parentElement) return;
-    if (!anchor || !riderEl || !riderLayer) return;
-    if (reduceMotion) return;
+    if (!course || !root?.parentElement || !anchor || reduceMotion) return;
 
     const { points, samples, tunnels, lows, pin, scale } = course;
     const bands = bandsFor(scale);
@@ -95,7 +158,9 @@ export function Piste() {
     let offset = Number(root.dataset.offset ?? 0);
     let offsetSpeed = 0;
     let carved = Number(root.dataset.carved ?? start);
-    const pose = riggedSkier(riderEl);
+    const riders = [riderRef.current, frontRiderRef.current]
+      .filter((el) => el !== null)
+      .map((el) => ({ el, pose: riggedSkier(el) }));
     let lean = 0;
     let facing = Number(root.dataset.facing ?? 1);
     let face = facing;
@@ -181,9 +246,6 @@ export function Piste() {
       if (tip > carved) carved = tip;
       carve(false);
 
-      const over = pin && tip > pin.from && tip < pin.to + RIDER * scale;
-      riderLayer.style.zIndex = over ? "25" : "";
-
       const { x, slope } = pisteAt(points, tip);
       const angle = (-Math.atan(slope) * 180) / Math.PI;
       const finished = end - tip < 4;
@@ -196,8 +258,8 @@ export function Piste() {
       cheer += ((finished ? 1 : 0) - cheer) * follow(5);
       const idle = Math.sin(now / 520) * (1 - pace);
 
-      riderEl.style.transform = `translate3d(${x}px, ${onRun(eye + offset) - eye}px, 0)`;
-      pose({
+      const transform = `translate3d(${x}px, ${onRun(eye + offset) - eye}px, 0)`;
+      const stance = {
         angle,
         lean: lean + idle * 1.5 + cheer * Math.sin(now / 260) * 4,
         tuck: pace * 0.9 + idle * 0.12,
@@ -205,7 +267,11 @@ export function Piste() {
         pole:
           -8 - pace * 62 - idle * 3 - cheer * (128 + Math.sin(now / 130) * 9),
         scarf: -8 - pace * (118 + Math.sin(now / 85) * 13) - idle * 5,
-      });
+      };
+      for (const { el, pose } of riders) {
+        el.style.transform = transform;
+        pose(stance);
+      }
 
       const hidden = tunnels.some(({ from, to }) => tip > from && tip < to);
       if (!hidden && speed > 260 && Math.random() < 0.55) {
@@ -238,8 +304,6 @@ export function Piste() {
   }, [course, reduceMotion, snow]);
 
   const bands = bandsFor(course?.scale ?? 1);
-  const start = course?.points[0].y ?? 0;
-  const finish = course?.points.at(-1);
 
   /** The part of the run between two heights, as an SVG of that size. */
   const drawRun = (from: number, to: number, className: string) => {
@@ -251,7 +315,7 @@ export function Piste() {
       (_, chunk) => chunk,
     ).filter((chunk) => {
       const end = samples[Math.min((chunk + 1) * CHUNK + 1, last)].y;
-      return end > from - RIDER && samples[chunk * CHUNK].y < to + RIDER;
+      return end > from - MARGIN && samples[chunk * CHUNK].y < to + MARGIN;
     });
     return (
       <svg
@@ -344,44 +408,24 @@ export function Piste() {
           drawRun(course.pin.from, course.pin.to, "top-0"),
           course.pin.frame,
         )}
-      <div
-        ref={riderLayerRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 overflow-clip"
-      >
-        {/* Sticky only along the run. Before the start and after the finish the
-            rider scrolls with the page, so there is no scroll to correct. */}
-        <div
-          className="absolute inset-x-0"
-          style={
-            course && finish
-              ? { top: start, bottom: course.height - finish.y }
-              : undefined
-          }
-        >
-          <div
-            ref={anchorRef}
-            className={cn(
-              "sticky top-[60svh] h-0 motion-reduce:absolute motion-reduce:top-0 motion-reduce:left-0",
-              !course && "invisible",
-            )}
-          >
-            <div
-              ref={riderRef}
-              className="absolute top-0 left-0 size-0"
-              style={
-                reduceMotion && finish
-                  ? {
-                      transform: `translate(${finish.x}px, ${finish.y - start}px)`,
-                    }
-                  : undefined
-              }
-            >
-              <BeerSkier scale={course?.scale} />
-            </div>
-          </div>
-        </div>
-      </div>
+      <RiderLayer
+        course={course}
+        anchorRef={anchorRef}
+        riderRef={riderRef}
+        className="z-10"
+      />
+      {/* The same rider again, but only visible over the pinned photo. That way
+          they come out from under the snow there while still passing behind the
+          photos above it, which one layer can't do at the same time. */}
+      {course?.pin && !reduceMotion && (
+        <RiderLayer
+          course={course}
+          from={course.pin.from}
+          to={course.pin.to + FINISH_LINE}
+          riderRef={frontRiderRef}
+          className="z-32"
+        />
+      )}
     </>
   );
 }

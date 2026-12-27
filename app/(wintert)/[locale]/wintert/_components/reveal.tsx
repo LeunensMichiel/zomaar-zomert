@@ -12,8 +12,9 @@ export async function Reveal({ locale }: { locale: Locale }) {
   return (
     <section className="relative bg-white">
       {/* Snow hangs over the photo, so no straight edge shows once it's wiped.
-          Pinned along with it, or it would pop in when the section shrinks. */}
-      <div className="pointer-events-none absolute inset-0 z-30">
+          Pinned along with it, or it would pop in when the section shrinks.
+          Above the skier, who comes out from under it. */}
+      <div className="pointer-events-none absolute inset-0 z-35">
         <div className="sticky top-0 h-svh">
           <SnowCap
             cap="ledge"
