@@ -31,14 +31,16 @@ function signatureHtml({ name, role, phone }, strip = STRIP_URL) {
     link("https://www.instagram.com/zomaarzomert/", "Instagram"),
     link("https://www.facebook.com/zomaarzomert", "Facebook"),
   ];
-  // Classic Outlook drops the padding of inline text, so the spaces do that job.
+  // Cells centre the tag on the name and keep its padding, also in classic Outlook.
+  // 3 + 15 + 2 puts the capitals in the middle of the box on a whole pixel.
   const tag = role
-    ? `&nbsp; <span style="display:inline-block;padding:0 2px;background-color:#ffb600;color:#1a1a1a;font-family:${CONDENSED};font-size:13px;line-height:20px;font-weight:bold;text-transform:uppercase;">&nbsp;${escapeHtml(role)}&nbsp;</span>`
+    ? `<td style="padding:0 0 0 9px;vertical-align:middle;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;"><tr><td style="padding:3px 7px 2px;background-color:#ffb600;color:#1a1a1a;font-family:${CONDENSED};font-size:13px;line-height:15px;font-weight:bold;text-transform:uppercase;">${escapeHtml(role)}</td></tr></table></td>`
     : "";
   return (
     `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;color:inherit;">` +
-    `<tr><td style="padding:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:24px;">` +
-    `<strong style="font-family:${CONDENSED};font-size:18px;line-height:24px;text-transform:uppercase;">${escapeHtml(name)}</strong>${tag}<br>` +
+    `<tr><td style="padding:0;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;color:inherit;"><tr>` +
+    `<td style="padding:0;vertical-align:middle;font-family:${CONDENSED};font-size:18px;line-height:22px;text-transform:uppercase;"><strong>${escapeHtml(name)}</strong></td>${tag}</tr></table></td></tr>` +
+    `<tr><td style="padding:2px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:24px;">` +
     `${links.filter(Boolean).join(`&nbsp; <span style="color:#ffb600;font-weight:bold;">/</span>&nbsp; `)}</td></tr>` +
     `<tr><td style="padding:8px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:21px;">` +
     `<a href="https://zomaarzomert.be" style="color:#e54017;text-decoration:none;"><img src="${strip}" width="430" height="158" alt="Zomaar Zomert" border="0" style="display:block;width:430px;max-width:100%;height:auto;max-height:158px;border:0;"></a>` +
