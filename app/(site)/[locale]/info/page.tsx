@@ -5,10 +5,10 @@ import { PaperTear } from "@components/paper-tear";
 import { Button } from "@components/ui/button";
 import { Link } from "@lib/i18n/navigation";
 import { type Locale } from "@lib/i18n/routing";
-import { isDetailsVisible, isSignupEnabled, ZZ_YEAR } from "@lib/models";
+import { getEdition, isDetailsVisible, isSignupEnabled } from "@lib/models";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 import { client } from "@/sanity/lib/client";
 import {
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function InfoPage({ params }: Props) {
   const { locale } = await params;
-  setRequestLocale(locale);
+  const { year } = getEdition();
   const t = await getTranslations({ locale, namespace: "info" });
   const tCommon = await getTranslations({ locale, namespace: "common" });
 
@@ -152,7 +152,7 @@ export default async function InfoPage({ params }: Props) {
                 <p className="mt-3 flex-1 text-sm leading-relaxed md:text-base">
                   {visible[key]
                     ? t(`activities.cards.${key}.body`)
-                    : t(`activities.cards.${key}.bodyTba`, { year: ZZ_YEAR })}
+                    : t(`activities.cards.${key}.bodyTba`, { year })}
                 </p>
                 <Link href={key === "bike" ? "/bike" : "/run"} className="mt-6">
                   <Button
@@ -180,7 +180,7 @@ export default async function InfoPage({ params }: Props) {
               <p className="mt-2 flex-1 text-sm leading-relaxed md:text-base">
                 {visible.paella
                   ? t("activities.cards.paella.body")
-                  : t("activities.cards.paella.bodyTba", { year: ZZ_YEAR })}
+                  : t("activities.cards.paella.bodyTba", { year })}
               </p>
               <Button
                 as="a"
@@ -217,7 +217,7 @@ export default async function InfoPage({ params }: Props) {
                   ? t("activities.cards.petanque.body", {
                       price: petanquePrice,
                     })
-                  : t("activities.cards.petanque.bodyTba", { year: ZZ_YEAR })}
+                  : t("activities.cards.petanque.bodyTba", { year })}
               </p>
               <Button
                 as="a"
@@ -254,7 +254,7 @@ export default async function InfoPage({ params }: Props) {
               <p className="mt-2 flex-1 text-sm leading-relaxed md:text-base">
                 {visible.quiz
                   ? t("activities.cards.quiz.body", { price: quizPrice })
-                  : t("activities.cards.quiz.bodyTba", { year: ZZ_YEAR })}
+                  : t("activities.cards.quiz.bodyTba", { year })}
               </p>
             </article>
           </div>

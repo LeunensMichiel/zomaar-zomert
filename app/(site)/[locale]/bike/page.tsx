@@ -1,7 +1,7 @@
 import { type Locale } from "@lib/i18n/routing";
-import { ZZ_YEAR } from "@lib/models";
+import { getEdition } from "@lib/models";
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 import { client } from "@/sanity/lib/client";
 import { SIDE_EVENT_QUERY, type SideEvent } from "@/sanity/lib/queries";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BikePage({ params }: Props) {
   const { locale } = await params;
-  setRequestLocale(locale);
+  const { year } = getEdition();
   const t = await getTranslations({ locale, namespace: "bike" });
 
   const data = await client.fetch<SideEvent | null>(
@@ -51,8 +51,8 @@ export default async function BikePage({ params }: Props) {
         signup: t("labels.signup"),
         signupSoon: t("labels.signupSoon"),
         backToInfo: t("labels.backToInfo"),
-        tbaTitle: t("labels.tbaTitle", { year: ZZ_YEAR }),
-        tbaBody: t("labels.tbaBody", { year: ZZ_YEAR }),
+        tbaTitle: t("labels.tbaTitle", { year }),
+        tbaBody: t("labels.tbaBody", { year }),
         gpx: {
           heading: t("downloads.heading"),
           hint: t("downloads.hint"),

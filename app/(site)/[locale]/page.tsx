@@ -7,22 +7,20 @@ import { Sticker } from "@components/sticker";
 import { Button } from "@components/ui/button";
 import { Logo } from "@components/ui/logo";
 import { Link } from "@lib/i18n/navigation";
-import { type Locale } from "@lib/i18n/routing";
+import { type Locale, routing } from "@lib/i18n/routing";
 import {
+  getEdition,
   isDetailsVisible,
   isRecapWindow,
   isSignupEnabled,
-  ZZ_DATE_FRIDAY,
-  ZZ_DATE_SATURDAY,
-  ZZ_DATE_SUNDAY,
-  ZZ_RECAP_YEAR,
-  ZZ_YEAR,
 } from "@lib/models";
 import { isWintertUpcoming } from "@lib/wintert";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
 
 import { client } from "@/sanity/lib/client";
 import {
@@ -54,12 +52,6 @@ type Props = { params: Promise<{ locale: Locale }> };
 
 export const revalidate = 3600;
 
-const dayDates: Record<"friday" | "saturday" | "sunday", string> = {
-  friday: ZZ_DATE_FRIDAY,
-  saturday: ZZ_DATE_SATURDAY,
-  sunday: ZZ_DATE_SUNDAY,
-};
-
 const headlinerTones = ["blue", "yellow", "pink"] as const;
 const headlinerTilts = [-1.5, 1.2, -0.8];
 
@@ -74,7 +66,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Home({ params }: Props) {
   const { locale } = await params;
-  setRequestLocale(locale);
+  // Bots asking for /wp-login.php and the like end up here: the layout's 404 doesn't stop this page from rendering.
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const edition = getEdition();
 
   const tHome = await getTranslations({ locale, namespace: "home" });
   const tCommon = await getTranslations({ locale, namespace: "common" });
@@ -83,7 +77,7 @@ export default async function Home({ params }: Props) {
     HEADLINER_ARTISTS_QUERY,
     {
       locale,
-      yearStart: `${String(ZZ_YEAR)}-01-01T00:00:00Z`,
+      yearStart: edition.yearStart,
     },
     { next: { tags: ["artist"] } },
   );
@@ -141,7 +135,7 @@ export default async function Home({ params }: Props) {
   const petanqueVisible = isDetailsVisible(
     settings?.petanqueDetailsVisibleFrom,
   );
-  const tbaSticker = tHome("activities.tba", { year: ZZ_YEAR });
+  const tbaSticker = tHome("activities.tba", { year: edition.year });
 
   const photoTags = [
     "slideshow",
@@ -179,17 +173,17 @@ export default async function Home({ params }: Props) {
   const petanqueDisabled = !petanqueOpen || petanqueFull;
   const days: Array<{ date: string; image: string; alt: string }> = [
     {
-      date: ZZ_DATE_FRIDAY,
+      date: edition.friday,
       image: photoByTag("friday")?.url ?? "",
       alt: photoByTag("friday")?.alt ?? "",
     },
     {
-      date: ZZ_DATE_SATURDAY,
+      date: edition.saturday,
       image: photoByTag("saturday")?.url ?? "",
       alt: photoByTag("saturday")?.alt ?? "",
     },
     {
-      date: ZZ_DATE_SUNDAY,
+      date: edition.sunday,
       image: photoByTag("sunday")?.url ?? "",
       alt: photoByTag("sunday")?.alt ?? "",
     },
@@ -241,15 +235,15 @@ export default async function Home({ params }: Props) {
             <div className="mt-6 inline-flex items-center gap-3 md:mt-8">
               <Sticker color="brand" size="lg" rotate={-3}>
                 <span className="inline-flex items-center gap-2">
-                  <span>{ZZ_DATE_FRIDAY.slice(-2)}</span>
+                  <span>{edition.friday.slice(-2)}</span>
                   <Triangle className="h-4 w-4 md:h-5 md:w-5" />
-                  <span>{ZZ_DATE_SATURDAY.slice(-2)}</span>
+                  <span>{edition.saturday.slice(-2)}</span>
                   <Triangle className="h-4 w-4 md:h-5 md:w-5" />
-                  <span>{ZZ_DATE_SUNDAY.slice(-2)}</span>
+                  <span>{edition.sunday.slice(-2)}</span>
                 </span>
               </Sticker>
               <Sticker color="yellow" size="lg" rotate={3}>
-                {tHome("month")} {ZZ_YEAR}
+                {tHome("month")} {edition.year}
               </Sticker>
             </div>
 
@@ -294,7 +288,7 @@ export default async function Home({ params }: Props) {
             photos={recapPhotos}
             albumUrl={recap.albumUrl}
             heading={tHome("recap.heading")}
-            edition={tHome("recap.edition", { year: ZZ_RECAP_YEAR })}
+            edition={tHome("recap.edition", { year: edition.year - 1 })}
             cta={tHome("recap.album")}
           />
           <PaperTear
@@ -351,7 +345,7 @@ export default async function Home({ params }: Props) {
                   imgSrc={h.imgSrc}
                   imgLqip={h.imgLqip}
                   imgHotspot={h.imgHotspot}
-                  date={dayDates[h.day]}
+                  date={edition[h.day]}
                   locale={locale}
                   tilt={headlinerTilts[i % headlinerTilts.length]}
                   tone={headlinerTones[i % headlinerTones.length]}
@@ -385,7 +379,7 @@ export default async function Home({ params }: Props) {
           className="absolute -bottom-10 left-1/6 hidden h-100 md:block"
         />
         <div className="container-wide section-y relative z-20 pt-3 md:pt-12">
-          <CountdownHero />
+          <CountdownHero edition={edition} />
           <div className="mt-10 flex flex-col items-center justify-between gap-6 border-t-2 border-gray-900/10 pt-8 md:mt-14 md:flex-row md:gap-10 md:pt-10 lg:grid-cols-12 lg:gap-12">
             <p className="text-base text-gray-700 md:text-lg lg:col-span-7 lg:max-w-2xl">
               {tHome("intro.body")}

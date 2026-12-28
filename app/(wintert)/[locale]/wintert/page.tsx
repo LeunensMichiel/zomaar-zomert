@@ -7,7 +7,7 @@ import {
   WINTERT_END,
   WINTERT_START,
 } from "@lib/wintert";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 import { client } from "@/sanity/lib/client";
 import { SITE_SETTINGS_QUERY, type SiteSettings } from "@/sanity/lib/queries";
@@ -62,7 +62,6 @@ const getEventJsonLd = (description: string) => ({
 
 export default async function WintertPage({ params }: Props) {
   const { locale } = await params;
-  setRequestLocale(locale);
   const settings = await client.fetch<SiteSettings | null>(
     SITE_SETTINGS_QUERY,
     { locale },

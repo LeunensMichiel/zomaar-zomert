@@ -41,6 +41,9 @@
     },
     "button": "Envoyer",
     "successTitle": "Message envoyé.",
-    "success": "On revient vers toi dès que possible."
+    "success": "On revient vers toi dès que possible.",
+    "errorTitle": "Oups, pas envoyé.",
+    "error": "Ton texte est toujours là, alors réessaie.",
+    "errorMail": "Ou écris à"
   }
 }

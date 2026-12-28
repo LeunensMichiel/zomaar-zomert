@@ -33,4 +33,52 @@ yarn tsc --noEmit   # type-check (also runs on staged files via Husky)
 
 ## Festival edition
 
-Hard-coded festival constants live in [lib/models.ts](lib/models.ts) (`ZZ_DATES`, `ZZ_YEAR`, signup form URLs, `ENABLE_LINKS_DATE`). Update these to roll the site to a new edition. Artists and menu live as static JSON under [lib/data/](lib/data/); partners are managed in Sanity (Studio mounted at `/studio`, schema in [sanity/schemaTypes/](sanity/schemaTypes/)).
+[lib/models.ts](lib/models.ts) works out the edition from today's date: `getEdition()` returns the year and the festival days, and rolls over the day after the last Sunday of July. Call it while rendering, never at module level: the server keeps running for months, so a stored value goes stale. Set `NEXT_PUBLIC_ZZ_FESTIVAL_YEAR` to pin a year.
+
+Artists, partners, menu and practical details are managed in Sanity (Studio at `/studio`, schemas in [sanity/schemaTypes/](sanity/schemaTypes/)).
+
+## Contact forms
+
+Both contact forms post to [app/api/contact/route.ts](app/api/contact/route.ts), which checks the fields, a honeypot and Cloudflare Turnstile, then emails the message through Resend with the visitor as Reply-To. Messages aren't stored anywhere else.
+
+Without `RESEND_API_KEY`, `yarn dev` prints the message in the terminal. In production a missing setting is an error in the log, and the visitor sees that sending failed.
+
+## Deployment
+
+The site runs in one container, built from the [Dockerfile](Dockerfile) by Dokploy on the same server as leunes.studio, behind Cloudflare. Summer and winter are the same app: [proxy.ts](proxy.ts) picks the site by hostname.
+
+A push to the deploy branch builds a new image, starts it beside the old one and switches once `/api/health` answers. If it never does, Dokploy keeps the old one.
+
+Content needs no deploy: Sanity's webhook calls `/api/revalidate/tag`, and every page also refreshes hourly. Run a single replica, because each container keeps its own page cache.
+
+### Environment variables
+
+[.env.example](.env.example) explains each one. In Dokploy they go in three places:
+
+| Where           | Variables                                                                                                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runtime         | `NODE_OPTIONS=--max-old-space-size=640`, `SANITY_API_READ_TOKEN`, `SANITY_REVALIDATE_SECRET`, `RESEND_API_KEY`, `CONTACT_EMAIL_FROM`, `CONTACT_EMAIL_TO`, `TURNSTILE_SECRET_KEY` |
+| Build arguments | Every `NEXT_PUBLIC_*` variable                                                                                                                                                   |
+| Build secrets   | `SANITY_API_READ_TOKEN`                                                                                                                                                          |
+
+`NEXT_PUBLIC_*` values are baked in at build time: after changing one, redeploy. A new one also needs an `ARG` in the Dockerfile.
+
+### Running the image locally
+
+```zsh
+set -a; . ./.env.local; set +a
+docker build -t zomaar-zomert \
+  --secret id=SANITY_API_READ_TOKEN \
+  --build-arg NEXT_PUBLIC_SANITY_PROJECT_ID \
+  --build-arg NEXT_PUBLIC_SANITY_DATASET \
+  --build-arg NEXT_PUBLIC_MAPBOX_TOKEN .
+docker run --rm -p 3000:3000 --env-file .env.local zomaar-zomert
+```
+
+### Rolling back
+
+`git revert` the commit and push. A deploy that never gets healthy rolls back on its own.
+
+### Updating
+
+Run `yarn npm audit` regularly and before every festival: nobody patches Next.js for us. With `--recursive` it also lists the Sanity tooling, which never reaches the container. The Node version is pinned in the [Dockerfile](Dockerfile) (`NODE_IMAGE`) and in [.nvmrc](.nvmrc).

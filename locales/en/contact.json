@@ -41,6 +41,9 @@
     },
     "button": "Send",
     "successTitle": "Message sent.",
-    "success": "We'll get back to you as soon as we can."
+    "success": "We'll get back to you as soon as we can.",
+    "errorTitle": "Oops, not sent.",
+    "error": "Your text is still here, so please try again.",
+    "errorMail": "Or email"
   }
 }

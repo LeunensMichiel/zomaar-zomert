@@ -2,13 +2,7 @@
 
 import { Sticker } from "@components/sticker";
 import { usePathname, useRouter } from "@lib/i18n/navigation";
-import {
-  getDateByDayString,
-  ZZ_DATE_FRIDAY,
-  ZZ_DATE_SATURDAY,
-  ZZ_DATE_SUNDAY,
-  ZZ_DATES,
-} from "@lib/models";
+import { type Edition } from "@lib/models";
 import { cn } from "@lib/utils";
 import { motion, useReducedMotion } from "motion/react";
 import { useSearchParams } from "next/navigation";
@@ -60,19 +54,21 @@ const nightSortKey = (hour: string): number => {
   return (h < 6 ? h + 24 : h) * 60 + Number(match[2]);
 };
 
-const dayFromDate = (date: string): "friday" | "saturday" | "sunday" => {
-  if (date === ZZ_DATE_SATURDAY) return "saturday";
-  if (date === ZZ_DATE_SUNDAY) return "sunday";
-  return "friday";
-};
+const FESTIVAL_DAYS = ["friday", "saturday", "sunday"] as const;
 
 type Props = {
+  edition: Edition;
   artists: Artist[];
   activities: Activity[];
   children?: ReactNode;
 };
 
-export function LineUpClient({ artists, activities, children }: Props) {
+export function LineUpClient({
+  edition,
+  artists,
+  activities,
+  children,
+}: Props) {
   const t = useTranslations("line-up");
   const lang = useLocale();
   const router = useRouter();
@@ -86,19 +82,18 @@ export function LineUpClient({ artists, activities, children }: Props) {
 
   const byDay = useMemo(() => {
     const result: Record<string, LineUpItem[]> = {};
-    for (const date of ZZ_DATES) {
+    for (const day of FESTIVAL_DAYS) {
+      const date = edition[day];
       const list: LineUpItem[] = artists
         .flatMap((artist) =>
           artist.sets
-            .filter((set) => getDateByDayString(set.day) === date)
+            .filter((set) => set.day === day)
             .map((set) => ({ artist, hour: set.hour })),
         )
         .sort((a, b) => nightSortKey(a.hour) - nightSortKey(b.hour))
         .map(({ artist, hour }) => ({ kind: "artist", artist, hour }));
       // Side activities follow the acts as the day's "extras".
-      for (const activity of activities.filter(
-        (a) => getDateByDayString(a.day) === date,
-      )) {
+      for (const activity of activities.filter((a) => a.day === day)) {
         list.push({ kind: "activity", activity });
       }
       // Pad each day to 4 cards — real days will always have ≥4 slots.
@@ -108,7 +103,7 @@ export function LineUpClient({ artists, activities, children }: Props) {
           hour: "",
           artist: {
             name: "TBA",
-            sets: [{ day: dayFromDate(date), hour: "" }],
+            sets: [{ day, hour: "" }],
             imgSrc: "",
             showFrom: `tba-${date}-${String(list.length)}`,
             bio: [],
@@ -118,7 +113,7 @@ export function LineUpClient({ artists, activities, children }: Props) {
       result[date] = list;
     }
     return result;
-  }, [artists, activities]);
+  }, [edition, artists, activities]);
 
   const handleDaySelect = useCallback(
     (date: string | null) => {
@@ -132,14 +127,14 @@ export function LineUpClient({ artists, activities, children }: Props) {
   );
 
   const visibleDates = showAll
-    ? ZZ_DATES
-    : ZZ_DATES.filter((d) => d === currentDate);
+    ? edition.dates
+    : edition.dates.filter((d) => d === currentDate);
 
   // Star backdrop rotates with the active filter — gives the page a
   // single piece of moving geometry that responds to interaction
   // without re-rendering the whole grid.
   const starRotation = currentDate
-    ? (ZZ_DATES.indexOf(currentDate) + 1) * 45
+    ? (edition.dates.indexOf(currentDate) + 1) * 45
     : 0;
 
   // Both long + short weekday labels — long renders md+, short
@@ -152,21 +147,21 @@ export function LineUpClient({ artists, activities, children }: Props) {
   const filters: { value: string | null; label: string; short: string }[] = [
     { value: null, label: t("filter.all"), short: t("filter.all") },
     {
-      value: ZZ_DATE_FRIDAY,
-      label: new Date(ZZ_DATE_FRIDAY).toLocaleString(lang, { weekday: "long" }),
-      short: weekdayShort(ZZ_DATE_FRIDAY),
+      value: edition.friday,
+      label: new Date(edition.friday).toLocaleString(lang, { weekday: "long" }),
+      short: weekdayShort(edition.friday),
     },
     {
-      value: ZZ_DATE_SATURDAY,
-      label: new Date(ZZ_DATE_SATURDAY).toLocaleString(lang, {
+      value: edition.saturday,
+      label: new Date(edition.saturday).toLocaleString(lang, {
         weekday: "long",
       }),
-      short: weekdayShort(ZZ_DATE_SATURDAY),
+      short: weekdayShort(edition.saturday),
     },
     {
-      value: ZZ_DATE_SUNDAY,
-      label: new Date(ZZ_DATE_SUNDAY).toLocaleString(lang, { weekday: "long" }),
-      short: weekdayShort(ZZ_DATE_SUNDAY),
+      value: edition.sunday,
+      label: new Date(edition.sunday).toLocaleString(lang, { weekday: "long" }),
+      short: weekdayShort(edition.sunday),
     },
   ];
 

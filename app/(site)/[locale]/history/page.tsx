@@ -4,10 +4,10 @@ import { ScrollBg } from "@components/scroll-bg";
 import { Sticker } from "@components/sticker";
 import { Timeline } from "@components/ui/timeline";
 import { type Locale } from "@lib/i18n/routing";
-import { ZZ_YEAR } from "@lib/models";
+import { getEdition } from "@lib/models";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { type ReactNode } from "react";
 
 import { client } from "@/sanity/lib/client";
@@ -60,10 +60,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function HistoryPage({ params }: Props) {
   const { locale } = await params;
-  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "history" });
 
-  const yearStamp = `'${String(ZZ_YEAR).slice(-2)}`;
+  const yearStamp = `'${String(getEdition().year).slice(-2)}`;
 
   const [photos, entries] = await Promise.all([
     client.fetch<TaggedAsset[]>(ASSETS_BY_TAGS_QUERY, { tags: ["crew"] }),

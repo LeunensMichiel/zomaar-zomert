@@ -4,14 +4,14 @@ import { PaperTear } from "@components/paper-tear";
 import { Sticker } from "@components/sticker";
 import { Link } from "@lib/i18n/navigation";
 import { type Locale, routing } from "@lib/i18n/routing";
-import { getDateByDayString, ZZ_YEAR } from "@lib/models";
+import { getEdition } from "@lib/models";
 import { hotspotPosition } from "@lib/utils";
 import { formatArtistName } from "@lib/utils/string-utils";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 import { client } from "@/sanity/lib/client";
 import {
@@ -29,19 +29,17 @@ type Props = { params: Promise<{ locale: Locale; slug: string }> };
 
 export const revalidate = 3600;
 
-const yearStartIso = `${String(ZZ_YEAR)}-01-01T00:00:00Z`;
-
 async function fetchArtist(locale: Locale, slug: string) {
   return client.fetch<Artist | null>(
     ARTIST_BY_SLUG_QUERY,
-    { locale, slug, yearStart: yearStartIso },
+    { locale, slug, yearStart: getEdition().yearStart },
     { next: { tags: ["artist"] } },
   );
 }
 
 export async function generateStaticParams() {
   const slugs = await client.fetch<{ slug: string }[]>(ARTIST_SLUGS_QUERY, {
-    yearStart: yearStartIso,
+    yearStart: getEdition().yearStart,
   });
   return slugs.flatMap(({ slug }) =>
     routing.locales.map((locale) => ({ locale, slug })),
@@ -53,11 +51,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const artist = await fetchArtist(locale, slug);
   if (!artist) return {};
 
+  const edition = getEdition();
   const t = await getTranslations({ locale, namespace: "line-up" });
   const dayNames = [
     ...new Set(
       artist.sets.map((set) =>
-        new Date(getDateByDayString(set.day)).toLocaleString(locale, {
+        new Date(edition[set.day]).toLocaleString(locale, {
           weekday: "long",
         }),
       ),
@@ -81,21 +80,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ArtistDetailPage({ params }: Props) {
   const { locale, slug } = await params;
-  setRequestLocale(locale);
-
   const artist = await fetchArtist(locale, slug);
   if (!artist) notFound();
 
+  const edition = getEdition();
   const t = await getTranslations({ locale, namespace: "line-up" });
   const setLabels = artist.sets.map((set) => ({
-    day: new Date(getDateByDayString(set.day)).toLocaleString(locale, {
+    day: new Date(edition[set.day]).toLocaleString(locale, {
       weekday: "long",
     }),
     hour: set.hour,
   }));
-  const dateLong = [
-    ...new Set(artist.sets.map((set) => getDateByDayString(set.day))),
-  ]
+  const dateLong = [...new Set(artist.sets.map((set) => edition[set.day]))]
     .map((date) =>
       new Date(date).toLocaleString(locale, {
         year: "numeric",
@@ -195,7 +191,7 @@ export default async function ArtistDetailPage({ params }: Props) {
                     src={artist.imgSrc}
                     alt={artist.name}
                     fill
-                    priority
+                    preload
                     sizes="(max-width: 1024px) 90vw, 45vw"
                     className="object-cover object-center"
                     style={{

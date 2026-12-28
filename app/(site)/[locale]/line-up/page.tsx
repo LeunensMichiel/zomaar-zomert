@@ -1,8 +1,8 @@
 import { PaperTear } from "@components/paper-tear";
 import { type Locale } from "@lib/i18n/routing";
-import { ZZ_YEAR } from "@lib/models";
+import { getEdition } from "@lib/models";
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 import { client } from "@/sanity/lib/client";
 import {
@@ -33,24 +33,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function LineUpPage({ params }: Props) {
   const { locale } = await params;
-  setRequestLocale(locale);
+  const edition = getEdition();
   const [artists, activities] = await Promise.all([
     client.fetch<Artist[]>(
       ARTISTS_QUERY,
-      {
-        locale,
-        yearStart: `${String(ZZ_YEAR)}-01-01T00:00:00Z`,
-      },
+      { locale, yearStart: edition.yearStart },
       { next: { tags: ["artist"] } },
     ),
     client.fetch<Activity[]>(
       ACTIVITIES_QUERY,
-      { locale, yearStart: `${String(ZZ_YEAR)}-01-01T00:00:00Z` },
+      { locale, yearStart: edition.yearStart },
       { next: { tags: ["activity"] } },
     ),
   ]);
   return (
-    <LineUpClient artists={artists} activities={activities}>
+    <LineUpClient edition={edition} artists={artists} activities={activities}>
       {/* Bottom paper-tear bridges the dark blue section into the
           footer's photo strip. Server-rendered (PaperTear is
           server-only) and passed through as children so the client

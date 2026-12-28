@@ -2,7 +2,7 @@ import { Doodle } from "@components/doodle";
 import { PaperTear } from "@components/paper-tear";
 import { type Locale } from "@lib/i18n/routing";
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -16,7 +16,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PrivacyPage({ params }: Props) {
   const { locale } = await params;
-  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "privacy" });
 
   const blocks = ["block1", "block2", "block3", "block4", "block5"] as const;

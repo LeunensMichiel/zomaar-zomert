@@ -3,10 +3,6 @@
 const overrideYearEnv = process.env.NEXT_PUBLIC_ZZ_FESTIVAL_YEAR;
 const OVERRIDE_FESTIVAL_YEAR = overrideYearEnv ? Number(overrideYearEnv) : null;
 
-// Days before Friday at which signup forms become active. Tweak if the
-// festival's signup window shifts.
-const SIGNUP_OPEN_DAYS_BEFORE = 30;
-
 const toIsoDate = (date: Date) => {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -31,41 +27,34 @@ const computeFestivalYear = (now: Date) => {
   return now >= dayAfterFestival ? calendarYear + 1 : calendarYear;
 };
 
-export const ZZ_YEAR =
-  OVERRIDE_FESTIVAL_YEAR ?? computeFestivalYear(new Date());
+// A function, not constants: the server runs for months, so values computed at
+// module load would still show the old edition after the festival. Client
+// components get the edition as a prop, so their markup matches the server's.
+export const getEdition = (now: Date = new Date()) => {
+  const year = OVERRIDE_FESTIVAL_YEAR ?? computeFestivalYear(now);
+  const sundayDate = lastSundayOfJuly(year);
+  const friday = toIsoDate(addDays(sundayDate, -2));
+  const saturday = toIsoDate(addDays(sundayDate, -1));
+  const sunday = toIsoDate(sundayDate);
 
-const sunday = lastSundayOfJuly(ZZ_YEAR);
-
-export const ZZ_DATE_SUNDAY = toIsoDate(sunday);
-export const ZZ_DATE_SATURDAY = toIsoDate(addDays(sunday, -1));
-export const ZZ_DATE_FRIDAY = toIsoDate(addDays(sunday, -2));
-export const ZZ_DATE_MONDAY = toIsoDate(addDays(sunday, 1));
-export const ZZ_DATES = [ZZ_DATE_FRIDAY, ZZ_DATE_SATURDAY, ZZ_DATE_SUNDAY];
-export const ENABLE_LINKS_DATE = toIsoDate(
-  addDays(addDays(sunday, -2), -SIGNUP_OPEN_DAYS_BEFORE),
-);
-export const ZZ_DATE_FRIDAY_NEXT_YEAR = toIsoDate(
-  addDays(lastSundayOfJuly(ZZ_YEAR + 1), -2),
-);
-
-type FestivalDay = "friday" | "saturday" | "sunday";
-
-const DAY_TO_DATE: Record<FestivalDay, string> = {
-  friday: ZZ_DATE_FRIDAY,
-  saturday: ZZ_DATE_SATURDAY,
-  sunday: ZZ_DATE_SUNDAY,
+  return {
+    year,
+    yearStart: `${String(year)}-01-01T00:00:00Z`,
+    friday,
+    saturday,
+    sunday,
+    monday: toIsoDate(addDays(sundayDate, 1)),
+    dates: [friday, saturday, sunday],
+  };
 };
 
-export const getDateByDayString = (day: FestivalDay) => DAY_TO_DATE[day];
-
-export const isSignupOpen = (now: Date = new Date()) =>
-  now >= new Date(ENABLE_LINKS_DATE) && now <= new Date(ZZ_DATE_SUNDAY);
+export type Edition = ReturnType<typeof getEdition>;
 
 // A Sanity-configured moment that has passed and belongs to the current
 // edition. Dates left over from a past edition count as not set.
 const isReachedThisEdition = (from?: string | null, now: Date = new Date()) =>
   !!from &&
-  new Date(from) >= new Date(`${String(ZZ_YEAR)}-01-01T00:00:00Z`) &&
+  new Date(from) >= new Date(getEdition(now).yearStart) &&
   now >= new Date(from);
 
 // Per-event signup gate: open from a Sanity-configured `enabledFrom` moment
@@ -73,7 +62,9 @@ const isReachedThisEdition = (from?: string | null, now: Date = new Date()) =>
 export const isSignupEnabled = (
   enabledFrom?: string | null,
   now: Date = new Date(),
-) => isReachedThisEdition(enabledFrom, now) && now <= new Date(ZZ_DATE_SUNDAY);
+) =>
+  isReachedThisEdition(enabledFrom, now) &&
+  now <= new Date(getEdition(now).sunday);
 
 // Per-event details gate: until `visibleFrom` is set for this edition, the
 // activity shows a TBA state instead of last year's times and prices.
@@ -84,10 +75,12 @@ export const isDetailsVisible = (
 
 // Off-season recap window: from the day after the previous edition until
 // 1 March. Gate the Sanity fetch on this so the query stops running once the window closes.
-export const ZZ_RECAP_YEAR = ZZ_YEAR - 1;
-export const isRecapWindow = (now: Date = new Date()) =>
-  now >= addDays(lastSundayOfJuly(ZZ_RECAP_YEAR), 1) &&
-  now < new Date(ZZ_YEAR, 2, 1);
+export const isRecapWindow = (now: Date = new Date()) => {
+  const { year } = getEdition(now);
+  return (
+    now >= addDays(lastSundayOfJuly(year - 1), 1) && now < new Date(year, 2, 1)
+  );
+};
 
 export const isGpxDownloadOpen = (
   visibleFrom?: string | null,

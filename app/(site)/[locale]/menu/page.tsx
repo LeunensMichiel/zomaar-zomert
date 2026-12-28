@@ -1,7 +1,7 @@
 import { PaperTear } from "@components/paper-tear";
 import { type Locale } from "@lib/i18n/routing";
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 import { client } from "@/sanity/lib/client";
 import { MENU_QUERY, type MenuItem } from "@/sanity/lib/queries";
@@ -27,7 +27,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MenuPage({ params }: Props) {
   const { locale } = await params;
-  setRequestLocale(locale);
   const menu = await client.fetch<MenuItem[]>(
     MENU_QUERY,
     { locale },

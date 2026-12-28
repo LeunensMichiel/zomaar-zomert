@@ -9,7 +9,7 @@ import { cn } from "@lib/utils";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 import { client } from "@/sanity/lib/client";
 import { type Partner, PARTNERS_QUERY } from "@/sanity/lib/queries";
@@ -63,7 +63,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PartnersPage({ params }: Props) {
   const { locale } = await params;
-  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "partners" });
 
   const contactHref = getPathname({ locale, href: "/contact" });

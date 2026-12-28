@@ -1,6 +1,6 @@
 "use client";
 
-import { ZZ_DATE_FRIDAY, ZZ_DATE_MONDAY, ZZ_YEAR } from "@lib/models";
+import { type Edition } from "@lib/models";
 import {
   AnimatePresence,
   motion,
@@ -10,9 +10,6 @@ import {
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-
-const TARGET = new Date(`${ZZ_DATE_FRIDAY} 16:00:00`).getTime();
-const LAST_DAY = new Date(ZZ_DATE_MONDAY).getTime();
 
 function compute(diff: number): [number, number, number, number] {
   if (diff <= 0) return [0, 0, 0, 0];
@@ -172,13 +169,20 @@ function StrokeBackdrop({
   );
 }
 
-function EndedState({ pastFestival }: { pastFestival: boolean }) {
+function EndedState({
+  pastFestival,
+  editionYear,
+}: {
+  pastFestival: boolean;
+  editionYear: number;
+}) {
   const t = useTranslations("home");
   const reducedMotion = useReducedMotion();
 
   const headline = pastFestival ? t("seeYouNextYear") : t("festivalHasStarted");
-  const editionYear = pastFestival ? ZZ_YEAR + 1 : ZZ_YEAR;
-  const yearShort = String(editionYear).slice(-2);
+  const yearShort = String(pastFestival ? editionYear + 1 : editionYear).slice(
+    -2,
+  );
 
   const blockText = pastFestival ? "text-yellow-400" : "text-pink-300";
 
@@ -285,27 +289,33 @@ function EndedState({ pastFestival }: { pastFestival: boolean }) {
   );
 }
 
-export function CountdownHero() {
+export function CountdownHero({ edition }: { edition: Edition }) {
   const t = useTranslations("home");
   const reducedMotion = useReducedMotion();
   const [diff, setDiff] = useState<number | null>(null);
   const [mountedAt] = useState(() => Date.now());
+  const target = new Date(`${edition.friday} 16:00:00`).getTime();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- avoid 1s delay before first tick; Date.now() is not SSR-safe
-    setDiff(TARGET - Date.now());
+    setDiff(target - Date.now());
     const id = setInterval(() => {
-      setDiff(TARGET - Date.now());
+      setDiff(target - Date.now());
     }, 1000);
     return () => {
       clearInterval(id);
     };
-  }, []);
+  }, [target]);
 
   const ended = diff !== null && diff <= 0;
 
   if (ended) {
-    return <EndedState pastFestival={mountedAt >= LAST_DAY} />;
+    return (
+      <EndedState
+        pastFestival={mountedAt >= new Date(edition.monday).getTime()}
+        editionYear={edition.year}
+      />
+    );
   }
 
   const [d, h, m, s] = compute(diff ?? 0);

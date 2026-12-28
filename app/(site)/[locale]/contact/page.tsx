@@ -7,7 +7,7 @@ import { type Locale } from "@lib/i18n/routing";
 import { ZZ_MAPS_URL } from "@lib/models";
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 
 import { client } from "@/sanity/lib/client";
 import { SITE_SETTINGS_QUERY, type SiteSettings } from "@/sanity/lib/queries";
@@ -31,7 +31,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ContactPage({ params }: Props) {
   const { locale } = await params;
-  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "contact" });
   const tCommon = await getTranslations({ locale, namespace: "common" });
   const settings = await client.fetch<SiteSettings | null>(
@@ -95,7 +94,7 @@ export default async function ContactPage({ params }: Props) {
               )}
 
               <div className="shadow-sticker-lg mt-8 border-2 border-gray-900 bg-yellow-400 p-6 md:mt-10 md:p-8">
-                <Form />
+                <Form email={email} />
               </div>
             </div>
 

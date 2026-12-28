@@ -5,7 +5,7 @@
  * server/client boundary.
  *
  * - Sanity URLs get on-the-fly resize + auto format so browsers fetch
- *   from cdn.sanity.io and skip the /_next/image Netlify hop.
+ *   from cdn.sanity.io and skip the /_next/image hop.
  * - Anything else (local /public assets) passes through untouched.
  */
 type LoaderArgs = { src: string; width: number; quality?: number };

@@ -1,25 +1,34 @@
-// Keep the field names in sync with public/__forms.html.
-export const CONTACT_FORM_NAME = "contactformulier";
+export const CONTACT_LIMITS = {
+  naam: 200,
+  email: 254,
+  telefoon: 50,
+  onderwerp: 200,
+  bericht: 10_000,
+} as const;
 
-export type ContactFormValues = {
-  naam: string;
-  email: string;
+export type ContactField = keyof typeof CONTACT_LIMITS;
+
+export type ContactMessage = Record<ContactField, string>;
+
+export type ContactFormValues = Omit<ContactMessage, "telefoon"> & {
   telefoon?: string;
-  onderwerp: string;
-  bericht: string;
+  // Honeypot: people never see this field.
+  "bot-field"?: string;
 };
 
-/** Throws when Netlify doesn't accept the message. */
-export async function submitContactForm(values: ContactFormValues) {
-  const params = new URLSearchParams({ "form-name": CONTACT_FORM_NAME });
-  for (const [key, value] of Object.entries(values)) {
-    params.set(key, value);
-  }
+// Stricter than the browser's check: the address becomes the email's Reply-To.
+export const EMAIL_PATTERN =
+  /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]+$/;
 
-  const response = await fetch("/__forms.html", {
+/** Throws when the message wasn't sent. */
+export async function submitContactForm(
+  values: ContactFormValues,
+  challengeToken: string | null | undefined,
+) {
+  const response = await fetch("/api/contact", {
     method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: params.toString(),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...values, challengeToken }),
   });
   if (!response.ok) throw new Error(`Form submit failed: ${response.status}`);
 }

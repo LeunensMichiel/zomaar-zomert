@@ -61,6 +61,8 @@ const studioSecurityHeaders = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: "standalone",
+  poweredByHeader: false,
   reactStrictMode: true,
   images: {
     formats: ["image/avif", "image/webp"],
@@ -76,6 +78,15 @@ const nextConfig = {
     return [
       { source: "/studio/:path*", headers: studioSecurityHeaders },
       { source: "/((?!studio).*)", headers: securityHeaders },
+      {
+        source: "/assets/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=3600, s-maxage=86400",
+          },
+        ],
+      },
     ];
   },
 };

@@ -1,24 +1,31 @@
 "use client";
 
+import {
+  TurnstileChallenge,
+  type TurnstileHandle,
+} from "@components/turnstile-challenge";
 import { Button } from "@components/ui/button";
 import { Input } from "@components/ui/input";
 import { Textarea } from "@components/ui/textarea";
 import {
-  CONTACT_FORM_NAME,
+  CONTACT_LIMITS,
   type ContactFormValues,
+  EMAIL_PATTERN,
   submitContactForm,
 } from "@lib/contact-form";
 import { ChevronRight, MailCheck } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
-export function Form() {
+type Status = "idle" | "sending" | "sent" | "failed";
+
+export function Form({ email }: { email?: string }) {
   const t = useTranslations("contact");
   const reduceMotion = useReducedMotion();
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
+  const challenge = useRef<TurnstileHandle>(null);
 
   const {
     register,
@@ -26,20 +33,18 @@ export function Form() {
     formState: { errors },
   } = useForm<ContactFormValues>();
 
-  const onSubmit = useCallback(async (values: ContactFormValues) => {
-    setIsSubmitted(false);
-    setIsSubmitting(true);
+  const onSubmit = async (values: ContactFormValues) => {
+    setStatus("sending");
     try {
-      await submitContactForm(values);
-      setIsSubmitted(true);
+      await submitContactForm(values, await challenge.current?.solve());
+      setStatus("sent");
     } catch (error) {
       console.error(error);
-    } finally {
-      setIsSubmitting(false);
+      setStatus("failed");
     }
-  }, []);
+  };
 
-  if (isSubmitted) {
+  if (status === "sent") {
     return (
       <motion.div
         role="status"
@@ -77,21 +82,17 @@ export function Form() {
   return (
     <form
       className="grid items-start gap-4"
-      name={CONTACT_FORM_NAME}
-      method="POST"
-      data-netlify="true"
-      onSubmit={handleSubmit(onSubmit)}
-      {...{ "netlify-honeypot": "bot-field" }}
+      onSubmit={(event) => handleSubmit(onSubmit)(event)}
     >
-      <input type="hidden" name="form-name" value={CONTACT_FORM_NAME} />
       <label className="hidden" aria-hidden="true">
         Don&apos;t fill this out if you&apos;re human:
-        <input name="bot-field" tabIndex={-1} />
+        <input tabIndex={-1} autoComplete="off" {...register("bot-field")} />
       </label>
       <Input
         label={t("form.name.label")}
         type="text"
         placeholder={t("form.name.placeholder")}
+        maxLength={CONTACT_LIMITS.naam}
         error={errors.naam}
         {...register("naam", { required: t("form.name.error") })}
       />
@@ -99,35 +100,70 @@ export function Form() {
         label={t("form.email.label")}
         type="email"
         placeholder={t("form.email.placeholder")}
+        maxLength={CONTACT_LIMITS.email}
         error={errors.email}
-        {...register("email", { required: t("form.email.error") })}
+        {...register("email", {
+          required: t("form.email.error"),
+          pattern: { value: EMAIL_PATTERN, message: t("form.email.error") },
+        })}
       />
       <Input
         label={t("form.phone.label")}
         type="tel"
-        placeholder="+32 4XX XX XX XX"
+        placeholder={t("form.phone.placeholder")}
+        maxLength={CONTACT_LIMITS.telefoon}
         {...register("telefoon")}
       />
       <Input
         label={t("form.subject.label")}
         type="text"
         placeholder={t("form.subject.placeholder")}
+        maxLength={CONTACT_LIMITS.onderwerp}
         error={errors.onderwerp}
         {...register("onderwerp", { required: t("form.subject.error") })}
       />
       <Textarea
         label={t("form.message.label")}
         placeholder={t("form.message.placeholder")}
+        maxLength={CONTACT_LIMITS.bericht}
         error={errors.bericht}
         {...register("bericht", { required: t("form.message.error") })}
       />
+      {status === "failed" && (
+        <motion.div
+          role="alert"
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="border-2 border-gray-900 bg-pink-50 p-5 text-gray-900"
+        >
+          <p className="font-display text-xl font-bold tracking-tight">
+            {t("form.errorTitle")}
+          </p>
+          <p className="mt-1 text-base text-gray-700">{t("form.error")}</p>
+          {email && (
+            <p className="mt-1 text-base text-gray-700">
+              {t("form.errorMail")}{" "}
+              <a
+                href={`mailto:${email}`}
+                className="hover:text-brand-500 font-bold wrap-anywhere text-gray-900 underline underline-offset-2"
+              >
+                {email}
+              </a>
+            </p>
+          )}
+        </motion.div>
+      )}
+
+      <TurnstileChallenge ref={challenge} />
+
       <Button
         type="submit"
         size="lg"
         variant="brand"
         sticker
         iconRight={<ChevronRight />}
-        loading={isSubmitting}
+        loading={status === "sending"}
+        disabled={status === "sending"}
         className="mt-2 md:justify-self-start"
       >
         {t("form.button")}

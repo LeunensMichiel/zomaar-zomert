@@ -11,12 +11,7 @@ import { Sticker } from "@components/sticker";
 import { Logo } from "@components/ui/logo";
 import { Link, usePathname } from "@lib/i18n/navigation";
 import { type StaticAppPathname } from "@lib/i18n/routing";
-import {
-  ZZ_DATE_FRIDAY,
-  ZZ_DATE_SATURDAY,
-  ZZ_DATE_SUNDAY,
-  ZZ_YEAR,
-} from "@lib/models";
+import { type Edition } from "@lib/models";
 import { cn } from "@lib/utils";
 import {
   AnimatePresence,
@@ -174,15 +169,15 @@ function NavLink({
   );
 }
 
-function formatDateStamp() {
+function formatDateStamp({ friday, saturday, sunday, year }: Edition) {
   // Slice the day directly to dodge timezone shift from `new Date(iso).getDate()`.
   const day = (iso: string) => iso.slice(8, 10).replace(/^0/, "");
-  return `${day(ZZ_DATE_FRIDAY)} · ${day(ZZ_DATE_SATURDAY)} · ${day(ZZ_DATE_SUNDAY)} JULI '${String(ZZ_YEAR).slice(-2)}`;
+  return `${day(friday)} · ${day(saturday)} · ${day(sunday)} JULI '${String(year).slice(-2)}`;
 }
 
-type NavbarProps = { starBurst?: ReactNode };
+type NavbarProps = { edition: Edition; starBurst?: ReactNode };
 
-export function Navbar({ starBurst }: NavbarProps = {}) {
+export function Navbar({ edition, starBurst }: NavbarProps) {
   const t = useTranslations("common");
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -433,7 +428,7 @@ export function Navbar({ starBurst }: NavbarProps = {}) {
                       className="mt-5 flex justify-center sm:mt-8 sm:justify-end"
                     >
                       <Sticker color="ink" size="sm" rotate={-2}>
-                        {formatDateStamp()}
+                        {formatDateStamp(edition)}
                       </Sticker>
                     </motion.div>
                   </div>

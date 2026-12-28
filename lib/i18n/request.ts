@@ -1,3 +1,4 @@
+import * as rootParams from "next/root-params";
 import { hasLocale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
 
@@ -28,8 +29,8 @@ const loadMessages = async (locale: string) => {
   return Object.fromEntries(NAMESPACES.map((ns, i) => [ns, mods[i].default]));
 };
 
-export default getRequestConfig(async ({ requestLocale }) => {
-  const requested = await requestLocale;
+export default getRequestConfig(async ({ locale: explicit }) => {
+  const requested = explicit ?? (await rootParams.locale());
   const locale = hasLocale(routing.locales, requested)
     ? requested
     : routing.defaultLocale;

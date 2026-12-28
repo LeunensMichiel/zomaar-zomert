@@ -198,7 +198,7 @@ export function SideEventContent({ data, variant, labels }: Props) {
                     alt={data.heroImage.alt}
                     fill
                     sizes="(max-width: 1024px) 90vw, 720px"
-                    priority
+                    preload
                     placeholder={data.heroImage.lqip ? "blur" : undefined}
                     blurDataURL={data.heroImage.lqip ?? undefined}
                     className="object-cover object-center"

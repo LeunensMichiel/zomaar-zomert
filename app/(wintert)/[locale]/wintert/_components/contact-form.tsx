@@ -1,25 +1,28 @@
 "use client";
 
+import {
+  TurnstileChallenge,
+  type TurnstileHandle,
+} from "@components/turnstile-challenge";
 import { Button } from "@components/ui/button";
 import { Input } from "@components/ui/input";
 import { Textarea } from "@components/ui/textarea";
 import {
-  CONTACT_FORM_NAME,
+  CONTACT_LIMITS,
   type ContactFormValues,
+  EMAIL_PATTERN,
   submitContactForm,
 } from "@lib/contact-form";
 import { ChevronRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useForm } from "react-hook-form";
 
 import { useSnow } from "./snow";
 
 type Status = "idle" | "sending" | "sent" | "failed";
-
-const EMAIL = /^\S+@\S+\.\S+$/;
 
 const showOnMount = (el: HTMLElement | null) => {
   el?.focus({ preventScroll: true });
@@ -40,6 +43,7 @@ export function WintertContactForm({
   const snow = useSnow();
   const reduceMotion = useReducedMotion();
   const [status, setStatus] = useState<Status>("idle");
+  const challenge = useRef<TurnstileHandle>(null);
   const {
     register,
     handleSubmit,
@@ -53,7 +57,7 @@ export function WintertContactForm({
   const onSubmit = async (values: ContactFormValues) => {
     setStatus("sending");
     try {
-      await submitContactForm(values);
+      await submitContactForm(values, await challenge.current?.solve());
       reset();
       setStatus("sent");
       for (let i = 0; i < 7; i++) {
@@ -115,24 +119,20 @@ export function WintertContactForm({
   return (
     <form
       noValidate
-      name={CONTACT_FORM_NAME}
-      method="POST"
-      data-netlify="true"
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={(event) => handleSubmit(onSubmit)(event)}
       className="grid gap-3"
-      {...{ "netlify-honeypot": "bot-field" }}
     >
-      <input type="hidden" name="form-name" value={CONTACT_FORM_NAME} />
       <input type="hidden" {...register("onderwerp")} />
       <label className="hidden" aria-hidden="true">
         Don&apos;t fill this out if you&apos;re human:
-        <input name="bot-field" tabIndex={-1} />
+        <input tabIndex={-1} autoComplete="off" {...register("bot-field")} />
       </label>
       <Input
         label={tForm("name.label")}
         type="text"
         autoComplete="name"
         placeholder={t("namePlaceholder")}
+        maxLength={CONTACT_LIMITS.naam}
         error={errors.naam}
         {...register("naam", { required: tForm("name.error") })}
       />
@@ -142,10 +142,11 @@ export function WintertContactForm({
           type="email"
           autoComplete="email"
           placeholder={t("emailPlaceholder")}
+          maxLength={CONTACT_LIMITS.email}
           error={errors.email}
           {...register("email", {
             required: tForm("email.error"),
-            pattern: { value: EMAIL, message: tForm("email.error") },
+            pattern: { value: EMAIL_PATTERN, message: tForm("email.error") },
           })}
         />
         <Input
@@ -153,12 +154,14 @@ export function WintertContactForm({
           type="tel"
           autoComplete="tel"
           placeholder={tForm("phone.placeholder")}
+          maxLength={CONTACT_LIMITS.telefoon}
           {...register("telefoon")}
         />
       </div>
       <Textarea
         label={tForm("message.label")}
         placeholder={tForm("message.placeholder")}
+        maxLength={CONTACT_LIMITS.bericht}
         error={errors.bericht}
         className="lg:min-h-[clamp(10rem,12vw,15rem)]"
         {...register("bericht", { required: tForm("message.error") })}
@@ -194,6 +197,8 @@ export function WintertContactForm({
           </div>
         </motion.div>
       )}
+
+      <TurnstileChallenge ref={challenge} />
 
       <Button
         type="submit"

@@ -41,6 +41,9 @@
     },
     "button": "Versturen",
     "successTitle": "Bericht verstuurd.",
-    "success": "We komen zo snel mogelijk bij je terug."
+    "success": "We komen zo snel mogelijk bij je terug.",
+    "errorTitle": "Oei, niet verstuurd.",
+    "error": "Je tekst staat er nog, dus probeer gerust opnieuw.",
+    "errorMail": "Of mail naar"
   }
 }

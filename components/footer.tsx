@@ -10,7 +10,7 @@ import { PaperTear } from "@components/paper-tear";
 import { SOCIAL_ICONS } from "@components/social-icons";
 import { Sticker } from "@components/sticker";
 import { Link } from "@lib/i18n/navigation";
-import { ZZ_DATES } from "@lib/models";
+import { getEdition } from "@lib/models";
 import { cn } from "@lib/utils";
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -279,7 +279,7 @@ export async function Footer() {
                 {t("footer.line-up.title")}
               </ColumnHeading>
               <ul>
-                {ZZ_DATES.map((date) => (
+                {getEdition().dates.map((date) => (
                   <li key={date}>
                     <FooterLink
                       href={{ pathname: "/line-up", query: { date } }}
