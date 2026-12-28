@@ -15,7 +15,7 @@ import {
 } from "@lib/contact-form";
 import { ChevronRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useForm } from "react-hook-form";
@@ -40,6 +40,7 @@ export function WintertContactForm({
 }) {
   const t = useTranslations("wintert.contact");
   const tForm = useTranslations("contact.form");
+  const locale = useLocale();
   const snow = useSnow();
   const reduceMotion = useReducedMotion();
   const [status, setStatus] = useState<Status>("idle");
@@ -57,7 +58,7 @@ export function WintertContactForm({
   const onSubmit = async (values: ContactFormValues) => {
     setStatus("sending");
     try {
-      await submitContactForm(values, await challenge.current?.solve());
+      await submitContactForm(values, locale, await challenge.current?.solve());
       reset();
       setStatus("sent");
       for (let i = 0; i < 7; i++) {

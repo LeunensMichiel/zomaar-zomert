@@ -2,6 +2,8 @@ export const SITE_URL = process.env.SITE_URL ?? "https://zomaarzomert.be";
 export const WINTERT_URL =
   process.env.WINTERT_URL ?? "https://wintert.zomaarzomert.be";
 
+export type Brand = "zomert" | "wintert";
+
 const SUMMER_HOSTS = ["zomaarzomert.be", "www.zomaarzomert.be"];
 
 type HeadersLike = Pick<Headers, "get">;

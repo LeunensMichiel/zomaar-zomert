@@ -1,13 +1,15 @@
-import { sendContactEmail } from "@lib/contact-email";
+import { sendConfirmation, sendNotification } from "@lib/contact-email";
 import {
   CONTACT_LIMITS,
   type ContactField,
   type ContactMessage,
   EMAIL_PATTERN,
 } from "@lib/contact-form";
-import { isWintertHost } from "@lib/sites";
+import { routing } from "@lib/i18n/routing";
+import { type Brand, isWintertHost } from "@lib/sites";
 import { verifyChallenge } from "@lib/turnstile";
-import type { NextRequest } from "next/server";
+import { after, type NextRequest } from "next/server";
+import { hasLocale } from "next-intl";
 
 const MAX_BODY_CHARS = 50_000;
 
@@ -71,14 +73,25 @@ export async function POST(request: NextRequest) {
   if (challenge === "failed") return failure("challenge", 403);
   if (challenge === "unreachable") return failure("delivery", 502);
 
+  const brand: Brand = isWintertHost(request.headers) ? "wintert" : "zomert";
+  const locale = hasLocale(routing.locales, body.locale)
+    ? body.locale
+    : routing.defaultLocale;
+
   try {
-    const site = isWintertHost(request.headers)
-      ? "Zomaar Wintert"
-      : "Zomaar Zomert";
-    await sendContactEmail(message, site);
-    return Response.json({ ok: true });
+    await sendNotification(message, brand, locale);
   } catch (error) {
     console.error("[contact] the message was not sent:", error);
     return failure("delivery", 502);
   }
+
+  // The message is in by now, so a failed confirmation isn't the visitor's problem.
+  after(async () => {
+    try {
+      await sendConfirmation(message.email, brand, locale);
+    } catch (error) {
+      console.error("[contact] the confirmation was not sent:", error);
+    }
+  });
+  return Response.json({ ok: true });
 }

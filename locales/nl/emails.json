@@ -1,0 +1,28 @@
+{
+  "confirmation": {
+    "subject": "We hebben je bericht ontvangen",
+    "reply": "Nog iets vergeten? Antwoord gewoon op deze mail.",
+    "answers": "Kan je niet wachten? Veel antwoorden staan al online.",
+    "cta": "Praktische info",
+    "why": "Je krijgt deze mail omdat je adres is ingevuld in ons contactformulier. Was jij dat niet? Dan hoef je niets te doen.",
+    "zomert": {
+      "title": "Hallo terug.",
+      "body": "Je bericht is goed aangekomen. We lezen alles en komen zo snel mogelijk bij je terug.",
+      "place": "Sint-Anna-Pede, Itterbeek",
+      "price": "Gratis inkom"
+    },
+    "wintert": {
+      "title": "Luid en <br></br>duidelijk.",
+      "body": "Je bericht is goed aangekomen. We komen zo snel mogelijk bij je terug.",
+      "signOff": "Tot in de chalet!"
+    }
+  },
+  "notification": {
+    "name": "Naam",
+    "email": "E-mail",
+    "phone": "Telefoon",
+    "language": "Taal",
+    "reply": "Antwoord op deze mail en het komt rechtstreeks bij {name} terecht.",
+    "source": "Verstuurd via het contactformulier op {site}."
+  }
+}

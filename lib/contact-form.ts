@@ -20,15 +20,16 @@ export type ContactFormValues = Omit<ContactMessage, "telefoon"> & {
 export const EMAIL_PATTERN =
   /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]+$/;
 
-/** Throws when the message wasn't sent. */
+/** Throws when the message wasn't sent. The locale is the confirmation's language. */
 export async function submitContactForm(
   values: ContactFormValues,
+  locale: string,
   challengeToken: string | null | undefined,
 ) {
   const response = await fetch("/api/contact", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ...values, challengeToken }),
+    body: JSON.stringify({ ...values, locale, challengeToken }),
   });
   if (!response.ok) throw new Error(`Form submit failed: ${response.status}`);
 }

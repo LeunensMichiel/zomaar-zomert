@@ -42,7 +42,11 @@ Artists, partners, menu and practical details are managed in Sanity (Studio at `
 
 Both contact forms post to [app/api/contact/route.ts](app/api/contact/route.ts), which checks the fields, a honeypot and Cloudflare Turnstile, then emails the message through Resend with the visitor as Reply-To. Messages aren't stored anywhere else.
 
-Without `RESEND_API_KEY`, `yarn dev` prints the message in the terminal. In production a missing setting is an error in the log, and the visitor sees that sending failed.
+The visitor then gets a confirmation in the language and brand of the site they were on. It never repeats what was typed in the form, so nobody can use it to send text to a stranger. Limits, in [lib/confirmation-limit.ts](lib/confirmation-limit.ts): one per address per hour and 40 a day, because Resend's free plan stops at 100 emails a day. Replies go to the contact email in Sanity's site settings.
+
+The emails are React Email templates in [emails/](emails/), with their text in `locales/*/emails.json`. `yarn email:dev` previews them on http://localhost:3001 without sending anything. Never rename or remove a file in [public/assets/email/](public/assets/email/): emails that were already sent still load it.
+
+Without `RESEND_API_KEY`, `yarn dev` prints the emails in the terminal. In production a missing setting is an error in the log, and the visitor sees that sending failed.
 
 ## Deployment
 

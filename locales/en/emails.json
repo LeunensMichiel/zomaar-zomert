@@ -1,0 +1,28 @@
+{
+  "confirmation": {
+    "subject": "We got your message",
+    "reply": "Forgot something? Just reply to this email.",
+    "answers": "Can't wait? Plenty of answers are already online.",
+    "cta": "Practical info",
+    "why": "You're getting this email because your address was entered in our contact form. Wasn't you? Then there's nothing you need to do.",
+    "zomert": {
+      "title": "Hi back.",
+      "body": "Your message arrived safely. We read everything and will get back to you as soon as we can.",
+      "place": "Sint-Anna-Pede, Itterbeek",
+      "price": "Free entrance"
+    },
+    "wintert": {
+      "title": "Loud and <br></br>clear.",
+      "body": "Your message arrived safely. We'll get back to you as soon as we can.",
+      "signOff": "See you on the slopes."
+    }
+  },
+  "notification": {
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "language": "Language",
+    "reply": "Reply to this email and it goes straight to {name}.",
+    "source": "Sent through the contact form on {site}."
+  }
+}

@@ -87,6 +87,11 @@ const nextConfig = {
           },
         ],
       },
+      {
+        // Mail apps load these from another origin.
+        source: "/assets/email/fonts/:path*",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
     ];
   },
 };

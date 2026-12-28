@@ -74,6 +74,15 @@
         ],
         "createdAt": "2026-12-28T20:19:49.095Z",
         "reason": "Claude: false positive. gray-900 is the brand near-black #1a1a1a; measured 15.9:1 on pink-50"
+      },
+      {
+        "rule": "overused-font",
+        "value": "open sans",
+        "files": [
+          "emails/_components/email-layout.tsx"
+        ],
+        "createdAt": "2026-12-28T21:32:09.588Z",
+        "reason": "Claude: sanctioned. Open Sans is the documented body font of both brands (Design.md line 52, Design.wintert.md line 88)"
       }
     ]
   }

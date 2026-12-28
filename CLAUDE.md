@@ -25,7 +25,9 @@ No tests.
 
 **Dates and gates.** [lib/models.ts](lib/models.ts) is the single source of truth for festival dates (`getEdition()`) and feature gates (`isSignupEnabled`, `isRecapWindow`, `isGpxDownloadOpen`, …). The edition rolls over by itself. Call `getEdition()` while rendering on the server and pass it to client components as a prop, never at module level: the server is a long-running container.
 
-**Contact.** Both contact forms post to [app/api/contact/route.ts](app/api/contact/route.ts) (Turnstile, then an email through Resend). Client code is in [lib/contact-form.ts](lib/contact-form.ts) and [components/turnstile-challenge.tsx](components/turnstile-challenge.tsx).
+**Contact.** Both contact forms post to [app/api/contact/route.ts](app/api/contact/route.ts) (Turnstile, then a notification to us and a confirmation to the visitor through Resend, in [lib/contact-email.tsx](lib/contact-email.tsx)). Client code is in [lib/contact-form.ts](lib/contact-form.ts) and [components/turnstile-challenge.tsx](components/turnstile-challenge.tsx).
+
+**Emails.** React Email 6 templates in [emails/](emails/), themed per brand in [emails/brands.ts](emails/brands.ts); preview with `yarn email:dev`. Everything imports from `react-email`, which must stay on the same version as `@react-email/ui`. Email clients don't do SVG, WebP or CSS variables, so art is PNG in [public/assets/email/](public/assets/email/) and colours are hex. Texts live in `locales/*/emails.json`, which stays out of `NAMESPACES` because those messages reach every page.
 
 **Hosting.** Self-hosted with Dokploy behind Cloudflare, from the [Dockerfile](Dockerfile) (`output: "standalone"`, one replica). See the README.
 

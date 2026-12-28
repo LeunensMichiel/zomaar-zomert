@@ -15,7 +15,7 @@ import {
 } from "@lib/contact-form";
 import { ChevronRight, MailCheck } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -23,6 +23,7 @@ type Status = "idle" | "sending" | "sent" | "failed";
 
 export function Form({ email }: { email?: string }) {
   const t = useTranslations("contact");
+  const locale = useLocale();
   const reduceMotion = useReducedMotion();
   const [status, setStatus] = useState<Status>("idle");
   const challenge = useRef<TurnstileHandle>(null);
@@ -36,7 +37,7 @@ export function Form({ email }: { email?: string }) {
   const onSubmit = async (values: ContactFormValues) => {
     setStatus("sending");
     try {
-      await submitContactForm(values, await challenge.current?.solve());
+      await submitContactForm(values, locale, await challenge.current?.solve());
       setStatus("sent");
     } catch (error) {
       console.error(error);
