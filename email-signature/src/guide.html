@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Handtekening installeren | Zomaar Zomert</title>
+<style>
+{{FONTS}}
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #1a1a1a; font: 10.5pt/1.5 "Open Sans", sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { position: relative; width: 210mm; height: 297mm; overflow: hidden; background: #fff1f7; break-after: page; }
+.page:last-child { break-after: auto; }
+.hero { position: relative; height: 25mm; overflow: hidden; background: #de350b url({{HEADER}}) 0 22% / 210mm auto; }
+.hero.tall { height: 74mm; background-position: center 40%; }
+.hero svg { position: absolute; display: block; }
+.hero .burst svg { right: -8mm; bottom: -22mm; height: 98mm; transform: rotate(6deg); }
+.hero .hand svg { right: 9mm; bottom: -6mm; height: 70mm; transform: rotate(6deg); }
+.hero .tear svg { left: -1mm; bottom: -1mm; width: 212mm; height: 10mm; fill: #fff1f7; }
+.hero .tear.back svg { bottom: 1.2mm; fill: #ffb600; transform: scaleX(-1); }
+.corner svg { position: absolute; right: 34mm; bottom: -12mm; height: 82mm; transform: rotate(-7deg); }
+.in { position: relative; padding: 6mm 18mm 0; }
+.tall + .in { margin-top: -22mm; padding-top: 0; }
+h1, h2 { font-family: Oswald, sans-serif; font-weight: 700; text-transform: uppercase; }
+h1 { display: inline-block; margin: 0 0 7mm; padding: 2mm 6mm 3.5mm; background: #1a1a1a; color: #ff9bb6; font-size: 50pt; line-height: 1; transform: rotate(-2deg); box-shadow: 2.2mm 2.2mm 0 #de350b; }
+h2 { margin: 0 0 3mm; font-size: 23pt; line-height: 1.1; }
+h2 small { font-size: 12pt; color: #616161; }
+.lead { margin: 0 0 8mm; font-size: 13pt; max-width: 150mm; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 10mm; border: 2px solid #000; box-shadow: 1.8mm 1.8mm 0 #000; }
+.pair > div { padding: 5mm; }
+.sig table { zoom: .655; }
+.light { background: #fff; color: #000; }
+.dark { background: #1e1e1e; color: #fff; }
+ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+li { position: relative; padding-left: 9.5mm; margin-bottom: 2.1mm; counter-increment: s; }
+li::before { content: counter(s); position: absolute; left: 0; top: .2mm; width: 6mm; height: 6mm; background: #ffb600; border: 1.5px solid #000; font: 700 10pt/5.2mm Oswald, sans-serif; text-align: center; }
+.big li { padding-left: 15mm; margin-bottom: 5mm; }
+.big li::before { width: 10mm; height: 10mm; font-size: 17pt; line-height: 8.8mm; }
+.big strong { display: block; font: 700 15pt/1.25 Oswald, sans-serif; text-transform: uppercase; }
+b { font-weight: 700; }
+i { font-style: normal; color: #616161; }
+section { margin-bottom: 8mm; break-inside: avoid; }
+.tip { margin: 3mm 0 0; padding: 2.4mm 4mm; background: #fee198; border: 1.5px solid #000; }
+.toc { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10mm; margin-top: 9mm; }
+.toc a { display: flex; justify-content: space-between; padding: 1.6mm 0; border-bottom: 1.5px solid #1a1a1a; color: inherit; text-decoration: none; font-weight: 700; }
+.toc span { font-family: Oswald, sans-serif; color: #c12c08; }
+.foot { position: absolute; right: 18mm; bottom: 9mm; font: 700 11pt/1 Oswald, sans-serif; }
+dl { margin: 0; }
+dt { font-weight: 700; }
+dd { margin: 0 0 2.6mm; }
+p { margin: 0 0 2.5mm; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hero tall">
+    <div class="burst">{{BURST}}</div><div class="hand">{{HORNS}}</div>
+    <div class="tear back">{{TEAR}}</div><div class="tear">{{TEAR}}</div>
+  </div>
+  <div class="in">
+    <h1>Handtekening.</h1>
+    <p class="lead">Zelfde stijl voor heel de ploeg, in vijf minuten geregeld. Leesbaar in lichte en in donkere modus.</p>
+    <div class="pair"><div class="light sig"></div><div class="dark sig"></div></div>
+    <ol class="big">
+      <li><strong>Download en open</strong>Download <b>zomaar-zomert-handtekening.html</b> uit de Drive en dubbelklik op het bestand. Het opent in je browser. Bekijk je het in Drive zelf, dan zie je alleen code.</li>
+      <li><strong>Vul in en kopieer</strong>Je naam is genoeg. Functie en gsm mogen leeg blijven. Klik daarna op <b>Kopieer handtekening</b>.</li>
+      <li><strong>Plak in je mailprogramma</strong>Zoek hieronder waar jij mailt en volg de stappen. Stuur daarna een testmail naar jezelf.</li>
+    </ol>
+    <nav class="toc">
+      <a href="#gmail">Gmail <span>2</span></a>
+      <a href="#outlook-nieuw">Outlook, nieuw en web <span>2</span></a>
+      <a href="#outlook-klassiek">Outlook, klassiek (Windows) <span>2</span></a>
+      <a href="#outlook-mac">Outlook voor Mac <span>3</span></a>
+      <a href="#apple-mail">Apple Mail <span>3</span></a>
+      <a href="#thunderbird">Thunderbird <span>3</span></a>
+      <a href="#telefoon">Op je telefoon <span>4</span></a>
+      <a href="#hulp">Werkt het niet? <span>4</span></a>
+    </nav>
+  </div>
+</div>
+
+<div class="page">
+  <div class="hero">
+    <div class="tear back">{{TEAR}}</div><div class="tear">{{TEAR}}</div>
+  </div>
+  <div class="in">
+    <section id="gmail">
+      <h2>Gmail <small>in je browser</small></h2>
+      <ol>
+        <li>Klik rechtsboven op het tandwiel en dan op <b>Alle instellingen bekijken</b> <i>(See all settings)</i>.</li>
+        <li>Blijf in het tabblad <b>Algemeen</b> <i>(General)</i> en scrol naar <b>Handtekening</b> <i>(Signature)</i>.</li>
+        <li>Maak een nieuwe handtekening en geef ze een naam, bijvoorbeeld Zomaar Zomert.</li>
+        <li>Klik in het tekstvak en plak: <b>Ctrl + V</b>, of <b>Cmd + V</b> op een Mac.</li>
+        <li>Kies onder het tekstvak je nieuwe handtekening als standaard, voor nieuwe mails en voor antwoorden.</li>
+        <li>Scrol helemaal naar beneden en klik op <b>Wijzigingen opslaan</b> <i>(Save Changes)</i>.</li>
+      </ol>
+      <p class="tip">Verstuur je vanaf meerdere adressen? Kies dan eerst boven het tekstvak het juiste adres. Zo krijgt je privémail geen festivalhandtekening.</p>
+    </section>
+    <section id="outlook-nieuw">
+      <h2>Outlook <small>nieuw en web</small></h2>
+      <p>Voor de nieuwe Outlook op Windows, outlook.com en Outlook in je browser.</p>
+      <ol>
+        <li>Klik rechtsboven op het tandwiel, <b>Instellingen</b> <i>(Settings)</i>.</li>
+        <li>Ga naar <b>Accounts</b> en dan <b>Handtekeningen</b> <i>(Signatures)</i>.</li>
+        <li>Voeg een handtekening toe <i>(Add signature)</i> en geef ze een naam.</li>
+        <li>Klik in het tekstvak en plak: <b>Ctrl + V</b>, of <b>Cmd + V</b> op een Mac.</li>
+        <li>Vink aan dat je ze wil gebruiken voor nieuwe berichten en voor antwoorden.</li>
+        <li>Klik op <b>Opslaan</b> <i>(Save)</i>.</li>
+      </ol>
+      <p class="tip">Mail je met een persoonlijk Microsoft-account zowel in de app als in je browser? Stel de handtekening dan op beide plaatsen in.</p>
+    </section>
+    <section id="outlook-klassiek">
+      <h2>Outlook <small>klassiek, Windows</small></h2>
+      <ol>
+        <li>Open een nieuwe mail. Klik in het tabblad <b>Bericht</b> <i>(Message)</i> op <b>Handtekening</b> en dan <b>Handtekeningen</b> <i>(Signatures)</i>.</li>
+        <li>Klik op <b>Nieuw</b> <i>(New)</i> en geef de handtekening een naam.</li>
+        <li>Klik in het grote tekstvak en plak met <b>Ctrl + V</b>.</li>
+        <li>Kies bij <b>Standaardhandtekening kiezen</b> <i>(Choose default signature)</i> je account en je nieuwe handtekening, voor nieuwe berichten en voor antwoorden.</li>
+        <li>Klik op <b>OK</b>.</li>
+      </ol>
+    </section>
+  </div>
+  <div class="foot">2</div>
+</div>
+
+<div class="page">
+  <div class="hero">
+    <div class="tear back">{{TEAR}}</div><div class="tear">{{TEAR}}</div>
+  </div>
+  <div class="in">
+    <section id="outlook-mac">
+      <h2>Outlook <small>voor Mac</small></h2>
+      <ol>
+        <li>Open in de menubalk <b>Outlook</b>, dan <b>Instellingen</b> <i>(Settings)</i> en <b>Handtekeningen</b> <i>(Signatures)</i>.</li>
+        <li>Klik op het plusje en vul een naam in bij <b>Naam van handtekening</b> <i>(Signature name)</i>.</li>
+        <li>Wis wat er al in het tekstvak staat, plak met <b>Cmd + V</b> en bewaar.</li>
+        <li>Kies bij <b>Standaardhandtekening kiezen</b> <i>(Choose default signature)</i> je account en je nieuwe handtekening, bij <b>Nieuwe berichten</b> en bij <b>Beantwoord/doorgestuurd</b>.</li>
+      </ol>
+    </section>
+    <section id="apple-mail">
+      <h2>Apple Mail <small>op je Mac</small></h2>
+      <ol>
+        <li>Open in de menubalk <b>Mail</b>, dan <b>Instellingen</b> <i>(Settings)</i> en <b>Handtekeningen</b> <i>(Signatures)</i>.</li>
+        <li>Kies links je account, klik op het plusje en geef de handtekening een naam.</li>
+        <li>Zet <b>Pas aan standaardberichtlettertype aan</b> <i>(Always match my default message font)</i> uit.</li>
+        <li>Wis de tekst in het rechtervak en plak met <b>Cmd + V</b>.</li>
+        <li>Kies onderaan bij <b>Kies handtekening</b> <i>(Choose Signature)</i> je nieuwe handtekening en sluit het venster.</li>
+      </ol>
+      <p class="tip">Zie je het beeld niet in dit venster? Stuur eerst een testmail. Vaak staat het daar wel gewoon in.</p>
+    </section>
+    <section id="thunderbird">
+      <h2>Thunderbird</h2>
+      <ol>
+        <li>Klik op de handtekeningpagina op <b>Download als bestand</b> en bewaar het op een vaste plek, bijvoorbeeld in Documenten.</li>
+        <li>Open in Thunderbird <b>Accountinstellingen</b> <i>(Account Settings)</i> en klik links op je mailadres.</li>
+        <li>Vink <b>Ondertekening uit een bestand gebruiken</b> <i>(Attach the signature from a file)</i> aan en kies je bestand.</li>
+      </ol>
+      <p class="tip">Laat het bestand staan waar het staat. Thunderbird heeft het bij elke mail nodig.</p>
+    </section>
+  </div>
+  <div class="corner">{{HORNS}}</div>
+  <div class="foot">3</div>
+</div>
+
+<div class="page">
+  <div class="hero">
+    <div class="tear back">{{TEAR}}</div><div class="tear">{{TEAR}}</div>
+  </div>
+  <div class="in">
+    <section id="telefoon">
+      <h2>Op je telefoon</h2>
+      <p>Doe eerst je computer. Stuur van daaruit een mail met je nieuwe handtekening naar jezelf en open die op je telefoon.</p>
+      <p style="margin-top:5mm"><b>Gmail-app</b><br>Niks te doen. De app neemt de handtekening van je computer over, zolang er geen aparte mobiele handtekening aanstaat. Die vind je in <b>Instellingen</b>, bij <b>Mobiele handtekening</b> (Android) of <b>Instellingen voor handtekening</b> (iPhone). Maak ze leeg of zet ze uit.</p>
+      <p style="margin-top:5mm"><b>Mail op iPhone en iPad</b></p>
+      <ol>
+        <li>Hou in je testmail je vinger op de handtekening, selecteer tekst en beeld, en tik op <b>Kopieer</b> <i>(Copy)</i>.</li>
+        <li>Ga naar <b>Instellingen</b>, <b>Apps</b>, <b>Mail</b>, <b>Handtekening</b> <i>(Settings, Apps, Mail, Signature)</i>.</li>
+        <li>Wis wat er staat en plak.</li>
+        <li>Opmaak weg? Schud meteen even met je iPhone en tik op <b>Herstel</b> <i>(Undo)</i>. Dat helpt niet op elke versie.</li>
+      </ol>
+      <p style="margin-top:5mm"><b>Outlook-app</b><br>Kopieer de handtekening uit je testmail. Open <b>Instellingen</b> <i>(Settings)</i>, tik op <b>Handtekening</b> <i>(Signature)</i>, wis wat er staat en plak. Op Android blijft vaak alleen de tekst over.</p>
+      <p class="tip">Lukt het niet met beeld? Typ dan gewoon je naam, je functie en zomaarzomert.be. Da's ook in orde.</p>
+    </section>
+    <section id="hulp">
+      <h2>Werkt het niet?</h2>
+      <dl>
+        <dt>Ik zie alleen code als ik het bestand open.</dt>
+        <dd>Je bekijkt het in Drive. Download het en dubbelklik erop, dan opent je browser de echte pagina.</dd>
+        <dt>De tekst staat zwart op een donkere achtergrond.</dt>
+        <dd>Er is een tekstkleur meegekomen. Wis de handtekening en kopieer ze opnieuw vanaf de handtekeningpagina. Kies in je mailprogramma zelf geen tekstkleur.</dd>
+        <dt>Het beeld ontbreekt.</dt>
+        <dd>Sommige mailprogramma's tonen afbeeldingen pas als de ontvanger dat toelaat. Je naam en gegevens staan er wel altijd.</dd>
+        <dt>Ik heb een nieuwe functie of een nieuw nummer.</dt>
+        <dd>Vul de handtekeningpagina opnieuw in en plak de nieuwe versie over de oude. Zo blijft de opmaak heel.</dd>
+      </dl>
+    </section>
+  </div>
+  <div class="foot">4</div>
+</div>
+<script>
+{{SIGNATURE_JS}}
+for (const el of document.querySelectorAll(".sig"))
+  el.innerHTML = signatureHtml({ name: "Marie Peeters", role: "Programmatie", phone: "0470 12 34 56" }, "{{STRIP}}");
+</script>
+</body>
+</html>

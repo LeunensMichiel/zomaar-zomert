@@ -12,6 +12,7 @@ export default defineConfig([
   {
     ignores: [
       "yarn.lock",
+      "email-signature/",
       ".env*",
       ".next/",
       ".husky/",

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handtekening | Zomaar Zomert</title>
+<link rel="icon" href="https://zomaarzomert.be/icon">
+<style>
+{{FONTS}}
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff1f7; color: #1a1a1a; font: 16px/1.5 "Open Sans", sans-serif; }
+.hero { position: relative; height: clamp(190px, 26vw, 300px); overflow: hidden; background: #de350b url({{HEADER}}) center 40% / cover; }
+.hero svg { position: absolute; display: block; }
+.hero .burst svg { right: 3%; bottom: -34%; height: 132%; transform: rotate(6deg); }
+.hero .hand svg { right: 8%; bottom: -20px; height: 90%; transform: rotate(6deg); }
+.hero .tear svg { left: 0; bottom: -4px; width: 100%; height: 56px; fill: #fff1f7; }
+.hero .tear.back svg { bottom: 8px; fill: #ffb600; transform: scaleX(-1); }
+main { position: relative; max-width: 1080px; margin: -84px auto 0; padding: 0 24px 72px; }
+h1 { display: inline-block; margin: 0 0 30px; padding: 8px 22px 12px; background: #1a1a1a; color: #ff9bb6; font: 700 clamp(44px, 9vw, 92px)/.95 Oswald, sans-serif; text-transform: uppercase; transform: rotate(-2deg); box-shadow: 8px 8px 0 #de350b; }
+.intro { max-width: 34em; margin: 0 0 32px; font-size: 18px; }
+.grid { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 40px; align-items: start; }
+form { background: #fff; border: 2px solid #000; box-shadow: 8px 8px 0 #000; padding: 24px; }
+label { display: block; margin-bottom: 18px; font-weight: 700; }
+label small { font-weight: 400; color: #616161; font-size: 14px; }
+input { display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border: 2px solid #000; border-radius: 0; background: #fff; color: inherit; font: inherit; font-weight: 400; }
+input::placeholder { color: #757575; }
+:focus-visible { outline: 3px solid #3b84db; outline-offset: 2px; }
+button { cursor: pointer; font: inherit; }
+.copy { width: 100%; padding: 13px 16px; border: 2px solid #000; background: #de350b; color: #fff; font: 700 20px/1.2 Oswald, sans-serif; text-transform: uppercase; box-shadow: 4px 4px 0 #000; transition: transform .15s, box-shadow .15s; }
+.copy:hover { transform: translate(-1px, -2px); box-shadow: 5px 6px 0 #000; }
+.copy:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #000; }
+.file { margin-top: 18px; padding: 0; border: 0; background: none; color: #1a1a1a; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.status { min-height: 1.5em; margin: 18px 0 0; font-weight: 700; }
+.status:empty { margin: 0; min-height: 0; }
+.previews { display: grid; gap: 32px; }
+.preview { position: relative; border: 2px solid #000; padding: 36px 28px 28px; }
+.light { background: #fff; color: #000; }
+.dark { background: #1e1e1e; color: #fff; }
+.wrap { position: relative; }
+.tag { position: absolute; z-index: 1; top: -14px; left: 20px; padding: 2px 12px 4px; border: 2px solid #000; box-shadow: 3px 3px 0 #000; font: 700 16px/1.3 Oswald, sans-serif; text-transform: uppercase; }
+.wrap:nth-child(1) .tag { background: #ffb600; transform: rotate(-3deg); }
+.wrap:nth-child(2) .tag { background: #193d6b; color: #fff; transform: rotate(2deg); }
+.offline { margin: 0 0 24px; padding: 12px 16px; border: 2px solid #000; background: #fee198; }
+@media (max-width: 800px) { .grid { grid-template-columns: 1fr; } main { margin-top: -64px; } .hero .hand svg { right: 30px; bottom: 50px; height: 128px; } .hero .burst svg { right: -22px; bottom: 14px; height: 200px; } .preview { padding: 32px 16px 20px; } }
+@media (prefers-reduced-motion: reduce) { .copy { transition: none; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="burst">{{BURST}}</div>
+  <div class="hand">{{HORNS}}</div>
+  <div class="tear back">{{TEAR}}</div>
+  <div class="tear">{{TEAR}}</div>
+</header>
+<main>
+  <h1>Handtekening.</h1>
+  <p class="intro">Vul je gegevens in, kopieer je handtekening en plak ze in je mailprogramma. Hoe dat plakken moet, staat stap voor stap in <b>zomaar-zomert-handtekening-installeren.pdf</b>.</p>
+  <p class="offline" id="offline" hidden>Het beeld laadt niet. Check of je online bent en open deze pagina opnieuw voor je kopieert.</p>
+  <div class="grid">
+    <form id="form" novalidate>
+      <label>Naam <input name="name" autocomplete="name" placeholder="Marie Peeters"></label>
+      <label>Functie <small>(mag leeg blijven)</small> <input name="role" autocomplete="off" placeholder="Programmatie"></label>
+      <label>Gsm <small>(mag leeg blijven)</small> <input name="phone" type="tel" autocomplete="tel" placeholder="0470 12 34 56"></label>
+      <button class="copy">Kopieer handtekening</button>
+      <p class="status" id="status" role="status"></p>
+      <button type="button" class="file" id="file">Download als bestand (voor Thunderbird)</button>
+    </form>
+    <div class="previews">
+      <div class="wrap"><span class="tag">Licht</span><div class="preview light"></div></div>
+      <div class="wrap"><span class="tag">Donker</span><div class="preview dark"></div></div>
+    </div>
+  </div>
+</main>
+<script>
+{{SIGNATURE_JS}}
+const EMBEDDED_STRIP = "{{STRIP}}";
+const form = document.getElementById("form");
+const status = document.getElementById("status");
+
+const read = () =>
+  Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v.trim().replace(/\s+/g, " ")]));
+
+function render() {
+  const data = read();
+  if (!data.name) data.name = "Je naam";
+  const html = signatureHtml(data, EMBEDDED_STRIP);
+  for (const el of document.querySelectorAll(".preview")) el.innerHTML = html;
+  status.textContent = "";
+}
+
+function readOrComplain() {
+  const data = read();
+  if (data.name) return data;
+  status.textContent = "Vul eerst je naam in.";
+  form.elements.name.focus();
+  return null;
+}
+
+// A copy event writes our exact HTML. Selecting the preview, or the async
+// clipboard API, would add this page's computed colours and break dark mode.
+function copy(data) {
+  let done = false;
+  const onCopy = (event) => {
+    event.preventDefault();
+    event.clipboardData.setData("text/html", signatureHtml(data));
+    event.clipboardData.setData("text/plain", signatureText(data));
+    done = true;
+  };
+  document.addEventListener("copy", onCopy);
+  document.execCommand("copy");
+  document.removeEventListener("copy", onCopy);
+  return done;
+}
+
+form.addEventListener("input", render);
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const data = readOrComplain();
+  if (!data) return;
+  status.textContent = copy(data)
+    ? "Gekopieerd. Nu nog plakken in je mailprogramma. De stappen staan in zomaar-zomert-handtekening-installeren.pdf."
+    : "Kopiëren lukt niet in deze browser. Probeer het eens in Chrome, Edge of Safari.";
+});
+document.getElementById("file").addEventListener("click", () => {
+  const data = readOrComplain();
+  if (!data) return;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([signatureHtml(data)], { type: "text/html" }));
+  link.download = "handtekening-thunderbird.html";
+  link.click();
+  status.textContent = "Gedownload. Bewaar het bestand op een vaste plek.";
+});
+
+const probe = new Image();
+probe.onerror = () => (document.getElementById("offline").hidden = false);
+probe.src = STRIP_URL;
+render();
+</script>
+</body>
+</html>
