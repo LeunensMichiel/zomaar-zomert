@@ -65,7 +65,7 @@ button { cursor: pointer; font: inherit; }
   <p class="offline" id="offline" hidden>Het beeld laadt niet. Check of je online bent en open deze pagina opnieuw voor je kopieert.</p>
   <div class="grid">
     <form id="form" novalidate>
-      <label>Naam <input name="name" autocomplete="name" placeholder="Deejay Noenkel"></label>
+      <label>Naam <input name="name" autocomplete="name" placeholder="Marie Peeters"></label>
       <label>Functie <small>(mag leeg blijven)</small> <input name="role" autocomplete="off" placeholder="Programmatie"></label>
       <label>Gsm <small>(mag leeg blijven)</small> <input name="phone" type="tel" autocomplete="tel" placeholder="0470 12 34 56"></label>
       <button class="copy">Kopieer handtekening</button>
@@ -98,27 +98,30 @@ const toTel = (phone) => {
   return digits.replace(/^0/, "+32");
 };
 
-// No text colour, no background: every client then picks its own, in light and dark.
+// Plain text gets no colour, so every client picks its own in light and dark. The role
+// tag sets both text and background, so it stays readable on either.
 // "inherit" has to be spelled out, or Safari adds black to whatever it copies.
 // The link red is a touch lighter than Summer Red so it reads equally well on both.
 // max-height keeps Apple Mail from showing a blocked image as a 430px square.
 function signatureHtml({ name, role, phone }, strip = STRIP_URL) {
   const link = (href, label) =>
-    `<a href="${href}" style="color:#e54017;font-weight:bold;text-decoration:none;">${label}</a>`;
+    `<a href="${href}" style="color:#e54017;font-weight:bold;text-decoration:none;white-space:nowrap;">${label}</a>`;
   const links = [
     phone && link(`tel:${toTel(phone)}`, escapeHtml(phone)),
     link("https://zomaarzomert.be", "zomaarzomert.be"),
     link("https://www.instagram.com/zomaarzomert/", "Instagram"),
+    link("https://www.facebook.com/zomaarzomert", "Facebook"),
   ];
-  const lines = [
-    `<strong style="font-family:${CONDENSED};font-size:18px;line-height:24px;text-transform:uppercase;">${escapeHtml(name)}</strong>`,
-    role && escapeHtml(role),
-    links.filter(Boolean).join(" &nbsp; "),
-  ];
+  // Classic Outlook drops the padding of inline text, so the spaces do that job.
+  const tag = role
+    ? `&nbsp; <span style="display:inline-block;padding:0 2px;background-color:#ffb600;color:#1a1a1a;font-family:${CONDENSED};font-size:13px;line-height:20px;font-weight:bold;text-transform:uppercase;">&nbsp;${escapeHtml(role)}&nbsp;</span>`
+    : "";
   return (
     `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;color:inherit;">` +
-    `<tr><td style="padding:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:21px;">${lines.filter(Boolean).join("<br>")}</td></tr>` +
-    `<tr><td style="padding:6px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:21px;">` +
+    `<tr><td style="padding:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:24px;">` +
+    `<strong style="font-family:${CONDENSED};font-size:18px;line-height:24px;text-transform:uppercase;">${escapeHtml(name)}</strong>${tag}<br>` +
+    `${links.filter(Boolean).join(`&nbsp; <span style="color:#ffb600;font-weight:bold;">/</span>&nbsp; `)}</td></tr>` +
+    `<tr><td style="padding:8px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:21px;">` +
     `<a href="https://zomaarzomert.be" style="color:#e54017;text-decoration:none;"><img src="${strip}" width="430" height="158" alt="Zomaar Zomert" border="0" style="display:block;width:430px;max-width:100%;height:auto;max-height:158px;border:0;"></a>` +
     `</td></tr></table>`
   );
