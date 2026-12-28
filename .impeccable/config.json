@@ -29,6 +29,51 @@
         ],
         "createdAt": "2026-12-27T14:56:36.771Z",
         "reason": "Claude: false positive. gray-900 is the brand near-black #1a1a1a; measured 9.9:1 on yellow-400, 15.9:1 on pink-50, 8.8:1 on pink-300"
+      },
+      {
+        "rule": "gray-on-color",
+        "value": "*",
+        "files": [
+          "components/footer.tsx"
+        ],
+        "createdAt": "2026-12-27T16:56:25.751Z",
+        "reason": "Claude: false positive. gray-950 is near-black #0a0a0a on pink-400 #ff8faa, measured 9.2:1"
+      },
+      {
+        "rule": "gray-on-color",
+        "value": "*",
+        "files": [
+          "components/form.tsx"
+        ],
+        "createdAt": "2026-12-28T20:19:49.027Z",
+        "reason": "Claude: false positive. gray-900 is the brand near-black #1a1a1a; measured 15.9:1 on pink-50"
+      },
+      {
+        "rule": "gray-on-color",
+        "value": "*",
+        "files": [
+          "app/(site)/[locale]/_components/side-event-content.tsx"
+        ],
+        "createdAt": "2026-12-28T20:19:49.050Z",
+        "reason": "Claude: false positive. gray-900 is the brand near-black #1a1a1a; measured 9.9:1 on yellow-400, 8.8:1 on pink-300"
+      },
+      {
+        "rule": "gray-on-color",
+        "value": "*",
+        "files": [
+          "app/(site)/[locale]/partners/page.tsx"
+        ],
+        "createdAt": "2026-12-28T20:19:49.073Z",
+        "reason": "Claude: false positive. gray-900 is the brand near-black #1a1a1a; measured 9.9:1 on yellow-400, 8.8:1 on pink-300"
+      },
+      {
+        "rule": "gray-on-color",
+        "value": "*",
+        "files": [
+          "app/(site)/[locale]/info/page.tsx"
+        ],
+        "createdAt": "2026-12-28T20:19:49.095Z",
+        "reason": "Claude: false positive. gray-900 is the brand near-black #1a1a1a; measured 15.9:1 on pink-50"
       }
     ]
   }
