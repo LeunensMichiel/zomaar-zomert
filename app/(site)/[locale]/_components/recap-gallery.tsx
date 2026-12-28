@@ -1,5 +1,6 @@
 "use client";
 
+import { SanityImage } from "@components/sanity-image";
 import { Button } from "@components/ui/button";
 import { cn } from "@lib/utils";
 import { ExternalLink } from "lucide-react";
@@ -11,10 +12,10 @@ import {
   useScroll,
   useTransform,
 } from "motion/react";
-import Image from "next/image";
 import { useRef } from "react";
 
-import { type RecapPhoto } from "@/sanity/lib/queries";
+import { resolveImage } from "@/sanity/lib/image";
+import type { RecapPhoto } from "@/sanity/lib/types";
 
 type Props = {
   photos: RecapPhoto[];
@@ -30,6 +31,13 @@ const COLUMNS = 5;
 const PER_COLUMN = 20;
 // Travel per column in vh over the full track; different speeds give the depth.
 const TRAVEL = [40, 25, 50, 30, 35];
+
+// Portrait photos get the column width as their height instead, so every
+// photo's longest side is the same length.
+const widthInColumn = (photo: RecapPhoto) => {
+  const { width, height } = resolveImage(photo) ?? { width: 1, height: 1 };
+  return `${String(Math.min(1, width / height) * 100)}%`;
+};
 
 const GROW = 1.25;
 const SPRING = {
@@ -71,14 +79,7 @@ function Column({
           initial="rest"
           animate="rest"
           whileHover={hoverable ? "hover" : undefined}
-          // Portrait photos get the column width as their height instead,
-          // so every photo's longest side is the same length.
-          style={{
-            width:
-              photo.height > photo.width
-                ? `${String((photo.width / photo.height) * 100)}%`
-                : "100%",
-          }}
+          style={{ width: widthInColumn(photo) }}
           className="relative mx-auto block hover:z-10"
         >
           {/* Only the unscaled link takes the pointer, so the hover ends as
@@ -88,14 +89,9 @@ function Column({
             transition={SPRING}
             className="pointer-events-none bg-gray-100"
           >
-            <Image
-              src={photo.url}
-              alt={photo.alt}
-              width={photo.width}
-              height={photo.height}
+            <SanityImage
+              image={photo}
               sizes="(max-width: 768px) 32vw, 14vw"
-              placeholder={photo.lqip ? "blur" : "empty"}
-              blurDataURL={photo.lqip ?? undefined}
               className="h-auto w-full"
             />
           </motion.div>

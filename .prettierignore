@@ -42,3 +42,7 @@ yarn-error.log*
 .claude
 .agents
 CLAUDE.md
+
+# Written by yarn typegen
+sanity/schema.json
+sanity/types.generated.ts

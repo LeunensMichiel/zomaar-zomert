@@ -7,6 +7,8 @@ import type { Locale } from "@lib/i18n/routing";
 import { cn } from "@lib/utils";
 import { getTranslations } from "next-intl/server";
 
+import type { WintertEdition } from "@/sanity/lib/types";
+
 import { NailGame } from "./nail-game";
 import { PistePoint } from "./piste";
 import { ShotSki } from "./shot-ski";
@@ -33,7 +35,13 @@ function Stop({
 
 /** Three stops, each with its own paper, so every collage has a torn edge to
  *  grow out of. */
-export async function Stops({ locale }: { locale: Locale }) {
+export async function Stops({
+  locale,
+  edition,
+}: {
+  locale: Locale;
+  edition: WintertEdition;
+}) {
   const t = await getTranslations({ locale, namespace: "wintert.stops" });
 
   return (
@@ -47,8 +55,8 @@ export async function Stops({ locale }: { locale: Locale }) {
             {t("title")}
           </h2>
           <Stop
-            title={t("bar.title")}
-            body={t("bar.body")}
+            title={edition.barTitle}
+            body={edition.barBody}
             className="mt-10 max-md:pr-[14vw] md:mt-[5vw] md:w-[44vw]"
           />
         </div>
@@ -86,8 +94,8 @@ export async function Stops({ locale }: { locale: Locale }) {
       <section className="relative bg-yellow-400 pt-14 text-gray-900 md:pt-[6vw]">
         <div className="container-wide md:flex md:justify-end">
           <Stop
-            title={t("food.title")}
-            body={t("food.body")}
+            title={edition.foodTitle}
+            body={edition.foodBody}
             className="max-md:ml-[16vw] md:w-[36vw]"
           />
         </div>

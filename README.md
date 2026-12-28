@@ -36,7 +36,7 @@ yarn tsc --noEmit   # type-check (also runs on staged files via Husky)
 
 [lib/models.ts](lib/models.ts) works out the edition from today's date: `getEdition()` returns the year and the festival days, and rolls over the day after the last Sunday of July. Call it while rendering, never at module level: the server keeps running for months, so a stored value goes stale. Set `NEXT_PUBLIC_ZZ_FESTIVAL_YEAR` to pin a year.
 
-Artists, partners, menu and practical details are managed in Sanity (Studio at `/studio`, schemas in [sanity/schemaTypes/](sanity/schemaTypes/)).
+Artists, side events, partners, menu, practical details, the home page and Zomaar Wintert are managed in Sanity (Studio at `/studio`, schemas in [sanity/schemaTypes/](sanity/schemaTypes/)). After changing a schema or query, run `set -a; . ./.env.local; set +a; yarn typegen` and commit the generated types.
 
 ## Contact forms
 
@@ -54,7 +54,7 @@ The site runs in one container, built from the [Dockerfile](Dockerfile) by Dokpl
 
 A push to the deploy branch builds a new image, starts it beside the old one and switches once `/api/health` answers. If it never does, Dokploy keeps the old one.
 
-Content needs no deploy: Sanity's webhook calls `/api/revalidate/tag`, and every page also refreshes hourly. Run a single replica, because each container keeps its own page cache.
+Content needs no deploy: Sanity's webhook calls `/api/revalidate/tag`, and every page also refreshes hourly. The webhook's filter in sanity.io/manage lists the document types by name, so add new ones there. Run a single replica, because each container keeps its own page cache.
 
 ### Environment variables
 

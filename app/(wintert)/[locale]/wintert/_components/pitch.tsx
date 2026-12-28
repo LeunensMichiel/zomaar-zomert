@@ -1,16 +1,15 @@
 import { chars } from "@components/wintert/chars";
 import { WinterPattern } from "@components/wintert/patterns";
 import { TornEdge, UnderTear } from "@components/wintert/torn-edge";
-import type { Locale } from "@lib/i18n/routing";
-import { getTranslations } from "next-intl/server";
+
+import type { WintertEdition } from "@/sanity/lib/types";
 
 import { PistePoint } from "./piste";
 import { SnowLedge } from "./snow";
 import { TornPhoto } from "./torn-photo";
 
-export async function Pitch({ locale }: { locale: Locale }) {
-  const t = await getTranslations({ locale, namespace: "wintert.pitch" });
-  const line2 = t("line2");
+export function Pitch({ edition }: { edition: WintertEdition }) {
+  const line2 = edition.pitchPunchline;
 
   return (
     <section className="bg-winter-turquoise relative pt-14 text-gray-900 md:pt-24">
@@ -21,7 +20,7 @@ export async function Pitch({ locale }: { locale: Locale }) {
       />
       <div className="container-wide relative z-20 md:flex md:min-h-[52vw] md:flex-col md:justify-center md:pb-[14vw]">
         <h2 className="max-w-[66vw] text-[9.4vw] leading-[1.05] md:max-w-none md:text-[3.8vw]">
-          {t("line1")}
+          {edition.pitchTitle}
         </h2>
         <p
           style={chars(line2)}
@@ -31,7 +30,7 @@ export async function Pitch({ locale }: { locale: Locale }) {
           <SnowLedge max={15} />
         </p>
         <p className="mt-8 max-w-[34ch] text-lg font-semibold max-md:pr-[14vw] md:mt-[3vw] md:max-w-[min(34ch,38vw)] md:text-[clamp(1.25rem,1.6vw,2.4rem)]">
-          {t("body")}
+          {edition.pitchBody}
         </p>
       </div>
 

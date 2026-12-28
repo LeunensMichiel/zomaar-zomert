@@ -3,35 +3,34 @@
 const overrideYearEnv = process.env.NEXT_PUBLIC_ZZ_FESTIVAL_YEAR;
 const OVERRIDE_FESTIVAL_YEAR = overrideYearEnv ? Number(overrideYearEnv) : null;
 
-const toIsoDate = (date: Date) => {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-};
+export const FESTIVAL_DAYS = ["friday", "saturday", "sunday"] as const;
+type FestivalDay = (typeof FESTIVAL_DAYS)[number];
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const addDays = (date: Date, days: number) =>
+  new Date(date.getTime() + days * DAY_MS);
+
+// Midnight in Brussels, whatever the server's own time zone. Belgium is always
+// on UTC+2 around the festival.
 const lastSundayOfJuly = (year: number) => {
-  const julyEnd = new Date(year, 6, 31);
-  return new Date(year, 6, 31 - julyEnd.getDay());
+  const julyEnd = new Date(Date.UTC(year, 6, 31, -2));
+  return addDays(julyEnd, -new Date(Date.UTC(year, 6, 31)).getUTCDay());
 };
 
-const addDays = (date: Date, days: number) => {
-  const next = new Date(date);
-  next.setDate(next.getDate() + days);
-  return next;
-};
+const toIsoDate = (brusselsMidnight: Date) =>
+  new Date(brusselsMidnight.getTime() + DAY_MS / 2).toISOString().slice(0, 10);
+
+const dayAfterFestival = (year: number) => addDays(lastSundayOfJuly(year), 1);
 
 const computeFestivalYear = (now: Date) => {
-  const calendarYear = now.getFullYear();
-  const dayAfterFestival = addDays(lastSundayOfJuly(calendarYear), 1);
-  return now >= dayAfterFestival ? calendarYear + 1 : calendarYear;
+  const calendarYear = now.getUTCFullYear();
+  return now >= dayAfterFestival(calendarYear)
+    ? calendarYear + 1
+    : calendarYear;
 };
 
-// A function, not constants: the server runs for months, so values computed at
-// module load would still show the old edition after the festival. Client
-// components get the edition as a prop, so their markup matches the server's.
-export const getEdition = (now: Date = new Date()) => {
-  const year = OVERRIDE_FESTIVAL_YEAR ?? computeFestivalYear(now);
+const buildEdition = (year: number) => {
   const sundayDate = lastSundayOfJuly(year);
   const friday = toIsoDate(addDays(sundayDate, -2));
   const saturday = toIsoDate(addDays(sundayDate, -1));
@@ -39,47 +38,78 @@ export const getEdition = (now: Date = new Date()) => {
 
   return {
     year,
-    yearStart: `${String(year)}-01-01T00:00:00Z`,
+    // An edition runs from the day after the previous festival through its own
+    // Sunday, so dates that editors set in autumn count for the next summer.
+    start: dayAfterFestival(year - 1).toISOString(),
+    end: dayAfterFestival(year).toISOString(),
     friday,
     saturday,
     sunday,
-    monday: toIsoDate(addDays(sundayDate, 1)),
     dates: [friday, saturday, sunday],
   };
 };
 
+// A function, not constants: the server runs for months, so values computed at
+// module load would still show the old edition after the festival. Client
+// components get the edition as a prop, so their markup matches the server's.
+export const getEdition = (now: Date = new Date()) =>
+  buildEdition(OVERRIDE_FESTIVAL_YEAR ?? computeFestivalYear(now));
+
 export type Edition = ReturnType<typeof getEdition>;
 
-// A Sanity-configured moment that has passed and belongs to the current
-// edition. Dates left over from a past edition count as not set.
-const isReachedThisEdition = (from?: string | null, now: Date = new Date()) =>
-  !!from &&
-  new Date(from) >= new Date(getEdition(now).yearStart) &&
-  now >= new Date(from);
+/** The edition a moment belongs to, e.g. the one an artist was revealed for. */
+export const getEditionOf = (moment: string) =>
+  buildEdition(computeFestivalYear(new Date(moment)));
 
-// Per-event signup gate: open from a Sanity-configured `enabledFrom` moment
-// through the end of the festival.
-export const isSignupEnabled = (
-  enabledFrom?: string | null,
-  now: Date = new Date(),
-) =>
-  isReachedThisEdition(enabledFrom, now) &&
-  now <= new Date(getEdition(now).sunday);
+/** Whether a date set in Sanity still counts, or is left over from a past edition. */
+export const isInEdition = (moment: string, edition: Edition = getEdition()) =>
+  new Date(moment) >= new Date(edition.start);
 
-// Per-event details gate: until `visibleFrom` is set for this edition, the
-// activity shows a TBA state instead of last year's times and prices.
+const isReachedThisEdition = (
+  from: string | null | undefined,
+  now: Date,
+): from is string =>
+  !!from && isInEdition(from, getEdition(now)) && now >= new Date(from);
+
+export type EventGates = {
+  day: FestivalDay;
+  detailsVisibleFrom: string | null;
+  hasSignup: boolean | null;
+  signupUrl: string | null;
+  signupOpensFrom: string | null;
+  fullSince: string | null;
+};
+
+/** Until then the site shows a TBA state instead of last year's times and prices. */
 export const isDetailsVisible = (
-  visibleFrom?: string | null,
+  event: Pick<EventGates, "detailsVisibleFrom">,
   now: Date = new Date(),
-) => isReachedThisEdition(visibleFrom, now);
+) => isReachedThisEdition(event.detailsVisibleFrom, now);
+
+type SignupState = "none" | "soon" | "open" | "full";
+
+export const getSignupState = (
+  event: EventGates,
+  now: Date = new Date(),
+): SignupState => {
+  const dayEnd = addDays(
+    new Date(`${getEdition(now)[event.day]}T00:00:00+02:00`),
+    1,
+  );
+  if (!event.hasSignup || now >= dayEnd) return "none";
+  const isOpen =
+    isDetailsVisible(event, now) &&
+    isReachedThisEdition(event.signupOpensFrom, now) &&
+    !!event.signupUrl;
+  if (!isOpen) return "soon";
+  return isReachedThisEdition(event.fullSince, now) ? "full" : "open";
+};
 
 // Off-season recap window: from the day after the previous edition until
 // 1 March. Gate the Sanity fetch on this so the query stops running once the window closes.
 export const isRecapWindow = (now: Date = new Date()) => {
-  const { year } = getEdition(now);
-  return (
-    now >= addDays(lastSundayOfJuly(year - 1), 1) && now < new Date(year, 2, 1)
-  );
+  const { year, start } = getEdition(now);
+  return now >= new Date(start) && now < new Date(Date.UTC(year, 2, 1));
 };
 
 export const isGpxDownloadOpen = (

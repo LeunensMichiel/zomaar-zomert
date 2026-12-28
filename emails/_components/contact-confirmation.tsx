@@ -4,12 +4,20 @@ import { type Brand, SITE_URL, WINTERT_URL } from "@lib/sites";
 import { getWintertDate, isWintertUpcoming } from "@lib/wintert";
 import { Button, Heading, Link, Section, Text } from "react-email";
 
+import type { WintertEdition } from "@/sanity/lib/types";
+
 import { EMAIL_BRANDS } from "../brands";
 import { getEmailTranslator } from "../messages";
 import { DateStickers } from "./date-stickers";
 import { EmailLayout, FooterText } from "./email-layout";
 
-type Props = { brand: Brand; locale: Locale; assetsUrl?: string };
+type Props = {
+  brand: Brand;
+  locale: Locale;
+  /** From Sanity; only used for the wintert brand. */
+  wintert?: Pick<WintertEdition, "startsAt" | "endsAt" | "venue"> | null;
+  assetsUrl?: string;
+};
 
 const getInfoUrl = (brand: Brand, locale: Locale) =>
   brand === "wintert"
@@ -17,15 +25,15 @@ const getInfoUrl = (brand: Brand, locale: Locale) =>
     : `${SITE_URL}/${locale}${routing.pathnames["/info"][locale]}`;
 
 /** The next edition, or null once this winter's is over. */
-const getEvent = (brand: Brand, locale: Locale, assetsUrl?: string) => {
+const getEvent = ({ brand, locale, wintert = null, assetsUrl }: Props) => {
   const t = getEmailTranslator(locale);
 
   if (brand === "wintert") {
-    if (!isWintertUpcoming()) return null;
-    const { day, month } = getWintertDate(locale);
+    if (!isWintertUpcoming(wintert)) return null;
+    const { day, month, time } = getWintertDate(wintert.startsAt, locale);
     return {
       date: `${day} ${month}`,
-      place: `${t("wintert.hero.spot")}, ${t("wintert.hero.time")}`,
+      place: `${wintert.venue}, ${t("wintert.hero.from", { time })}`,
       price: t("wintert.hero.free"),
       signOff: t("emails.confirmation.wintert.signOff"),
     };
@@ -51,10 +59,11 @@ const getEvent = (brand: Brand, locale: Locale, assetsUrl?: string) => {
 
 // Says nothing the visitor typed: anyone can enter a stranger's address, so an
 // echo would let them send that stranger any text from our domain.
-export function ContactConfirmation({ brand, locale, assetsUrl }: Props) {
+export function ContactConfirmation(props: Props) {
+  const { brand, locale, assetsUrl } = props;
   const t = getEmailTranslator(locale);
   const { url } = EMAIL_BRANDS[brand];
-  const event = getEvent(brand, locale, assetsUrl);
+  const event = getEvent(props);
   const body = [t(`emails.confirmation.${brand}.body`), event?.signOff]
     .filter(Boolean)
     .join(" ");

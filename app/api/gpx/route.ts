@@ -1,38 +1,23 @@
 import { isGpxDownloadOpen } from "@lib/models";
 import { type NextRequest, NextResponse } from "next/server";
 
-import { client } from "@/sanity/lib/client";
-import { GPX_DOWNLOAD_QUERY } from "@/sanity/lib/queries";
+import { getGpxRoute } from "@/sanity/lib/data";
+import type { EventPageSlug } from "@/sanity/lib/types";
 
 export const dynamic = "force-dynamic";
 
-const EVENT_IDS = new Set(["zomaarBike", "zomaarRun"]);
-
-type GpxDownloadResult = {
-  gpxVisibleFrom: string | null;
-  gpxVisibleUntil: string | null;
-  routes: { url: string | null; filename: string | null }[] | null;
-};
+const PAGES: readonly EventPageSlug[] = ["bike", "run"];
 
 export async function GET(req: NextRequest) {
   const params = req.nextUrl.searchParams;
-  const id = params.get("event");
-  const index = Number(params.get("index"));
+  const page = PAGES.find((slug) => slug === params.get("event"));
+  const key = params.get("route");
 
-  if (!id || !EVENT_IDS.has(id)) {
-    return new NextResponse("Unknown event", { status: 400 });
-  }
-  if (!Number.isInteger(index) || index < 0) {
-    return new NextResponse("Invalid file", { status: 400 });
+  if (!page || !key) {
+    return new NextResponse("Unknown route", { status: 400 });
   }
 
-  const data = await client.fetch<GpxDownloadResult | null>(
-    GPX_DOWNLOAD_QUERY,
-    {
-      id,
-    },
-  );
-
+  const data = await getGpxRoute(page, key);
   if (!data) {
     return new NextResponse("Not found", { status: 404 });
   }
@@ -40,17 +25,17 @@ export async function GET(req: NextRequest) {
     return new NextResponse("Downloads are closed", { status: 403 });
   }
 
-  const route = data.routes?.[index];
-  if (!route?.url) {
+  const { file } = data;
+  if (!file) {
     return new NextResponse("Not found", { status: 404 });
   }
 
-  const upstream = await fetch(route.url, { cache: "no-store" });
+  const upstream = await fetch(file.url, { cache: "no-store" });
   if (!upstream.ok || !upstream.body) {
     return new NextResponse("Could not fetch the file", { status: 502 });
   }
 
-  const filename = (route.filename ?? `${id}-${index}.gpx`).replace(
+  const filename = (file.originalFilename ?? `zomaar-${page}.gpx`).replace(
     /["\\]/g,
     "",
   );

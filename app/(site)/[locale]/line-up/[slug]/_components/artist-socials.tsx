@@ -1,59 +1,17 @@
-import { Facebook } from "@components/icons/facebook";
-import { Instagram } from "@components/icons/instagram";
-import { Soundcloud } from "@components/icons/soundcloud";
-import { Spotify } from "@components/icons/spotify";
-import { Tiktok } from "@components/icons/tiktok";
-import { Youtube } from "@components/icons/youtube";
+import { SOCIAL_ICONS } from "@components/social-icons";
 import { cn } from "@lib/utils";
-import { Globe } from "lucide-react";
-import { type ComponentType, type SVGProps } from "react";
 
-import {
-  type ArtistSocial,
-  type ArtistSocialNetwork,
-} from "@/sanity/lib/queries";
+import type { ArtistSocial } from "@/sanity/lib/types";
 
-type IconComp = ComponentType<SVGProps<SVGSVGElement>>;
-
-const networkMeta: Record<
-  ArtistSocialNetwork,
-  { Icon: IconComp; label: string; tile: string }
-> = {
-  spotify: {
-    Icon: Spotify,
-    label: "Spotify",
-    tile: "bg-[#1DB954] text-white",
-  },
-  instagram: {
-    Icon: Instagram,
-    label: "Instagram",
-    tile: "bg-[linear-gradient(45deg,#f09433,#e66833,#dc2743,#cc2366,#bc1888)] text-white",
-  },
-  facebook: {
-    Icon: Facebook,
-    label: "Facebook",
-    tile: "bg-[#1877F2] text-white",
-  },
-  tiktok: {
-    Icon: Tiktok,
-    label: "TikTok",
-    tile: "bg-black text-white",
-  },
-  youtube: {
-    Icon: Youtube,
-    label: "YouTube",
-    tile: "bg-[#FF0000] text-white",
-  },
-  soundcloud: {
-    Icon: Soundcloud,
-    label: "SoundCloud",
-    tile: "bg-[#FF5500] text-white",
-  },
-  website: {
-    Icon: Globe,
-    label: "Website",
-    tile: "bg-yellow-300 text-gray-900",
-  },
+const TILES: Record<ArtistSocial["network"], string> = {
+  spotify: "bg-[#1DB954] text-white",
+  instagram:
+    "bg-[linear-gradient(45deg,#f09433,#e66833,#dc2743,#cc2366,#bc1888)] text-white",
+  facebook: "bg-[#1877F2] text-white",
+  tiktok: "bg-black text-white",
+  youtube: "bg-[#FF0000] text-white",
+  soundcloud: "bg-[#FF5500] text-white",
+  website: "bg-yellow-300 text-gray-900",
 };
 
 const TILT = [-3, 2, -2];
@@ -72,7 +30,7 @@ export function ArtistSocials({ socials, heading }: Props) {
       </span>
       <ul className="mt-3 flex flex-wrap gap-3 md:gap-4">
         {socials.map((social, i) => {
-          const { Icon, label, tile } = networkMeta[social.network];
+          const { Icon, label } = SOCIAL_ICONS[social.network];
           return (
             <li key={`${social.network}-${social.url}`}>
               <a
@@ -85,7 +43,7 @@ export function ArtistSocials({ socials, heading }: Props) {
                 }}
                 className={cn(
                   "font-display shadow-sticker inline-flex items-center gap-0 border-2 border-gray-900 p-3 text-sm font-bold uppercase transition-transform hover:-translate-y-0.5 hover:rotate-0 focus-visible:-translate-y-0.5 focus-visible:rotate-0 focus-visible:outline-none md:gap-2 md:px-4 md:py-2.5 md:text-base",
-                  tile,
+                  TILES[social.network],
                 )}
               >
                 <Icon className="h-5 w-5 md:h-5 md:w-5" />

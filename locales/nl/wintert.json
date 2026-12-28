@@ -1,7 +1,9 @@
 {
   "seo": {
     "title": "Zomaar Wintert · Gratis après-ski in Itterbeek · {date}",
-    "description": "Gratis après-ski in Sint-Anna-Pede, Itterbeek. Op {date} vanaf 17u, met DJ Squirre, Double-U, een jeneverbar en een foodtruck."
+    "description": "Gratis après-ski in {place}. Op {date} vanaf {time}, met {artists}, een jeneverbar en een foodtruck.",
+    "titleTba": "Zomaar Wintert · Gratis après-ski in Itterbeek",
+    "descriptionTba": "Gratis après-ski in {place}, met dj's, een jeneverbar en een foodtruck. De volgende datum volgt."
   },
   "nav": {
     "label": "Op deze pagina",
@@ -11,51 +13,28 @@
     "contact": "Contact"
   },
   "hero": {
-    "time": "vanaf 17u",
-    "place": "Itterbeek",
-    "spot": "Sint-Anna-Pede",
+    "from": "vanaf {time}",
     "free": "Gratis inkom",
-    "agenda": "Zet in je agenda"
+    "agenda": "Zet in je agenda",
+    "tba": "Datum volgt"
   },
   "calendar": {
     "description": "Après-ski. {artists}. Gratis inkom."
   },
-  "pitch": {
-    "line1": "Itterbeek heeft geen bergen.",
-    "line2": "Wel après-ski.",
-    "body": "Eén zaterdag in februari wordt Sint-Anna-Pede een skidorp. Met ambiance, muziek, shotjes en een tent vol party people."
-  },
   "lineup": {
-    "title": "Line-up"
+    "title": "Line-up",
+    "tba": "Namen volgen"
   },
   "lift": {
     "title": "Laaaast Winter",
-    "label": "Foto's van vorige winter",
-    "photos": {
-      "hug": "Drie vriendinnen in een dikke knuffel, lachend naar de camera",
-      "gang": "Een bende vrienden op een hoopje op de dansvloer",
-      "hands": "Mensen dansen hand in hand met de armen in de lucht",
-      "laugh": "Twee vrienden schateren met een pint in de hand",
-      "decks": "Een dj aan de draaitafels met zicht op een volle tent",
-      "peace": "Een grote groep lacht en zwaait op de dansvloer",
-      "shots": "Shotjes worden ingeschonken op de toog",
-      "camera": "Een vrouw kijkt lachend omhoog naar haar camera",
-      "bucket": "Iemand draagt een emmer vol bekers door de menigte",
-      "friends": "Twee mannen lachen voluit in de tent"
-    }
+    "label": "Foto's van vorige winter"
   },
   "stops": {
     "title": "En route",
     "bar": {
-      "title": "Jeneverbar",
-      "body": "Naar 't schijnt is een shotje Jägermeister al eens goed tegen een hoestje.",
       "glass": "Drink glaasje {number} leeg",
       "refill": "Doe nog ké vol",
       "hint": "Tik ze leeg."
-    },
-    "food": {
-      "title": "Foodtruck",
-      "body": "Ne goeie fond leggen is de basis van een goeie avond."
     },
     "apres": {
       "title": "Après-ski"
@@ -81,14 +60,13 @@
     "pass": "Skipas",
     "when": "Wanneer",
     "from": "Vanaf",
-    "time": "17u",
     "where": "Waar",
-    "place": "Sint-Anna-Pede, Itterbeek",
     "price": "Prijs",
     "free": "Gratis inkom",
     "with": "Met",
     "agenda": "Zet in je agenda",
-    "route": "Toon de weg"
+    "route": "Toon de weg",
+    "dateTba": "Datum volgt"
   },
   "contact": {
     "title": "Vraagske?",

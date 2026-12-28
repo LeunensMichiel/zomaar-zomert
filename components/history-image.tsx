@@ -1,21 +1,21 @@
 "use client";
 
+import { SanityImage } from "@components/sanity-image";
 import { Sticker } from "@components/sticker";
 import { Dialog, DialogContent, DialogTrigger } from "@components/ui/dialog";
 import { cn } from "@lib/utils";
-import Image from "next/image";
 
-import type { HistoryImage as HistoryImageData } from "@/sanity/lib/queries";
+import type { HistoryPhoto } from "@/sanity/lib/types";
 
 const TILT_CYCLE = [-2, 2, -1, 1, -2, 2];
 
 type Props = {
-  image: HistoryImageData;
+  image: HistoryPhoto;
   index: number;
 };
 
-const altFor = (image: HistoryImageData): string =>
-  image.alt || image.tag || image.caption;
+const altFor = (image: HistoryPhoto): string =>
+  image.photo.alt || image.tag || image.caption;
 
 export function HistoryImage({ image, index }: Props) {
   const tilt = TILT_CYCLE[index % TILT_CYCLE.length];
@@ -48,14 +48,12 @@ export function HistoryImage({ image, index }: Props) {
       >
         <div className="flex h-full w-full flex-col items-center justify-center gap-4">
           <div className="relative min-h-0 w-full flex-1">
-            <Image
-              src={image.url}
+            <SanityImage
+              image={image.photo}
               alt={alt}
               fill
               sizes="100vw"
               quality={90}
-              placeholder={image.lqip ? "blur" : "empty"}
-              blurDataURL={image.lqip ?? undefined}
               className="object-contain"
             />
           </div>
@@ -75,7 +73,7 @@ function AfficheCard({
   alt,
   tilt,
 }: {
-  image: HistoryImageData;
+  image: HistoryPhoto;
   alt: string;
   tilt: number;
 }) {
@@ -89,15 +87,13 @@ function AfficheCard({
         className="shadow-sticker-lg group-hover:shadow-sticker-xl relative aspect-3/4 overflow-hidden border-2 border-gray-900 transition-transform duration-300 group-hover:-translate-y-1"
         style={{ transform: `rotate(${String(tilt)}deg)` }}
       >
-        <Image
-          src={image.url}
+        <SanityImage
+          image={image.photo}
           alt={alt}
           fill
           sizes="(max-width: 1024px) 60vw, 260px"
           quality={40}
-          placeholder={image.lqip ? "blur" : "empty"}
-          blurDataURL={image.lqip ?? undefined}
-          className="object-cover object-center"
+          className="object-cover"
         />
         <div
           aria-hidden="true"
@@ -120,7 +116,7 @@ function PolaroidCard({
   alt,
   tilt,
 }: {
-  image: HistoryImageData;
+  image: HistoryPhoto;
   alt: string;
   tilt: number;
 }) {
@@ -137,15 +133,13 @@ function PolaroidCard({
         style={{ transform: `rotate(${String(tilt)}deg)` }}
       >
         <div className="relative aspect-square overflow-hidden border-2 border-gray-900">
-          <Image
-            src={image.url}
+          <SanityImage
+            image={image.photo}
             alt={alt}
             fill
             sizes="(max-width: 1024px) 50vw, 280px"
             quality={40}
-            placeholder={image.lqip ? "blur" : "empty"}
-            blurDataURL={image.lqip ?? undefined}
-            className="object-cover object-center"
+            className="object-cover"
           />
           <div
             aria-hidden="true"
@@ -169,7 +163,7 @@ function NormalCard({
   alt,
   tilt,
 }: {
-  image: HistoryImageData;
+  image: HistoryPhoto;
   alt: string;
   tilt: number;
 }) {
@@ -179,15 +173,13 @@ function NormalCard({
       style={{ transform: `rotate(${String(tilt)}deg)` }}
     >
       <div className="shadow-sticker-lg group-hover:shadow-sticker-xl relative aspect-3/2 overflow-hidden border-2 border-gray-900 transition-transform duration-300 group-hover:-translate-y-1">
-        <Image
-          src={image.url}
+        <SanityImage
+          image={image.photo}
           alt={alt}
           fill
           sizes="(max-width: 640px) 90vw, (max-width: 1024px) 40vw, 280px"
           quality={40}
-          placeholder={image.lqip ? "blur" : "empty"}
-          blurDataURL={image.lqip ?? undefined}
-          className="object-cover object-center"
+          className="object-cover"
         />
         <div
           aria-hidden="true"

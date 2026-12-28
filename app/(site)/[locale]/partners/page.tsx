@@ -1,6 +1,6 @@
 import { Doodle } from "@components/doodle";
-import { FitText } from "@components/fit-text";
 import { PaperTear } from "@components/paper-tear";
+import { PartnerLink, PartnerLogo } from "@components/partner-logo";
 import { Sticker } from "@components/sticker";
 import { Button } from "@components/ui/button";
 import { getPathname } from "@lib/i18n/navigation";
@@ -8,11 +8,9 @@ import { type Locale } from "@lib/i18n/routing";
 import { cn } from "@lib/utils";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 
-import { client } from "@/sanity/lib/client";
-import { type Partner, PARTNERS_QUERY } from "@/sanity/lib/queries";
+import { getPartners } from "@/sanity/lib/data";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -67,12 +65,7 @@ export default async function PartnersPage({ params }: Props) {
 
   const contactHref = getPathname({ locale, href: "/contact" });
 
-  const partners = await client.fetch<Partner[]>(
-    PARTNERS_QUERY,
-    {},
-    { next: { tags: ["partner"] } },
-  );
-
+  const partners = await getPartners();
   const lead = partners.filter((p) => p.tier === 1);
   const support = partners.filter((p) => p.tier !== 1);
 
@@ -109,12 +102,21 @@ export default async function PartnersPage({ params }: Props) {
             </Sticker>
           </h2>
           <div className="mt-8 grid gap-5 sm:grid-cols-2 md:mt-10 md:gap-6 lg:grid-cols-3 xl:grid-cols-4">
-            {lead.map((p, i) => (
-              <LeadPartnerCard
-                key={p._id}
-                partner={p}
-                tilt={LEAD_TILT[i % LEAD_TILT.length]}
-              />
+            {lead.map((partner, i) => (
+              <PartnerLink
+                key={partner._id}
+                partner={partner}
+                className="shadow-sticker-lg relative flex aspect-4/3 items-center justify-center border-2 border-gray-900 bg-pink-500 p-8 transition-transform hover:-translate-y-1 hover:rotate-0 md:p-10"
+                style={{
+                  transform: `rotate(${String(LEAD_TILT[i % LEAD_TILT.length])}deg)`,
+                }}
+              >
+                <div
+                  aria-hidden="true"
+                  className="halftone pointer-events-none absolute inset-0 opacity-20 mix-blend-screen"
+                />
+                <PartnerLogo partner={partner} nameClassName="relative" />
+              </PartnerLink>
             ))}
           </div>
 
@@ -129,8 +131,17 @@ export default async function PartnersPage({ params }: Props) {
               <span className="h-px flex-1 bg-white/15" aria-hidden="true" />
             </div>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 md:gap-6 lg:grid-cols-5 xl:grid-cols-6">
-              {support.map((p) => (
-                <SupportPartnerLogo key={p._id} partner={p} />
+              {support.map((partner) => (
+                <PartnerLink
+                  key={partner._id}
+                  partner={partner}
+                  className="flex aspect-4/3 items-center justify-center p-3 opacity-70 transition-opacity hover:opacity-100"
+                >
+                  <PartnerLogo
+                    partner={partner}
+                    nameClassName="text-xl xl:text-2xl"
+                  />
+                </PartnerLink>
               ))}
             </div>
           </div>
@@ -190,56 +201,6 @@ export default async function PartnersPage({ params }: Props) {
         </div>
       </section>
     </>
-  );
-}
-
-function PartnerLogo({ partner }: { partner: Partner }) {
-  const url = partner.logo?.asset?.url;
-  const dims = partner.logo?.asset?.metadata.dimensions;
-  if (!url || !dims) return null;
-  return (
-    <Image
-      src={url}
-      alt={partner.logo?.alt ?? partner.name}
-      width={dims.width}
-      height={dims.height}
-      unoptimized
-      className="h-full w-full object-contain"
-    />
-  );
-}
-
-function LeadPartnerCard({
-  partner,
-  tilt,
-}: {
-  partner: Partner;
-  tilt: number;
-}) {
-  const Wrapper = partner.website ? "a" : "div";
-  return (
-    <Wrapper
-      {...(partner.website && {
-        href: partner.website,
-        target: "_blank",
-        rel: "noreferrer noopener",
-      })}
-      className="shadow-sticker-lg relative flex aspect-4/3 items-center justify-center border-2 border-gray-900 bg-pink-500 p-8 transition-transform hover:-translate-y-1 hover:rotate-0 md:p-10"
-      style={{ transform: `rotate(${String(tilt)}deg)` }}
-    >
-      <div
-        aria-hidden="true"
-        className="halftone pointer-events-none absolute inset-0 opacity-20 mix-blend-screen"
-      />
-      {partner.logo ? (
-        <PartnerLogo partner={partner} />
-      ) : (
-        <FitText
-          text={partner.name}
-          className="font-display relative leading-none text-white"
-        />
-      )}
-    </Wrapper>
   );
 }
 
@@ -306,28 +267,5 @@ function PerkCard({
         ))}
       </ul>
     </article>
-  );
-}
-
-function SupportPartnerLogo({ partner }: { partner: Partner }) {
-  const Wrapper = partner.website ? "a" : "div";
-  return (
-    <Wrapper
-      {...(partner.website && {
-        href: partner.website,
-        target: "_blank",
-        rel: "noreferrer noopener",
-      })}
-      className="flex aspect-4/3 items-center justify-center p-3 opacity-70 transition-opacity hover:opacity-100"
-    >
-      {partner.logo ? (
-        <PartnerLogo partner={partner} />
-      ) : (
-        <FitText
-          text={partner.name}
-          className="font-display text-xl leading-none text-white xl:text-2xl"
-        />
-      )}
-    </Wrapper>
   );
 }

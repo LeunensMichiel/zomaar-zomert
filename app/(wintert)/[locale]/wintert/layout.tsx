@@ -1,15 +1,21 @@
 import "../../../globals.css";
 
 import { fontVariables } from "@lib/fonts";
-import { type Locale, routing } from "@lib/i18n/routing";
+import { routing } from "@lib/i18n/routing";
 import { WINTERT_URL } from "@lib/sites";
-import { getWintertDate } from "@lib/wintert";
+import {
+  getWintertDate,
+  getWintertPlace,
+  isWintertUpcoming,
+} from "@lib/wintert";
 import { wintertFontVariables } from "@lib/wintert-fonts";
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+
+import { getWintert } from "@/sanity/lib/data";
 
 type Props = {
   children: ReactNode;
@@ -29,11 +35,26 @@ export async function generateMetadata({
   params,
 }: Pick<Props, "params">): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: "wintert" });
-  const { day, month } = getWintertDate(locale as Locale);
-  const date = `${day} ${month}`;
-  const title = t("seo.title", { date });
-  const description = t("seo.description", { date });
+  // Bots asking for unknown paths get here too, before the layout's 404.
+  if (!hasLocale(routing.locales, locale)) return {};
+  const [t, edition] = await Promise.all([
+    getTranslations({ locale, namespace: "wintert.seo" }),
+    getWintert(locale),
+  ]);
+  const place = edition ? getWintertPlace(edition) : "Itterbeek";
+  let title = t("titleTba");
+  let description = t("descriptionTba", { place });
+  if (isWintertUpcoming(edition)) {
+    const { day, month, time } = getWintertDate(edition.startsAt, locale);
+    const date = `${day} ${month}`;
+    title = t("title", { date });
+    description = t("description", {
+      place,
+      date,
+      time,
+      artists: edition.acts.join(", "),
+    });
+  }
 
   return {
     metadataBase: new URL(WINTERT_URL),

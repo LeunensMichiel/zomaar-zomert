@@ -11,12 +11,14 @@ import { ZZ_MAPS_URL } from "@lib/models";
 import {
   getWintertAgendaPath,
   getWintertDate,
-  WINTERT_ARTISTS,
-  WINTERT_START,
+  getWintertPlace,
+  isWintertUpcoming,
 } from "@lib/wintert";
 import { CalendarPlus, MapPin } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+
+import type { WintertEdition } from "@/sanity/lib/types";
 
 import { WintertPhoto } from "./photo";
 import { PistePoint } from "./piste";
@@ -33,13 +35,20 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-export async function Valley({ locale }: { locale: Locale }) {
+export async function Valley({
+  locale,
+  edition,
+}: {
+  locale: Locale;
+  edition: WintertEdition;
+}) {
   const t = await getTranslations({ locale, namespace: "wintert.info" });
   const tContact = await getTranslations({
     locale,
     namespace: "wintert.contact",
   });
-  const date = getWintertDate(locale);
+  const isUpcoming = isWintertUpcoming(edition);
+  const date = getWintertDate(edition.startsAt, locale);
 
   return (
     <section
@@ -100,26 +109,34 @@ export async function Valley({ locale }: { locale: Locale }) {
                 <div className="md:col-span-2">
                   <dt className="text-sm md:text-base">{t("when")}</dt>
                   <dd className="font-display font-bold uppercase">
-                    <time dateTime={WINTERT_START.toISOString()}>
-                      <span className="font-oswald-light block text-2xl leading-tight md:text-4xl">
-                        {date.weekday}
+                    {isUpcoming ? (
+                      <time dateTime={edition.startsAt}>
+                        <span className="font-oswald-light block text-2xl leading-tight md:text-4xl">
+                          {date.weekday}
+                        </span>
+                        <span className="font-headline block text-[14.2vw] leading-none md:text-[5rem] lg:text-[6.6rem]">
+                          {date.day} {date.month}
+                        </span>
+                      </time>
+                    ) : (
+                      <span className="font-headline block text-[11vw] leading-none md:text-[4rem]">
+                        {t("dateTba")}
                       </span>
-                      <span className="font-headline block text-[14.2vw] leading-none md:text-[5rem] lg:text-[6.6rem]">
-                        {date.day} {date.month}
-                      </span>
-                    </time>
+                    )}
                   </dd>
                 </div>
-                <Fact label={t("from")}>{t("time")}</Fact>
+                {isUpcoming && <Fact label={t("from")}>{date.time}</Fact>}
                 <Fact label={t("price")}>{t("free")}</Fact>
-                <Fact label={t("where")}>{t("place")}</Fact>
-                <Fact label={t("with")}>
-                  {WINTERT_ARTISTS.map((artist) => (
-                    <span key={artist} className="block">
-                      {artist}
-                    </span>
-                  ))}
-                </Fact>
+                <Fact label={t("where")}>{getWintertPlace(edition)}</Fact>
+                {isUpcoming && (
+                  <Fact label={t("with")}>
+                    {edition.acts.map((act) => (
+                      <span key={act} className="block">
+                        {act}
+                      </span>
+                    ))}
+                  </Fact>
+                )}
               </dl>
               <div className="mt-8 grid gap-4 md:mt-10 md:grid-cols-2 md:gap-x-8">
                 <Button
@@ -136,16 +153,18 @@ export async function Valley({ locale }: { locale: Locale }) {
                 >
                   {t("route")}
                 </Button>
-                <Button
-                  as="a"
-                  href={getWintertAgendaPath(locale)}
-                  size="lg"
-                  fullWidth
-                  iconRight={<CalendarPlus />}
-                  className="border-gray-900 bg-transparent hover:border-gray-900 hover:bg-white hover:text-gray-900 active:bg-white"
-                >
-                  {t("agenda")}
-                </Button>
+                {isUpcoming && (
+                  <Button
+                    as="a"
+                    href={getWintertAgendaPath(locale)}
+                    size="lg"
+                    fullWidth
+                    iconRight={<CalendarPlus />}
+                    className="border-gray-900 bg-transparent hover:border-gray-900 hover:bg-white hover:text-gray-900 active:bg-white"
+                  >
+                    {t("agenda")}
+                  </Button>
+                )}
               </div>
               <a
                 href="#contact"

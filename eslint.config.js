@@ -24,6 +24,7 @@ export default defineConfig([
       "next.sitemap.js",
       "next-env.d.ts",
       "postcss.config.mjs",
+      "sanity/types.generated.ts",
     ],
   },
   {

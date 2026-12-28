@@ -1,16 +1,17 @@
 "use client";
 
+import { SanityImage } from "@components/sanity-image";
 import { ScrollBg } from "@components/scroll-bg";
 import { Sticker } from "@components/sticker";
+import { MENU_CATEGORIES, type MenuCategory } from "@lib/menu";
 import { cn } from "@lib/utils";
 import { groupBy } from "@lib/utils/group-by";
 import { Ticket } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState } from "react";
 
-import { type MenuItem, MenuType } from "@/sanity/lib/queries";
+import type { MenuItem } from "@/sanity/lib/types";
 
 // Both bookend at pink-50 for consistent hero transition.
 const COLORS_DRINKS = [
@@ -50,25 +51,20 @@ type Props = {
 
 export function MenuClient({ menu, topTear, bottomTear }: Props) {
   const t = useTranslations("menu");
-  const [menuType, setMenuType] = useState<MenuType>(MenuType.DRINKS);
+  const [category, setCategory] = useState<MenuCategory>("Drinks");
   const reducedMotion = useReducedMotion();
-  const colors = menuType === MenuType.DRINKS ? COLORS_DRINKS : COLORS_FOOD;
+  const colors = category === "Drinks" ? COLORS_DRINKS : COLORS_FOOD;
 
   const groups = useMemo(
     () =>
       Object.entries(
         groupBy(
-          menu.filter((m) => m.category === menuType),
+          menu.filter((m) => m.category === category),
           (x) => x.subCategory,
         ),
       ),
-    [menu, menuType],
+    [menu, category],
   );
-
-  const filters: { value: MenuType; label: string }[] = [
-    { value: MenuType.DRINKS, label: t("Drinks") },
-    { value: MenuType.FOOD, label: t("Food") },
-  ];
 
   return (
     <ScrollBg colors={colors}>
@@ -78,13 +74,13 @@ export function MenuClient({ menu, topTear, bottomTear }: Props) {
           {t("hero.title")}
         </h1>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-2 md:mt-12 md:gap-3">
-          {filters.map(({ value, label }) => {
-            const isActive = menuType === value;
+          {MENU_CATEGORIES.map((value) => {
+            const isActive = category === value;
             return (
               <button
                 key={value}
                 onClick={() => {
-                  setMenuType(value);
+                  setCategory(value);
                 }}
                 className={cn(
                   "font-display relative px-4 py-2 text-base font-bold tracking-wide uppercase transition-colors md:px-5 md:py-2.5 md:text-lg",
@@ -104,14 +100,14 @@ export function MenuClient({ menu, topTear, bottomTear }: Props) {
                     }
                   />
                 )}
-                <span className="relative">{label}</span>
+                <span className="relative">{t(value)}</span>
               </button>
             );
           })}
         </div>
 
         <div
-          key={menuType}
+          key={category}
           className="mt-10 grid gap-y-10 md:mt-14 md:gap-y-14"
         >
           {groups.map(([subCategory, items], gi) => (
@@ -153,7 +149,7 @@ function SubCategoryGroup({
       <div className="mt-5 grid gap-3 sm:grid-cols-2 md:mt-6 md:gap-4 lg:grid-cols-3 xl:grid-cols-4">
         {items.map((item, i) => (
           <MenuItemCard
-            key={item.name}
+            key={item._id}
             item={item}
             tone={TONE_CYCLE[i % TONE_CYCLE.length]}
             tilt={TILT_CYCLE[i % TILT_CYCLE.length]}
@@ -200,8 +196,8 @@ function MenuItemCard({ item, tone, tilt, index }: MenuItemCardProps) {
       )}
     >
       <div className="relative aspect-square overflow-hidden border-2 border-gray-900 bg-pink-50">
-        <Image
-          src={item.img}
+        <SanityImage
+          image={item.image}
           alt={item.name}
           fill
           sizes="80px"

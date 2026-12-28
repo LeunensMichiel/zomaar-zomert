@@ -4,24 +4,14 @@ import Image, { type ImageLoaderProps } from "next/image";
 
 export type WintertPhotoName =
   | "barrel"
-  | "bucket"
-  | "camera"
   | "chalet"
   | "cheers"
-  | "decks"
   | "drone"
   | "fire"
   | "fist"
-  | "friends"
-  | "gang"
-  | "hands"
-  | "hug"
-  | "laugh"
   | "lights"
   | "log"
   | "nails"
-  | "peace"
-  | "shots"
   | "tent";
 
 // Each photo exists as `<name>-sm.webp` (640w), `-md` (1080w) and `-lg` (1600w).

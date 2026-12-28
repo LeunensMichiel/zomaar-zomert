@@ -1,24 +1,21 @@
 import { Doodle } from "@components/doodle";
 import { FooterTearColor } from "@components/footer-tear-color";
 import { PaperTear } from "@components/paper-tear";
+import { SanityImage } from "@components/sanity-image";
 import { Sticker } from "@components/sticker";
 import { Link } from "@lib/i18n/navigation";
 import { type Locale, routing } from "@lib/i18n/routing";
-import { getEdition } from "@lib/models";
-import { hotspotPosition } from "@lib/utils";
+import { getEditionOf } from "@lib/models";
+import { formatDate, formatTimeRange, formatWeekday } from "@lib/time";
 import { formatArtistName } from "@lib/utils/string-utils";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { client } from "@/sanity/lib/client";
-import {
-  type Artist,
-  ARTIST_BY_SLUG_QUERY,
-  ARTIST_SLUGS_QUERY,
-} from "@/sanity/lib/queries";
+import { getArtist, getArtistSlugs } from "@/sanity/lib/data";
+import { resolveImage } from "@/sanity/lib/image";
+import type { Artist } from "@/sanity/lib/types";
 
 import { ArtistBio } from "./_components/artist-bio";
 import { ArtistSocials } from "./_components/artist-socials";
@@ -29,18 +26,14 @@ type Props = { params: Promise<{ locale: Locale; slug: string }> };
 
 export const revalidate = 3600;
 
-async function fetchArtist(locale: Locale, slug: string) {
-  return client.fetch<Artist | null>(
-    ARTIST_BY_SLUG_QUERY,
-    { locale, slug, yearStart: getEdition().yearStart },
-    { next: { tags: ["artist"] } },
-  );
-}
+// A past act keeps its page, with the dates of the edition it was revealed for.
+const getPlayDates = ({ sets, showFrom }: Artist) => {
+  const edition = getEditionOf(showFrom);
+  return [...new Set(sets.map(({ day }) => edition[day]))];
+};
 
 export async function generateStaticParams() {
-  const slugs = await client.fetch<{ slug: string }[]>(ARTIST_SLUGS_QUERY, {
-    yearStart: getEdition().yearStart,
-  });
+  const slugs = await getArtistSlugs();
   return slugs.flatMap(({ slug }) =>
     routing.locales.map((locale) => ({ locale, slug })),
   );
@@ -48,20 +41,14 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
-  const artist = await fetchArtist(locale, slug);
+  const artist = await getArtist(locale, slug);
   if (!artist) return {};
 
-  const edition = getEdition();
   const t = await getTranslations({ locale, namespace: "line-up" });
-  const dayNames = [
-    ...new Set(
-      artist.sets.map((set) =>
-        new Date(edition[set.day]).toLocaleString(locale, {
-          weekday: "long",
-        }),
-      ),
-    ),
-  ].join(" & ");
+  const dayNames = getPlayDates(artist)
+    .map((date) => formatWeekday(date, locale))
+    .join(" & ");
+  const photo = artist.image && resolveImage(artist.image);
   const title = t("detail.SEO.title", { name: artist.name });
   const description = t("detail.SEO.description", {
     name: artist.name,
@@ -73,27 +60,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      images: artist.imgSrc ? [{ url: artist.imgSrc }] : undefined,
+      images: photo ? [{ url: photo.src }] : undefined,
     },
   };
 }
 
 export default async function ArtistDetailPage({ params }: Props) {
   const { locale, slug } = await params;
-  const artist = await fetchArtist(locale, slug);
+  const artist = await getArtist(locale, slug);
   if (!artist) notFound();
 
-  const edition = getEdition();
   const t = await getTranslations({ locale, namespace: "line-up" });
-  const setLabels = artist.sets.map((set) => ({
-    day: new Date(edition[set.day]).toLocaleString(locale, {
-      weekday: "long",
-    }),
-    hour: set.hour,
-  }));
-  const dateLong = [...new Set(artist.sets.map((set) => edition[set.day]))]
+  const edition = getEditionOf(artist.showFrom);
+  const dateLong = getPlayDates(artist)
     .map((date) =>
-      new Date(date).toLocaleString(locale, {
+      formatDate(date, locale, {
         year: "numeric",
         month: "long",
         day: "numeric",
@@ -145,15 +126,19 @@ export default async function ArtistDetailPage({ params }: Props) {
                     style={{ transform: "rotate(-1deg)" }}
                   >
                     <div className="mb-5 flex flex-wrap gap-2">
-                      {setLabels.map((set, i) => (
+                      {artist.sets.map(({ key, day, start, end }, i) => (
                         <Sticker
-                          key={`${set.day}-${set.hour}`}
+                          key={key}
                           color="ink"
                           size="md"
                           rotate={i % 2 === 0 ? -2 : 1.5}
                         >
-                          {set.day}
-                          {set.hour ? ` · ${set.hour}` : ""}
+                          {[
+                            formatWeekday(edition[day], locale),
+                            formatTimeRange(start, end),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </Sticker>
                       ))}
                     </div>
@@ -186,22 +171,14 @@ export default async function ArtistDetailPage({ params }: Props) {
                 className="shadow-sticker-lg relative mx-auto aspect-square w-full max-w-lg overflow-hidden border-2 border-gray-900 bg-blue-800 lg:max-w-none"
                 style={{ transform: "rotate(1.5deg)" }}
               >
-                {artist.imgSrc && (
-                  <Image
-                    src={artist.imgSrc}
-                    alt={artist.name}
-                    fill
-                    preload
-                    sizes="(max-width: 1024px) 90vw, 45vw"
-                    className="object-cover object-center"
-                    style={{
-                      objectPosition: hotspotPosition(artist.imgHotspot),
-                    }}
-                    quality={75}
-                    placeholder={artist.imgLqip ? "blur" : "empty"}
-                    blurDataURL={artist.imgLqip ?? undefined}
-                  />
-                )}
+                <SanityImage
+                  image={artist.image}
+                  alt={artist.name}
+                  fill
+                  preload
+                  sizes="(max-width: 1024px) 90vw, 45vw"
+                  className="object-cover"
+                />
               </div>
             </Reveal>
 

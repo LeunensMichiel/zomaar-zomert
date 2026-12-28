@@ -1,11 +1,14 @@
+import { SanityImage } from "@components/sanity-image";
 import { Link } from "@lib/i18n/navigation";
 import { type Locale } from "@lib/i18n/routing";
+import { formatDate, formatWeekday } from "@lib/time";
 import { cn } from "@lib/utils";
-import Image from "next/image";
+
+import type { SanityImage as Photo } from "@/sanity/lib/types";
 
 type Props = {
   date: string;
-  image: string;
+  photo: Photo | null | undefined;
   index: number;
   locale: Locale;
 };
@@ -16,12 +19,9 @@ const tones = [
   { bg: "bg-pink-300 text-gray-900", tilt: -0.8 },
 ];
 
-export function DayMiniCard({ date, image, index, locale }: Props) {
+export function DayMiniCard({ date, photo, index, locale }: Props) {
   const tone = tones[index % tones.length];
-  const d = new Date(date);
-  const weekday = d.toLocaleString(locale, { weekday: "long" });
-  const day = d.getDate();
-  const month = d.toLocaleString(locale, { month: "short" });
+  const weekday = formatWeekday(date, locale);
 
   return (
     <Link
@@ -34,12 +34,12 @@ export function DayMiniCard({ date, image, index, locale }: Props) {
       style={{ transform: `rotate(${String(tone.tilt)}deg)` }}
     >
       <div className="relative aspect-square w-20 shrink-0 overflow-hidden border-r-2 border-gray-900 md:w-24">
-        <Image
-          src={image}
+        <SanityImage
+          image={photo}
           alt={weekday}
           fill
           sizes="96px"
-          className="object-cover object-center transition-transform group-hover:scale-[1.06]"
+          className="object-cover transition-transform group-hover:scale-[1.06]"
         />
         <div className='halftone absolute inset-0 opacity-25 mix-blend-multiply content-[""]' />
       </div>
@@ -49,7 +49,7 @@ export function DayMiniCard({ date, image, index, locale }: Props) {
             {weekday}
           </span>
           <span className="font-display mt-1 text-xs leading-none font-bold tracking-wider uppercase opacity-75 md:text-sm">
-            {day} {month}
+            {formatDate(date, locale, { day: "numeric", month: "short" })}
           </span>
         </div>
         <span

@@ -1,16 +1,10 @@
 import { PaperTear } from "@components/paper-tear";
 import { type Locale } from "@lib/i18n/routing";
-import { getEdition } from "@lib/models";
+import { getEdition, isDetailsVisible } from "@lib/models";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import { client } from "@/sanity/lib/client";
-import {
-  ACTIVITIES_QUERY,
-  type Activity,
-  type Artist,
-  ARTISTS_QUERY,
-} from "@/sanity/lib/queries";
+import { getArtists, getEvents } from "@/sanity/lib/data";
 
 import { LineUpClient } from "./_components/line-up-client";
 
@@ -34,24 +28,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LineUpPage({ params }: Props) {
   const { locale } = await params;
   const edition = getEdition();
-  const [artists, activities] = await Promise.all([
-    client.fetch<Artist[]>(
-      ARTISTS_QUERY,
-      { locale, yearStart: edition.yearStart },
-      { next: { tags: ["artist"] } },
-    ),
-    client.fetch<Activity[]>(
-      ACTIVITIES_QUERY,
-      { locale, yearStart: edition.yearStart },
-      { next: { tags: ["activity"] } },
-    ),
+  const [artists, events] = await Promise.all([
+    getArtists(edition),
+    getEvents(locale),
   ]);
   return (
-    <LineUpClient edition={edition} artists={artists} activities={activities}>
-      {/* Bottom paper-tear bridges the dark blue section into the
-          footer's photo strip. Server-rendered (PaperTear is
-          server-only) and passed through as children so the client
-          tree never imports it directly. */}
+    <LineUpClient
+      edition={edition}
+      artists={artists}
+      events={events
+        .filter((event) => isDetailsVisible(event))
+        .map(({ _id, day, startTime, endTime, detailPage, name, photo }) => ({
+          _id,
+          day,
+          startTime,
+          endTime,
+          detailPage,
+          name,
+          photo,
+        }))}
+    >
+      {/* Passed as a child because PaperTear is server-only. */}
       <PaperTear edge="bottom" tear={6} color="pink-50" />
     </LineUpClient>
   );

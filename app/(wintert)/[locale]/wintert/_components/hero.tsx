@@ -8,11 +8,14 @@ import type { Locale } from "@lib/i18n/routing";
 import {
   getWintertAgendaPath,
   getWintertDate,
-  WINTERT_START,
+  getWintertPlace,
+  isWintertUpcoming,
 } from "@lib/wintert";
 import { CalendarPlus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
+
+import type { WintertEdition } from "@/sanity/lib/types";
 
 import { PistePoint } from "./piste";
 import { SnowText } from "./snow";
@@ -20,9 +23,18 @@ import { SnowText } from "./snow";
 const slap = (delay: number) =>
   ({ "--slap-delay": `${delay}ms` }) as CSSProperties;
 
-export async function Hero({ locale }: { locale: Locale }) {
+export async function Hero({
+  locale,
+  edition,
+}: {
+  locale: Locale;
+  edition: WintertEdition;
+}) {
   const t = await getTranslations({ locale, namespace: "wintert.hero" });
-  const date = getWintertDate(locale);
+  const isUpcoming = isWintertUpcoming(edition);
+  const date = getWintertDate(edition.startsAt, locale);
+  const from = isUpcoming && t("from", { time: date.time });
+  const place = getWintertPlace(edition);
 
   return (
     <section
@@ -35,37 +47,42 @@ export async function Hero({ locale }: { locale: Locale }) {
         </h1>
 
         <p className="sr-only">
-          {date.full}, {t("time")}, {t("spot")}, {t("place")}. {t("free")}.
+          {[isUpcoming ? date.full : t("tba"), from, place]
+            .filter(Boolean)
+            .join(", ")}
+          . {t("free")}.
         </p>
         <div aria-hidden="true" className="font-display uppercase">
           <time
-            dateTime={WINTERT_START.toISOString()}
+            dateTime={isUpcoming ? edition.startsAt : undefined}
             className="animate-wintert-slap hero-wide:mt-[calc(2.6*var(--u))] font-headline hero-wide:text-[calc(9.4*var(--u))] mt-[calc(9*var(--u))] block w-fit text-[calc(17*var(--u))] leading-none text-yellow-400"
             style={slap(80)}
           >
-            <SnowText max={13}>{`${date.day} ${date.month}`}</SnowText>
+            <SnowText max={13}>
+              {isUpcoming ? `${date.day} ${date.month}` : t("tba")}
+            </SnowText>
           </time>
           <p className="hero-wide:mt-[calc(0.8*var(--u))] hero-wide:text-[calc(2.1*var(--u))] mt-[calc(2.6*var(--u))] text-[calc(5.4*var(--u))] leading-[1.3] text-white">
             <span className="block font-bold">
-              {t("time")} · {t("free")}
+              {[from, t("free")].filter(Boolean).join(" · ")}
             </span>
-            <span className="font-oswald-light block">
-              {t("spot")}, {t("place")}
-            </span>
+            <span className="font-oswald-light block">{place}</span>
           </p>
         </div>
 
-        <Button
-          as="a"
-          href={getWintertAgendaPath(locale)}
-          variant="winter-purple"
-          size="lg"
-          sticker
-          iconRight={<CalendarPlus />}
-          className="hero-wide:mt-[calc(2.6*var(--u))] mt-7 hover:text-gray-900"
-        >
-          {t("agenda")}
-        </Button>
+        {isUpcoming && (
+          <Button
+            as="a"
+            href={getWintertAgendaPath(locale)}
+            variant="winter-purple"
+            size="lg"
+            sticker
+            iconRight={<CalendarPlus />}
+            className="hero-wide:mt-[calc(2.6*var(--u))] mt-7 hover:text-gray-900"
+          >
+            {t("agenda")}
+          </Button>
+        )}
       </div>
 
       {/* Every straight side in here runs off the screen or behind the tear. */}

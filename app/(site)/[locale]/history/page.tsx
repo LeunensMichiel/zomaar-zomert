@@ -1,22 +1,16 @@
 import { HistoryImage } from "@components/history-image";
 import { PaperTear } from "@components/paper-tear";
+import { SanityImage } from "@components/sanity-image";
 import { ScrollBg } from "@components/scroll-bg";
 import { Sticker } from "@components/sticker";
 import { Timeline } from "@components/ui/timeline";
 import { type Locale } from "@lib/i18n/routing";
 import { getEdition } from "@lib/models";
 import type { Metadata } from "next";
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { type ReactNode } from "react";
 
-import { client } from "@/sanity/lib/client";
-import {
-  ASSETS_BY_TAGS_QUERY,
-  HISTORY_ENTRIES_QUERY,
-  type HistoryEntry,
-  type TaggedAsset,
-} from "@/sanity/lib/queries";
+import { getCrewPhoto, getHistoryEntries } from "@/sanity/lib/data";
+import type { HistoryPhoto } from "@/sanity/lib/types";
 
 const HISTORY_BG_COLORS = [
   "#fff1f7", // pink-50    (cream — 1998)
@@ -29,17 +23,6 @@ const HISTORY_BG_COLORS = [
 type StickerColor = "ink" | "brand" | "yellow";
 const STICKER_COLORS: StickerColor[] = ["ink", "yellow", "brand"];
 const STICKER_ROTATIONS = [-3, 2, 3, -2, -3];
-
-// Keyed by historyEntry._id. Each entry here gets rendered alongside the
-// Sanity-managed images for that entry. Use for one-off React content
-// that doesn't fit the polaroid/affiche/normal mould — illustrated
-// doodles, embedded videos, special call-outs.
-//
-// Example:
-//   "historyEntry.2026": (
-//     <Doodle shape="cross" color="royal-yellow" rotate={8} className="h-12" />
-//   ),
-const HISTORY_ENTRY_EXTRAS: Record<string, ReactNode> = {};
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -64,15 +47,10 @@ export default async function HistoryPage({ params }: Props) {
 
   const yearStamp = `'${String(getEdition().year).slice(-2)}`;
 
-  const [photos, entries] = await Promise.all([
-    client.fetch<TaggedAsset[]>(ASSETS_BY_TAGS_QUERY, { tags: ["crew"] }),
-    client.fetch<HistoryEntry[]>(
-      HISTORY_ENTRIES_QUERY,
-      { locale },
-      { next: { tags: ["historyEntry"] } },
-    ),
+  const [crewPhoto, entries] = await Promise.all([
+    getCrewPhoto(),
+    getHistoryEntries(locale),
   ]);
-  const crewPhoto = photos.find((p) => p.tags.includes("crew"));
 
   return (
     <>
@@ -103,7 +81,6 @@ export default async function HistoryPage({ params }: Props) {
                     stickerRotate={stickerRotate}
                     body={entry.body}
                     images={entry.images ?? []}
-                    extra={HISTORY_ENTRY_EXTRAS[entry._id]}
                   />
                 ),
               };
@@ -121,17 +98,13 @@ export default async function HistoryPage({ params }: Props) {
             />
             <div className="shadow-sticker-lg relative -rotate-1 overflow-hidden border-2 border-gray-900">
               <div className="relative aspect-3/2">
-                {crewPhoto && (
-                  <Image
-                    src={crewPhoto.url}
-                    alt={t("crew.caption")}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 1024px"
-                    placeholder={crewPhoto.lqip ? "blur" : "empty"}
-                    blurDataURL={crewPhoto.lqip ?? undefined}
-                    className="object-cover object-center"
-                  />
-                )}
+                <SanityImage
+                  image={crewPhoto}
+                  alt={t("crew.caption")}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 1024px"
+                  className="object-cover"
+                />
                 <div
                   aria-hidden="true"
                   className="halftone pointer-events-none absolute inset-0 opacity-25 mix-blend-multiply"
@@ -157,14 +130,12 @@ function MilestoneContent({
   stickerRotate,
   body,
   images,
-  extra,
 }: {
   label: string;
   stickerColor: StickerColor;
   stickerRotate: number;
   body: string;
-  images: HistoryEntry["images"] extends infer T ? NonNullable<T> : never;
-  extra?: ReactNode;
+  images: HistoryPhoto[];
 }) {
   return (
     <div className="flex flex-col gap-5 md:gap-6">
@@ -183,7 +154,6 @@ function MilestoneContent({
           ))}
         </div>
       )}
-      {extra}
     </div>
   );
 }

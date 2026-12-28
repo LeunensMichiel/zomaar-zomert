@@ -1,22 +1,19 @@
+import { SanityImage } from "@components/sanity-image";
 import { Sticker } from "@components/sticker";
 import { Link } from "@lib/i18n/navigation";
 import { type Locale } from "@lib/i18n/routing";
-import { cn, hotspotPosition } from "@lib/utils";
-import Image from "next/image";
+import { type Edition } from "@lib/models";
+import { formatTimeRange, formatWeekday } from "@lib/time";
+import { cn } from "@lib/utils";
 
-import { type ImageHotspot } from "@/sanity/lib/queries";
+import type { ArtistCard } from "@/sanity/lib/types";
 
 import { TBACard } from "./tba-card";
 
 type Props = {
-  name: string;
-  slug?: string | null;
-  hour: string;
-  day: "friday" | "saturday" | "sunday";
-  imgSrc: string;
-  imgLqip?: string | null;
-  imgHotspot?: ImageHotspot | null;
-  date: string;
+  /** Without one, the card promises a name to follow. */
+  artist: ArtistCard | undefined;
+  edition: Edition;
   locale: Locale;
   /** Decorative tilt in degrees. */
   tilt?: number;
@@ -37,56 +34,43 @@ const cardFrame =
   "group relative flex h-full flex-col border-2 border-gray-900 shadow-sticker md:shadow-sticker-lg";
 
 export function HeadlinerCard({
-  name,
-  slug,
-  hour,
-  day,
-  imgSrc,
-  imgLqip,
-  imgHotspot,
-  date,
+  artist,
+  edition,
   locale,
   tilt = 0,
   tone = "blue",
   tbaLabel,
 }: Props) {
-  const isTBA = name === "TBA";
-  const style = { transform: `rotate(${String(tilt)}deg)` };
-
-  if (isTBA) {
+  if (!artist) {
     return <TBACard tone={tone} tilt={tilt} tbaLabel={tbaLabel} size="lg" />;
   }
 
-  const dayLabel = new Date(date).toLocaleString(locale, { weekday: "long" });
-  // Linked artists go to their detail page. Older entries without a
-  // slug fall back to the line-up day filter so the card stays useful.
-  const href = slug
-    ? ({ pathname: "/line-up/[slug]", params: { slug } } as const)
-    : ({ pathname: "/line-up", query: { date } } as const);
+  const { name, slug, image } = artist;
+  const [{ day, start, end }] = artist.sets;
+
   return (
     <Link
-      href={href}
+      href={{ pathname: "/line-up/[slug]", params: { slug } }}
       className={cn(
         cardFrame,
         "transition-transform hover:-translate-y-1",
         toneClass[tone],
       )}
-      style={style}
+      style={{ transform: `rotate(${String(tilt)}deg)` }}
     >
       <div className="relative aspect-4/5 overflow-hidden border-b-2 border-gray-900">
-        <Image
-          src={imgSrc}
+        <SanityImage
+          image={image}
           alt={name}
           fill
           sizes="(max-width: 768px) 90vw, 33vw"
-          className="object-cover object-center transition-transform group-hover:scale-105"
-          style={{ objectPosition: hotspotPosition(imgHotspot) }}
-          placeholder={imgLqip ? "blur" : "empty"}
-          blurDataURL={imgLqip ?? undefined}
+          className="object-cover transition-transform group-hover:scale-105"
         />
         <div className="absolute top-3 left-3 z-20">
           <Sticker color="ink" size="sm" rotate={-6}>
-            {dayLabel} · {hour}
+            {[formatWeekday(edition[day], locale), formatTimeRange(start, end)]
+              .filter(Boolean)
+              .join(" · ")}
           </Sticker>
         </div>
       </div>
@@ -101,7 +85,6 @@ export function HeadlinerCard({
           →
         </span>
       </div>
-      <span className="sr-only">{day}</span>
     </Link>
   );
 }

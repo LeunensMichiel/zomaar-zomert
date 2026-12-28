@@ -4,22 +4,16 @@ import type { Locale } from "@lib/i18n/routing";
 import { getTranslations } from "next-intl/server";
 
 import { PistePoint } from "./piste";
-import { SkiLift } from "./ski-lift";
+import { type LiftPhoto, SkiLift } from "./ski-lift";
 
-const CABINS = [
-  "hug",
-  "shots",
-  "hands",
-  "laugh",
-  "bucket",
-  "gang",
-  "camera",
-  "decks",
-  "friends",
-  "peace",
-] as const;
-
-export async function Gallery({ locale }: { locale: Locale }) {
+export async function Gallery({
+  locale,
+  photos,
+}: {
+  locale: Locale;
+  photos: LiftPhoto[];
+}) {
+  if (photos.length === 0) return null;
   const t = await getTranslations({ locale, namespace: "wintert.lift" });
 
   return (
@@ -30,11 +24,7 @@ export async function Gallery({ locale }: { locale: Locale }) {
         patternScale={7}
         className="opacity-35"
       />
-      <SkiLift
-        title={t("title")}
-        label={t("label")}
-        cabins={CABINS.map((name) => ({ name, alt: t(`photos.${name}`) }))}
-      />
+      <SkiLift title={t("title")} label={t("label")} photos={photos} />
       <div className="h-[14vw]" />
       <TornEdge tear={2} color="winter-cream" edge="winter-purple" />
       <PistePoint className="top-[24%] left-[78%] md:left-[66%]" />

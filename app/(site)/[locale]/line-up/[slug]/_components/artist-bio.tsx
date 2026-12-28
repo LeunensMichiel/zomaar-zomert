@@ -1,26 +1,9 @@
+import { PortableTextLink } from "@components/portable-text-link";
 import { cn } from "@lib/utils";
+import { getYoutubeId } from "@lib/youtube";
 import { PortableText, type PortableTextComponents } from "next-sanity";
 
-import { type Artist } from "@/sanity/lib/queries";
-
-// Extracts a YouTube video id from any of:
-//   youtube.com/watch?v=ID, youtu.be/ID, youtube.com/embed/ID,
-//   youtube.com/shorts/ID, music.youtube.com/watch?v=ID
-const youtubeId = (url: string): string | null => {
-  try {
-    const u = new URL(url);
-    if (u.hostname === "youtu.be") return u.pathname.slice(1) || null;
-    if (u.hostname.endsWith("youtube.com")) {
-      const v = u.searchParams.get("v");
-      if (v) return v;
-      const seg = u.pathname.split("/").filter(Boolean);
-      if (seg[0] === "embed" || seg[0] === "shorts") return seg[1] ?? null;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-};
+import type { Artist } from "@/sanity/lib/types";
 
 const components: PortableTextComponents = {
   block: {
@@ -33,19 +16,14 @@ const components: PortableTextComponents = {
       <strong className="text-brand-500 font-bold">{children}</strong>
     ),
     em: ({ children }) => <em className="italic">{children}</em>,
-    link: ({ value, children }) => {
-      const href = (value as { href?: string } | undefined)?.href ?? "";
-      const external = /^https?:\/\//.test(href) || href.startsWith("mailto:");
-      return (
-        <a
-          href={href}
-          {...(external && { target: "_blank", rel: "noreferrer noopener" })}
-          className="text-brand-500 underline decoration-2 underline-offset-2 transition-[text-decoration-thickness] hover:decoration-4"
-        >
-          {children}
-        </a>
-      );
-    },
+    link: ({ value, children }) => (
+      <PortableTextLink
+        value={value as { href?: string }}
+        className="text-brand-500 transition-[text-decoration-thickness]"
+      >
+        {children}
+      </PortableTextLink>
+    ),
   },
   types: {
     soundcloud: ({ value }) => {
@@ -69,7 +47,7 @@ const components: PortableTextComponents = {
     },
     youtube: ({ value }) => {
       const url = (value as { url?: string } | undefined)?.url ?? "";
-      const id = youtubeId(url);
+      const id = getYoutubeId(url);
       if (!id) return null;
       return (
         <figure className="my-10 md:my-12">

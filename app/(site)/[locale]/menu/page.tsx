@@ -3,8 +3,7 @@ import { type Locale } from "@lib/i18n/routing";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import { client } from "@/sanity/lib/client";
-import { MENU_QUERY, type MenuItem } from "@/sanity/lib/queries";
+import { getMenu } from "@/sanity/lib/data";
 
 import { MenuClient } from "./_components/menu-client";
 
@@ -27,11 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function MenuPage({ params }: Props) {
   const { locale } = await params;
-  const menu = await client.fetch<MenuItem[]>(
-    MENU_QUERY,
-    { locale },
-    { next: { tags: ["menuItem"] } },
-  );
+  const menu = await getMenu(locale);
 
   return (
     <>

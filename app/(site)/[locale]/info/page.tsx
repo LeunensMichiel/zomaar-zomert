@@ -2,23 +2,14 @@ import { Doodle } from "@components/doodle";
 import { FooterTearColor } from "@components/footer-tear-color";
 import { InfoBlock } from "@components/info-block";
 import { PaperTear } from "@components/paper-tear";
-import { Button } from "@components/ui/button";
-import { Link } from "@lib/i18n/navigation";
 import { type Locale } from "@lib/i18n/routing";
-import { getEdition, isDetailsVisible, isSignupEnabled } from "@lib/models";
-import { ChevronRight } from "lucide-react";
+import { getEdition } from "@lib/models";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import { client } from "@/sanity/lib/client";
-import {
-  INFO_BLOCKS_QUERY,
-  type InfoBlock as InfoBlockData,
-  SIDE_EVENT_DETAILS_QUERY,
-  type SideEventDetails,
-  SITE_SETTINGS_QUERY,
-  type SiteSettings,
-} from "@/sanity/lib/queries";
+import { getEvents, getInfoBlocks } from "@/sanity/lib/data";
+
+import { InfoEventCard } from "./_components/info-event-card";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -39,50 +30,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function InfoPage({ params }: Props) {
   const { locale } = await params;
-  const { year } = getEdition();
+  const edition = getEdition();
   const t = await getTranslations({ locale, namespace: "info" });
   const tCommon = await getTranslations({ locale, namespace: "common" });
 
-  const [settings, blocks, sideEventDetails] = await Promise.all([
-    client.fetch<SiteSettings | null>(
-      SITE_SETTINGS_QUERY,
-      { locale },
-      { next: { tags: ["siteSettings"] } },
-    ),
-    client.fetch<InfoBlockData[]>(
-      INFO_BLOCKS_QUERY,
-      { locale },
-      { next: { tags: ["infoBlock"] } },
-    ),
-    client.fetch<SideEventDetails[]>(
-      SIDE_EVENT_DETAILS_QUERY,
-      {},
-      { next: { tags: ["sideEvent"] } },
-    ),
+  const [blocks, events] = await Promise.all([
+    getInfoBlocks(locale),
+    getEvents(locale),
   ]);
-  const visible = {
-    bike: isDetailsVisible(
-      sideEventDetails.find((e) => e._id === "zomaarBike")?.detailsVisibleFrom,
-    ),
-    run: isDetailsVisible(
-      sideEventDetails.find((e) => e._id === "zomaarRun")?.detailsVisibleFrom,
-    ),
-    paella: isDetailsVisible(settings?.paellaDetailsVisibleFrom),
-    petanque: isDetailsVisible(settings?.petanqueDetailsVisibleFrom),
-    quiz: isDetailsVisible(settings?.quizDetailsVisibleFrom),
-  };
-  const paellaDisabled =
-    !visible.paella ||
-    !isSignupEnabled(settings?.paellaSignupEnabledFrom) ||
-    !settings?.paellaSignupUrl;
-  const petanqueOpen =
-    visible.petanque &&
-    isSignupEnabled(settings?.petanqueSignupEnabledFrom) &&
-    !!settings?.petanqueSignupUrl;
-  const petanqueFull = petanqueOpen && (settings.petanqueFull ?? false);
-  const petanqueDisabled = !petanqueOpen || petanqueFull;
-  const petanquePrice = settings?.petanquePrice || "€10";
-  const quizPrice = settings?.quizPrice || "€20";
+  const pageEvents = events.filter((event) => event.detailPage);
+  const otherEvents = events.filter((event) => !event.detailPage);
 
   return (
     <>
@@ -136,127 +93,25 @@ export default async function InfoPage({ params }: Props) {
             </p>
           </div>
 
-          {/* Bike + Run — the two events with their own pages. */}
           <div className="mt-10 grid gap-4 md:mt-12 md:gap-6 lg:grid-cols-2">
-            {(["bike", "run"] as const).map((key) => (
-              <article
-                key={key}
-                className="shadow-sticker flex h-full flex-col border-2 border-gray-900 bg-pink-50 p-6 text-gray-900 md:p-8"
-              >
-                <span className="font-display text-xs font-bold tracking-wider text-blue-700 uppercase md:text-sm">
-                  {t(`activities.cards.${key}.day`)}
-                </span>
-                <h3 className="font-display mt-2 text-3xl leading-[0.95] font-bold uppercase md:text-4xl">
-                  {t(`activities.cards.${key}.title`)}
-                </h3>
-                <p className="mt-3 flex-1 text-sm leading-relaxed md:text-base">
-                  {visible[key]
-                    ? t(`activities.cards.${key}.body`)
-                    : t(`activities.cards.${key}.bodyTba`, { year })}
-                </p>
-                <Link href={key === "bike" ? "/bike" : "/run"} className="mt-6">
-                  <Button
-                    variant="sky"
-                    size="lg"
-                    sticker
-                    iconRight={<ChevronRight />}
-                  >
-                    {t("activities.cards.readMore")}
-                  </Button>
-                </Link>
-              </article>
+            {pageEvents.map((event) => (
+              <InfoEventCard
+                key={event._id}
+                event={event}
+                edition={edition}
+                locale={locale}
+              />
             ))}
           </div>
-
-          {/* Paella, petanque, quiz — brief, no separate pages. */}
-          <div className="mt-6 grid gap-4 md:mt-6 md:gap-6 lg:grid-cols-3">
-            <article className="shadow-sticker flex h-full flex-col border-2 border-gray-900 bg-pink-50 p-5 text-gray-900 md:p-6">
-              <span className="font-display text-xs font-bold tracking-wider text-blue-700 uppercase md:text-sm">
-                {t("activities.cards.paella.day")}
-              </span>
-              <h3 className="font-display mt-2 text-2xl leading-[0.95] font-bold uppercase md:text-3xl">
-                {t("activities.cards.paella.title")}
-              </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed md:text-base">
-                {visible.paella
-                  ? t("activities.cards.paella.body")
-                  : t("activities.cards.paella.bodyTba", { year })}
-              </p>
-              <Button
-                as="a"
-                {...(!paellaDisabled &&
-                  settings.paellaSignupUrl && {
-                    href: settings.paellaSignupUrl,
-                    target: "_blank",
-                    rel: "noreferrer noopener",
-                  })}
-                disabled={paellaDisabled}
-                className="mt-5"
-                variant="brand"
-                size="sm"
-                sticker
-                iconRight={<ChevronRight />}
-              >
-                {t(
-                  paellaDisabled
-                    ? "activities.cards.paella.soon"
-                    : "activities.cards.paella.cta",
-                )}
-              </Button>
-            </article>
-
-            <article className="shadow-sticker flex h-full flex-col border-2 border-gray-900 bg-pink-50 p-5 text-gray-900 md:p-6">
-              <span className="font-display text-xs font-bold tracking-wider text-blue-700 uppercase md:text-sm">
-                {t("activities.cards.petanque.day")}
-              </span>
-              <h3 className="font-display mt-2 text-2xl leading-[0.95] font-bold uppercase md:text-3xl">
-                {t("activities.cards.petanque.title")}
-              </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed md:text-base">
-                {visible.petanque
-                  ? t("activities.cards.petanque.body", {
-                      price: petanquePrice,
-                    })
-                  : t("activities.cards.petanque.bodyTba", { year })}
-              </p>
-              <Button
-                as="a"
-                {...(!petanqueDisabled &&
-                  settings.petanqueSignupUrl && {
-                    href: settings.petanqueSignupUrl,
-                    target: "_blank",
-                    rel: "noreferrer noopener",
-                  })}
-                disabled={petanqueDisabled}
-                className="mt-5"
-                variant="brand"
-                size="sm"
-                sticker
-                iconRight={<ChevronRight />}
-              >
-                {t(
-                  petanqueFull
-                    ? "activities.cards.petanque.full"
-                    : petanqueDisabled
-                      ? "activities.cards.petanque.soon"
-                      : "activities.cards.petanque.cta",
-                )}
-              </Button>
-            </article>
-
-            <article className="shadow-sticker flex h-full flex-col border-2 border-gray-900 bg-pink-50 p-5 text-gray-900 md:p-6">
-              <span className="font-display text-xs font-bold tracking-wider text-blue-700 uppercase md:text-sm">
-                {t("activities.cards.quiz.day")}
-              </span>
-              <h3 className="font-display mt-2 text-2xl leading-[0.95] font-bold uppercase md:text-3xl">
-                {t("activities.cards.quiz.title")}
-              </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed md:text-base">
-                {visible.quiz
-                  ? t("activities.cards.quiz.body", { price: quizPrice })
-                  : t("activities.cards.quiz.bodyTba", { year })}
-              </p>
-            </article>
+          <div className="mt-6 grid gap-4 md:gap-6 lg:grid-cols-3">
+            {otherEvents.map((event) => (
+              <InfoEventCard
+                key={event._id}
+                event={event}
+                edition={edition}
+                locale={locale}
+              />
+            ))}
           </div>
         </div>
       </section>

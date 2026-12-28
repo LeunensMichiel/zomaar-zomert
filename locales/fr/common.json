@@ -15,7 +15,6 @@
     "partners": "Partenaires",
     "legal": "Confidentialité"
   },
-  "register": "Inscris-toi",
   "footer": {
     "line-up": {
       "title": "Line-up"
@@ -62,5 +61,10 @@
     "message": "Nos serveurs toussent un peu. Réessaie ou retourne à l'accueil. Si le problème persiste, fais-nous signe.",
     "button": "Réessayer",
     "home": "Vers l'accueil"
+  },
+  "signup": {
+    "open": "Inscris-toi",
+    "soon": "Bientôt",
+    "full": "Complet"
   }
 }

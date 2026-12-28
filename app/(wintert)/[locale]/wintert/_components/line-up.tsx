@@ -3,8 +3,10 @@ import { Drift } from "@components/wintert/drift";
 import { TornEdge, TornHem } from "@components/wintert/torn-edge";
 import type { Locale } from "@lib/i18n/routing";
 import { cn } from "@lib/utils";
-import { WINTERT_ARTISTS } from "@lib/wintert";
+import { isWintertUpcoming } from "@lib/wintert";
 import { getTranslations } from "next-intl/server";
+
+import type { WintertEdition } from "@/sanity/lib/types";
 
 import { DjName } from "./dj-name";
 import { GlovedBeer } from "./gloved-beer";
@@ -27,8 +29,15 @@ const BANDS = [
   },
 ] as const;
 
-export async function LineUp({ locale }: { locale: Locale }) {
+export async function LineUp({
+  locale,
+  edition,
+}: {
+  locale: Locale;
+  edition: WintertEdition;
+}) {
   const t = await getTranslations({ locale, namespace: "wintert.lineup" });
+  const names = isWintertUpcoming(edition) ? edition.acts : [t("tba")];
 
   return (
     <section
@@ -55,7 +64,7 @@ export async function LineUp({ locale }: { locale: Locale }) {
       </div>
 
       <ul data-piste-tunnel="" className="relative z-20 mt-[26vw] md:mt-[8vw]">
-        {WINTERT_ARTISTS.map((artist, i) => {
+        {names.map((artist, i) => {
           const { className, color, tear } = BANDS[i % BANDS.length];
           return (
             <li

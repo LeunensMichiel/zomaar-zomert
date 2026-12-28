@@ -1,27 +1,27 @@
 import { type SchemaTypeDefinition } from "sanity";
 
-import { activity } from "./activity";
 import { artist } from "./artist";
 import { artistBlockContent } from "./artistBlockContent";
+import { event } from "./event";
 import { historyEntry } from "./historyEntry";
+import { homePage } from "./homePage";
 import { infoBlock } from "./infoBlock";
 import { menuItem } from "./menuItem";
 import { partner } from "./partner";
-import { sideEvent } from "./sideEvent";
 import { simpleBlockContent } from "./simpleBlockContent";
 import { siteSettings } from "./siteSettings";
+import { wintertEdition } from "./wintertEdition";
 
-export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [
-    activity,
-    artist,
-    artistBlockContent,
-    historyEntry,
-    infoBlock,
-    menuItem,
-    partner,
-    sideEvent,
-    siteSettings,
-    simpleBlockContent,
-  ],
-};
+export const schemaTypes: SchemaTypeDefinition[] = [
+  artist,
+  artistBlockContent,
+  event,
+  historyEntry,
+  homePage,
+  infoBlock,
+  menuItem,
+  partner,
+  simpleBlockContent,
+  siteSettings,
+  wintertEdition,
+];

@@ -1,9 +1,7 @@
 "use client";
 
-import { Marquee } from "@components/marquee";
+import { Marquee, type Slide } from "@components/marquee";
 import { useEffect, useState } from "react";
-
-type Slide = { alt: string; url: string; lqip?: string | null };
 
 type Props = { slides: Slide[] };
 

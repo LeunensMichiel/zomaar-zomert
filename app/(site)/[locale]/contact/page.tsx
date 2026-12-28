@@ -9,8 +9,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import { client } from "@/sanity/lib/client";
-import { SITE_SETTINGS_QUERY, type SiteSettings } from "@/sanity/lib/queries";
+import { getSettings } from "@/sanity/lib/data";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -33,12 +32,8 @@ export default async function ContactPage({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "contact" });
   const tCommon = await getTranslations({ locale, namespace: "common" });
-  const settings = await client.fetch<SiteSettings | null>(
-    SITE_SETTINGS_QUERY,
-    { locale },
-    { next: { tags: ["siteSettings"] } },
-  );
-  const email = settings?.contactEmail;
+  const settings = await getSettings(locale);
+  const email = settings?.contactEmail ?? undefined;
   const address = settings?.contactAddress;
   const addressMapsUrl = address
     ? `https://www.google.com/maps?q=${encodeURIComponent(address.replace(/\n+/g, ", "))}`

@@ -1,18 +1,17 @@
+import { PortableTextLink } from "@components/portable-text-link";
+import { SanityImage } from "@components/sanity-image";
 import { Sticker } from "@components/sticker";
 import { Map } from "@components/ui/map";
 import { ZZ_MAPS_URL } from "@lib/models";
 import { cn } from "@lib/utils";
 import { ArrowUpRight } from "lucide-react";
-import Image from "next/image";
 import { PortableText, type PortableTextComponents } from "next-sanity";
 
-import type {
-  InfoBlock as InfoBlockData,
-  InfoBlockPalette,
-  InfoBlockWidth,
-} from "@/sanity/lib/queries";
+import type { InfoBlock as InfoBlockData } from "@/sanity/lib/types";
 
-const PALETTE_BG: Record<InfoBlockPalette, string> = {
+type Palette = InfoBlockData["palette"];
+
+const PALETTE_BG: Record<Palette, string> = {
   "royal-yellow": "bg-yellow-400",
   "blue-cola": "bg-blue-500",
   "summer-red": "bg-brand-500",
@@ -20,7 +19,7 @@ const PALETTE_BG: Record<InfoBlockPalette, string> = {
   milkshake: "bg-pink-50",
 };
 
-const PALETTE_TEXT: Record<InfoBlockPalette, string> = {
+const PALETTE_TEXT: Record<Palette, string> = {
   "royal-yellow": "text-gray-900",
   "blue-cola": "text-white",
   "summer-red": "text-white",
@@ -28,7 +27,7 @@ const PALETTE_TEXT: Record<InfoBlockPalette, string> = {
   milkshake: "text-gray-900",
 };
 
-const PALETTE_STRONG: Record<InfoBlockPalette, string> = {
+const PALETTE_STRONG: Record<Palette, string> = {
   "royal-yellow": "text-gray-900",
   "blue-cola": "text-yellow-300",
   "summer-red": "text-yellow-300",
@@ -36,13 +35,13 @@ const PALETTE_STRONG: Record<InfoBlockPalette, string> = {
   milkshake: "text-brand-500",
 };
 
-const WIDTH_SPAN: Record<InfoBlockWidth, string> = {
+const WIDTH_SPAN: Record<InfoBlockData["width"], string> = {
   narrow: "lg:col-span-4",
   wide: "lg:col-span-8",
   full: "md:col-span-2 lg:col-span-12",
 };
 
-const STICKER_PALETTE: Record<InfoBlockPalette, "brand" | "ink"> = {
+const STICKER_PALETTE: Record<Palette, "brand" | "ink"> = {
   "royal-yellow": "ink",
   "blue-cola": "brand",
   "summer-red": "ink",
@@ -70,23 +69,11 @@ function ptComponents(strongClass: string): PortableTextComponents {
         <strong className={cn("font-bold", strongClass)}>{children}</strong>
       ),
       em: ({ children }) => <em>{children}</em>,
-      link: ({ value, children }) => {
-        const href = (value as { href?: string } | undefined)?.href ?? "";
-        const external =
-          /^https?:\/\//.test(href) || href.startsWith("mailto:");
-        return (
-          <a
-            href={href}
-            {...(external && {
-              target: "_blank",
-              rel: "noreferrer noopener",
-            })}
-            className="underline decoration-2 underline-offset-2 hover:decoration-4"
-          >
-            {children}
-          </a>
-        );
-      },
+      link: ({ value, children }) => (
+        <PortableTextLink value={value as { href?: string }}>
+          {children}
+        </PortableTextLink>
+      ),
     },
   };
 }
@@ -151,15 +138,12 @@ export function InfoBlock({
           style={tiltStyle}
         >
           <div className="relative h-64 overflow-hidden border-2 border-gray-900 md:h-72 lg:h-80">
-            {block.photoUrl && (
-              <Image
-                src={block.photoUrl}
-                alt={block.photoAlt}
-                fill
-                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 40vw"
-                className="object-cover object-center"
-              />
-            )}
+            <SanityImage
+              image={block.photo}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 40vw"
+              className="object-cover"
+            />
             <div
               aria-hidden="true"
               className="halftone pointer-events-none absolute inset-0 opacity-30 mix-blend-multiply"

@@ -5,15 +5,7 @@ import { isGpxDownloadOpen } from "@lib/models";
 import { Check, Download, ExternalLink, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 
-export type GpxEventId = "zomaarBike" | "zomaarRun";
-
-type GpxRouteView = {
-  title: string;
-  filename: string | null;
-  size: number | null;
-  hasFile: boolean;
-  stravaUrl: string | null;
-};
+import type { EventPageSlug, GpxRoute } from "@/sanity/lib/types";
 
 type GpxLabels = {
   heading: string;
@@ -27,8 +19,8 @@ type GpxLabels = {
 };
 
 type Props = {
-  event: GpxEventId;
-  routes: GpxRouteView[];
+  page: EventPageSlug;
+  routes: GpxRoute[];
   visibleFrom: string | null;
   visibleUntil: string | null;
   /** Server-computed visibility — keeps the first client render in sync. */
@@ -48,7 +40,7 @@ function formatSize(bytes: number | null): string | null {
 }
 
 export function GpxDownloads({
-  event,
+  page,
   routes,
   visibleFrom,
   visibleUntil,
@@ -93,11 +85,10 @@ export function GpxDownloads({
         </p>
       </div>
       <ul className="mt-8 grid gap-4 md:mt-10 md:grid-cols-2 md:gap-6">
-        {routes.map((route, i) => (
-          <li key={`${route.filename ?? route.title}-${i}`}>
+        {routes.map((route) => (
+          <li key={route.key}>
             <GpxCard
-              event={event}
-              index={i}
+              page={page}
               route={route}
               buttonVariant={buttonVariant}
               labels={labels}
@@ -112,15 +103,13 @@ export function GpxDownloads({
 type CardState = "idle" | "loading" | "error" | "done";
 
 function GpxCard({
-  event,
-  index,
+  page,
   route,
   buttonVariant,
   labels,
 }: {
-  event: GpxEventId;
-  index: number;
-  route: GpxRouteView;
+  page: EventPageSlug;
+  route: GpxRoute;
   buttonVariant: "sky" | "brand";
   labels: GpxLabels;
 }) {
@@ -129,13 +118,15 @@ function GpxCard({
   const download = async () => {
     setState("loading");
     try {
-      const res = await fetch(`/api/gpx?event=${event}&index=${String(index)}`);
+      const res = await fetch(
+        `/api/gpx?${new URLSearchParams({ event: page, route: route.key }).toString()}`,
+      );
       if (!res.ok) throw new Error(String(res.status));
       const blob = await res.blob();
       const href = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = href;
-      anchor.download = route.filename ?? `${event}-${String(index)}.gpx`;
+      anchor.download = route.filename ?? `zomaar-${page}.gpx`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();

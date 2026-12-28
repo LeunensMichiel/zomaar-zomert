@@ -15,7 +15,6 @@
     "partners": "Partners",
     "legal": "Privacy"
   },
-  "register": "Schrijf je in",
   "footer": {
     "line-up": {
       "title": "Line-up"
@@ -62,5 +61,10 @@
     "message": "Onze servers haperen efkes. Probeer opnieuw, of ga terug naar de homepage. Blijft het stuk, geef ons een seintje.",
     "button": "Probeer opnieuw",
     "home": "Naar home"
+  },
+  "signup": {
+    "open": "Schrijf je in",
+    "soon": "Binnenkort",
+    "full": "Volzet"
   }
 }

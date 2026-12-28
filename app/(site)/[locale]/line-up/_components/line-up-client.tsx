@@ -2,34 +2,39 @@
 
 import { Sticker } from "@components/sticker";
 import { usePathname, useRouter } from "@lib/i18n/navigation";
-import { type Edition } from "@lib/models";
+import { type Edition, FESTIVAL_DAYS } from "@lib/models";
+import { formatShortWeekday, formatWeekday } from "@lib/time";
 import { cn } from "@lib/utils";
 import { motion, stagger, useReducedMotion } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useCallback, useMemo } from "react";
 
-import { type Activity, type Artist } from "@/sanity/lib/queries";
+import type { ArtistCard, FestivalEvent } from "@/sanity/lib/types";
 
-import { LineUpActivityCard } from "./line-up-activity-card";
-import { LineUpArtistCard } from "./line-up-card";
+import { TBACard } from "../../_components/tba-card";
+import { LineUpCard, type LineUpTone } from "./line-up-card";
 
-// A line-up grid slot is either an act or a side activity. Activities
-// render a doodle-backed card that links out to its own page rather
-// than the artist detail template.
-// An artist plays one card per set, so the same act can surface on
-// multiple days; `hour` is that card's set time.
+type LineUpEvent = Pick<
+  FestivalEvent,
+  "_id" | "day" | "startTime" | "endTime" | "detailPage" | "name" | "photo"
+>;
+
+// One slot per set, so an act that plays twice shows on both days.
 type LineUpItem =
-  | { kind: "artist"; artist: Artist; hour: string }
-  | { kind: "activity"; activity: Activity };
+  | { kind: "artist"; key: string; artist: ArtistCard; set: ArtistSet }
+  | { kind: "event"; key: string; event: LineUpEvent }
+  | { kind: "tba"; key: string };
+type ArtistSet = ArtistCard["sets"][number];
 
-const itemKey = (item: LineUpItem) =>
-  item.kind === "artist"
-    ? `artist-${item.artist.name}-${item.artist.showFrom}-${item.hour}`
-    : `activity-${item.activity._id}`;
-
-type Tone = "blue" | "brand" | "pink";
-const toneCycle: Tone[] = ["blue", "brand", "pink", "brand", "pink", "blue"];
+const toneCycle: LineUpTone[] = [
+  "blue",
+  "brand",
+  "pink",
+  "brand",
+  "pink",
+  "blue",
+];
 const tiltCycle = [-1.5, 1.2, -0.8, 0.9, -1.2, 1.5];
 
 // Four cycling origins for the "deal" entry animation. Cards fly in
@@ -47,28 +52,22 @@ const DEAL_ORIGINS = [
 ] as const;
 
 // Sets before 06:00 are after-midnight closers, sorted to the night's end.
-const nightSortKey = (hour: string): number => {
-  const match = /^(\d{1,2}):(\d{2})/.exec(hour);
-  if (!match) return Number.POSITIVE_INFINITY;
-  const h = Number(match[1]);
-  return (h < 6 ? h + 24 : h) * 60 + Number(match[2]);
+const nightSortKey = ({ start }: ArtistSet) => {
+  if (!start) return Number.POSITIVE_INFINITY;
+  const [hours, minutes] = start.split(":").map(Number);
+  return (hours < 6 ? hours + 24 : hours) * 60 + minutes;
 };
 
-const FESTIVAL_DAYS = ["friday", "saturday", "sunday"] as const;
+const MIN_CARDS_PER_DAY = 4;
 
 type Props = {
   edition: Edition;
-  artists: Artist[];
-  activities: Activity[];
+  artists: ArtistCard[];
+  events: LineUpEvent[];
   children?: ReactNode;
 };
 
-export function LineUpClient({
-  edition,
-  artists,
-  activities,
-  children,
-}: Props) {
+export function LineUpClient({ edition, artists, events, children }: Props) {
   const t = useTranslations("line-up");
   const lang = useLocale();
   const router = useRouter();
@@ -83,37 +82,29 @@ export function LineUpClient({
   const byDay = useMemo(() => {
     const result: Record<string, LineUpItem[]> = {};
     for (const day of FESTIVAL_DAYS) {
-      const date = edition[day];
       const list: LineUpItem[] = artists
         .flatMap((artist) =>
           artist.sets
             .filter((set) => set.day === day)
-            .map((set) => ({ artist, hour: set.hour })),
+            .map((set) => ({ artist, set })),
         )
-        .sort((a, b) => nightSortKey(a.hour) - nightSortKey(b.hour))
-        .map(({ artist, hour }) => ({ kind: "artist", artist, hour }));
-      // Side activities follow the acts as the day's "extras".
-      for (const activity of activities.filter((a) => a.day === day)) {
-        list.push({ kind: "activity", activity });
-      }
-      // Pad each day to 4 cards — real days will always have ≥4 slots.
-      while (list.length < 4) {
-        list.push({
+        .sort((a, b) => nightSortKey(a.set) - nightSortKey(b.set))
+        .map(({ artist, set }) => ({
           kind: "artist",
-          hour: "",
-          artist: {
-            name: "TBA",
-            sets: [{ day, hour: "" }],
-            imgSrc: "",
-            showFrom: `tba-${date}-${String(list.length)}`,
-            bio: [],
-          },
-        });
+          key: `${artist._id}-${set.key}`,
+          artist,
+          set,
+        }));
+      for (const event of events.filter((e) => e.day === day)) {
+        list.push({ kind: "event", key: event._id, event });
       }
-      result[date] = list;
+      while (list.length < MIN_CARDS_PER_DAY) {
+        list.push({ kind: "tba", key: `tba-${String(list.length)}` });
+      }
+      result[edition[day]] = list;
     }
     return result;
-  }, [edition, artists, activities]);
+  }, [edition, artists, events]);
 
   const handleDaySelect = useCallback(
     (date: string | null) => {
@@ -137,32 +128,14 @@ export function LineUpClient({
     ? (edition.dates.indexOf(currentDate) + 1) * 45
     : 0;
 
-  // Both long + short weekday labels — long renders md+, short
-  // renders on mobile so the filter row never wraps to two lines.
-  // `short` strips the trailing period that nl/fr add (e.g. "vr.").
-  const weekdayShort = (date: string) =>
-    new Date(date)
-      .toLocaleString(lang, { weekday: "short" })
-      .replace(/\.$/, "");
+  // The short names keep the filters on one line on phones.
   const filters: { value: string | null; label: string; short: string }[] = [
     { value: null, label: t("filter.all"), short: t("filter.all") },
-    {
-      value: edition.friday,
-      label: new Date(edition.friday).toLocaleString(lang, { weekday: "long" }),
-      short: weekdayShort(edition.friday),
-    },
-    {
-      value: edition.saturday,
-      label: new Date(edition.saturday).toLocaleString(lang, {
-        weekday: "long",
-      }),
-      short: weekdayShort(edition.saturday),
-    },
-    {
-      value: edition.sunday,
-      label: new Date(edition.sunday).toLocaleString(lang, { weekday: "long" }),
-      short: weekdayShort(edition.sunday),
-    },
+    ...edition.dates.map((date) => ({
+      value: date,
+      label: formatWeekday(date, lang),
+      short: formatShortWeekday(date, lang),
+    })),
   ];
 
   return (
@@ -245,7 +218,7 @@ export function LineUpClient({
               date={date}
               items={byDay[date]}
               showHeading={showAll}
-              lang={lang}
+              dayName={formatWeekday(date, lang)}
               tbaLabel={t("tba")}
               animationType={showAll ? "deal" : "flip"}
               dayIndex={dayIndex}
@@ -260,9 +233,9 @@ export function LineUpClient({
 
 type DaySectionProps = {
   date: string;
+  dayName: string;
   items: LineUpItem[];
   showHeading: boolean;
-  lang: string;
   tbaLabel: string;
   animationType: "deal" | "flip";
   dayIndex: number;
@@ -272,13 +245,11 @@ function DaySection({
   date,
   items,
   showHeading,
-  lang,
+  dayName,
   tbaLabel,
   animationType,
   dayIndex,
 }: DaySectionProps) {
-  const dayName = new Date(date).toLocaleString(lang, { weekday: "long" });
-
   // Two animation modes:
   // - "flip" — used when a single day is selected. Cards enter
   //   edge-on (rotateY -90°) and rotate to flat, like a deck being
@@ -389,31 +360,68 @@ function DaySection({
           // Reduced motion in CSS: dropping the variants would leave the
           // server's hidden styles in place.
           <motion.div
-            key={itemKey(item)}
+            key={item.key}
             custom={i}
             variants={itemVariants}
             className="motion-reduce:transform-none! motion-reduce:opacity-100!"
           >
-            {item.kind === "artist" ? (
-              <LineUpArtistCard
-                artist={item.artist}
-                hour={item.hour}
-                date={date}
-                tone={toneCycle[i % toneCycle.length]}
-                tilt={tiltCycle[i % tiltCycle.length]}
-                tbaLabel={tbaLabel}
-              />
-            ) : (
-              <LineUpActivityCard
-                activity={item.activity}
-                date={date}
-                tone={toneCycle[i % toneCycle.length]}
-                tilt={tiltCycle[i % tiltCycle.length]}
-              />
-            )}
+            <LineUpItemCard
+              item={item}
+              date={date}
+              tone={toneCycle[i % toneCycle.length]}
+              tilt={tiltCycle[i % tiltCycle.length]}
+              tbaLabel={tbaLabel}
+            />
           </motion.div>
         ))}
       </motion.div>
     </div>
   );
+}
+
+function LineUpItemCard({
+  item,
+  tbaLabel,
+  ...card
+}: {
+  item: LineUpItem;
+  tbaLabel: string;
+  date: string;
+  tone: LineUpTone;
+  tilt: number;
+}) {
+  switch (item.kind) {
+    case "tba":
+      return <TBACard tone={card.tone} tilt={card.tilt} tbaLabel={tbaLabel} />;
+    case "event": {
+      const { name, photo, startTime, endTime, detailPage } = item.event;
+      return (
+        <LineUpCard
+          {...card}
+          href={
+            detailPage
+              ? `/${detailPage}`
+              : { pathname: "/info", hash: "activiteiten" }
+          }
+          name={name}
+          photo={photo}
+          start={startTime}
+          end={endTime}
+        />
+      );
+    }
+    case "artist": {
+      const { name, slug, image } = item.artist;
+      return (
+        <LineUpCard
+          {...card}
+          href={{ pathname: "/line-up/[slug]", params: { slug } }}
+          name={name}
+          photo={image}
+          start={item.set.start}
+          end={item.set.end}
+        />
+      );
+    }
+  }
 }

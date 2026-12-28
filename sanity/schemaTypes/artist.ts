@@ -2,145 +2,117 @@ import { UsersIcon } from "@sanity/icons/Users";
 import { type ReactNode } from "react";
 import { defineArrayMember, defineField, defineType } from "sanity";
 
+import { formatTimeRange } from "../../lib/time";
+import {
+  dayField,
+  FESTIVAL_DAY_TITLES,
+  imageField,
+  momentField,
+  socialsField,
+  timeField,
+} from "./fields";
+
+type SetPreview = {
+  day?: keyof typeof FESTIVAL_DAY_TITLES;
+  start?: string;
+  end?: string;
+};
+
+const describeSet = ({ day, start, end }: SetPreview) =>
+  [day && FESTIVAL_DAY_TITLES[day], formatTimeRange(start, end)]
+    .filter(Boolean)
+    .join(" ");
+
 export const artist = defineType({
   name: "artist",
-  title: "Artists",
+  title: "Artiesten",
   type: "document",
   icon: UsersIcon,
+  groups: [
+    { name: "practical", title: "Praktisch", default: true },
+    { name: "about", title: "Bio en links" },
+  ],
   fields: [
     defineField({
       name: "name",
+      title: "Naam",
       type: "string",
+      group: "practical",
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: "slug",
-      type: "slug",
+      title: "Webadres",
       description:
-        "URL segment for the artist detail page (e.g. /line-up/charlotte-de-witte).",
+        "Klik op “Genereer”. Pas het daarna niet meer aan, anders werken gedeelde links niet meer.",
+      type: "slug",
+      group: "practical",
       options: { source: "name", maxLength: 96 },
       validation: (rule) => rule.required(),
     }),
+    momentField({
+      name: "showFrom",
+      title: "Aankondigen op",
+      description:
+        "Tot dan staat de artiest niet op de site. Reken na dit moment op maximaal een uur voor alles bijgewerkt is.",
+      group: "practical",
+      required: true,
+      perEdition: true,
+    }),
     defineField({
       name: "sets",
-      title: "Sets",
-      description:
-        "When the artist plays. One entry per day — an act that plays both Friday and Saturday gets two.",
+      title: "Wanneer spelen ze?",
+      description: "Speelt een act op twee dagen, voeg dan twee keer iets toe.",
       type: "array",
+      group: "practical",
       validation: (rule) => rule.required().min(1),
       of: [
         defineArrayMember({
           type: "object",
           name: "set",
+          title: "Optreden",
+          fieldsets: [{ name: "time", title: "Uren", options: { columns: 2 } }],
           fields: [
-            defineField({
-              name: "day",
-              title: "Festival day",
-              type: "string",
-              options: {
-                list: [
-                  { title: "Friday", value: "friday" },
-                  { title: "Saturday", value: "saturday" },
-                  { title: "Sunday", value: "sunday" },
-                ],
-                layout: "radio",
-              },
-              validation: (rule) => rule.required(),
+            dayField({
+              description:
+                "Begint het na middernacht? Kies dan de dag waarop de avond begon.",
             }),
-            defineField({
-              name: "hour",
-              title: "Set time",
-              type: "string",
-              description: 'Format: "21:30 - 23:00".',
+            timeField({
+              name: "start",
+              title: "Van",
+              placeholder: "21:30",
+              fieldset: "time",
+            }),
+            timeField({
+              name: "end",
+              title: "Tot",
+              placeholder: "23:00",
+              fieldset: "time",
             }),
           ],
           preview: {
-            select: { day: "day", hour: "hour" },
-            prepare(selection: { day?: string; hour?: string }) {
-              return {
-                title: selection.day ?? "Set",
-                subtitle: selection.hour ?? "",
-              };
-            },
+            select: { day: "day", start: "start", end: "end" },
+            prepare: (set: SetPreview) => ({ title: describeSet(set) }),
           },
         }),
       ],
     }),
-    defineField({
-      name: "showFrom",
-      title: "Public reveal",
-      type: "datetime",
-      description:
-        "Artist stays hidden from the public site until this moment.",
-      validation: (rule) => rule.required(),
-    }),
-    defineField({
+    imageField({
       name: "image",
-      title: "Photo",
-      type: "image",
-      options: { hotspot: true },
-      fields: [
-        defineField({
-          name: "alt",
-          title: "Alternative text",
-          type: "string",
-        }),
-      ],
-    }),
-    defineField({
-      name: "socials",
-      title: "Social links",
+      title: "Foto",
       description:
-        "One per network. Only the networks you fill in are shown on the artist page.",
-      type: "array",
-      of: [
-        defineArrayMember({
-          type: "object",
-          name: "social",
-          fields: [
-            defineField({
-              name: "network",
-              type: "string",
-              options: {
-                list: [
-                  { title: "Spotify", value: "spotify" },
-                  { title: "Instagram", value: "instagram" },
-                  { title: "Facebook", value: "facebook" },
-                  { title: "TikTok", value: "tiktok" },
-                  { title: "YouTube", value: "youtube" },
-                  { title: "SoundCloud", value: "soundcloud" },
-                  { title: "Website", value: "website" },
-                ],
-                layout: "radio",
-              },
-              validation: (rule) => rule.required(),
-            }),
-            defineField({
-              name: "url",
-              type: "url",
-              validation: (rule) =>
-                rule.required().uri({ scheme: ["http", "https"] }),
-            }),
-          ],
-          preview: {
-            select: { network: "network", url: "url" },
-            prepare(selection: { network?: string; url?: string }) {
-              return {
-                title: selection.network ?? "Social",
-                subtitle: selection.url ?? "",
-              };
-            },
-          },
-        }),
-      ],
+        "Liefst staand. Klik op het bijsnijd-icoon en zet de cirkel op het gezicht, dan snijdt de site nooit iemands hoofd af.",
+      group: "practical",
     }),
     defineField({
       name: "bio",
-      title: "Biography",
+      title: "Bio",
       description:
-        "Rich-text bio. Drop in YouTube links via the embed block to play videos inline.",
+        "Met het plusje voeg je een YouTube- of SoundCloud-speler toe.",
       type: "internationalizedArrayArtistBlockContent",
+      group: "about",
     }),
+    socialsField({ title: "Links", group: "about" }),
   ],
   preview: {
     select: {
@@ -149,35 +121,34 @@ export const artist = defineType({
       sets: "sets",
       showFrom: "showFrom",
     },
-    prepare(selection: {
+    prepare: (sel: {
       title?: string;
       media?: unknown;
-      sets?: { day?: string; hour?: string }[];
+      sets?: SetPreview[];
       showFrom?: string;
-    }) {
-      const days = (selection.sets ?? [])
-        .map((set) => [set.day, set.hour].filter(Boolean).join(" "))
-        .filter(Boolean)
-        .join(" · ");
-      const hidden =
-        selection.showFrom && new Date(selection.showFrom) > new Date()
-          ? "hidden"
-          : "";
+    }) => {
+      const isSecret = !!sel.showFrom && new Date(sel.showFrom) > new Date();
       return {
-        title: selection.title,
-        subtitle: [days, hidden].filter(Boolean).join(" — "),
-        media: selection.media as ReactNode,
+        title: sel.title,
+        subtitle: [
+          isSecret &&
+            `Nog geheim tot ${new Date(sel.showFrom ?? "").toLocaleDateString("nl-BE")}`,
+          ...(sel.sets ?? []).map(describeSet),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        media: sel.media as ReactNode,
       };
     },
   },
   orderings: [
     {
-      title: "Reveal time",
+      title: "Datum van aankondiging",
       name: "showFromAsc",
       by: [{ field: "showFrom", direction: "asc" }],
     },
     {
-      title: "Name",
+      title: "Naam",
       name: "nameAsc",
       by: [{ field: "name", direction: "asc" }],
     },

@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 
 const ReactPlayer = dynamic(() => import("react-player"), { ssr: false });
 
-export function ConsentVideo() {
+export function ConsentVideo({ youtubeId }: { youtubeId: string }) {
   const [consent, setConsent] = useState<CONSENT | undefined>(undefined);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export function ConsentVideo() {
                 width="100%"
                 height="100%"
                 controls
-                src="https://www.youtube.com/embed/G2s9r_BohUE"
+                src={`https://www.youtube.com/embed/${youtubeId}`}
               />
             )}
           </div>

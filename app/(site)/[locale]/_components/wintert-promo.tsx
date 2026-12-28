@@ -10,22 +10,25 @@ import { TornEdge, TornHem } from "@components/wintert/torn-edge";
 import type { Locale } from "@lib/i18n/routing";
 import { WINTERT_URL } from "@lib/sites";
 import { cn } from "@lib/utils";
-import { getWintertDate, WINTERT_ARTISTS, WINTERT_START } from "@lib/wintert";
+import { getWintertDate, getWintertPlace } from "@lib/wintert";
 import { wintertFontVariables } from "@lib/wintert-fonts";
 import { ChevronRight } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 
+import type { WintertEdition } from "@/sanity/lib/types";
+
 type Props = {
   locale: Locale;
+  edition: WintertEdition;
   /** Colour of the section below, for the torn edge. */
   nextColor: TearColor;
 };
 
-export async function WintertPromo({ locale, nextColor }: Props) {
+export async function WintertPromo({ locale, edition, nextColor }: Props) {
   const t = await getTranslations({ locale, namespace: "home.wintert" });
   const tHero = await getTranslations({ locale, namespace: "wintert.hero" });
   const format = await getFormatter({ locale });
-  const date = getWintertDate(locale);
+  const date = getWintertDate(edition.startsAt, locale);
   const far = t("far");
   const near = t("near");
 
@@ -96,7 +99,7 @@ export async function WintertPromo({ locale, nextColor }: Props) {
             </span>
           </h2>
           <p className="mt-6 max-w-[30ch] text-lg font-semibold md:mt-[calc(2.4*var(--u))] md:text-[clamp(1.125rem,1.5vw,1.75rem)]">
-            {t("body", { artists: format.list([...WINTERT_ARTISTS]) })}
+            {t("body", { artists: format.list(edition.acts) })}
           </p>
         </div>
 
@@ -117,16 +120,16 @@ export async function WintertPromo({ locale, nextColor }: Props) {
           <WintertLogo className="h-auto w-[calc(82*var(--u))] text-blue-900 md:w-[calc(46*var(--u))] lg:w-[calc(32*var(--u))]" />
           <p className="font-display text-xl leading-tight whitespace-nowrap uppercase lg:text-[calc(1.7*var(--u))]">
             <time
-              dateTime={WINTERT_START.toISOString()}
+              dateTime={edition.startsAt}
               className="font-headline block text-[calc(14*var(--u))] leading-none md:text-[calc(6*var(--u))] lg:text-[calc(4.6*var(--u))]"
             >
               {date.day} {date.month}
             </time>
             <span className="mt-2 block font-bold">
-              {tHero("time")} · {tHero("free")}
+              {tHero("from", { time: date.time })} · {tHero("free")}
             </span>
             <span className="font-oswald-light block">
-              {tHero("spot")}, {tHero("place")}
+              {getWintertPlace(edition)}
             </span>
           </p>
           <a

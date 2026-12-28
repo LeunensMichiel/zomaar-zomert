@@ -3,121 +3,116 @@ import { orderRankField } from "@sanity/orderable-document-list";
 import { type ReactNode } from "react";
 import { defineField, defineType } from "sanity";
 
-export const SUB_CATEGORIES = [
-  { title: "Water", value: "water" },
-  { title: "Soft drinks", value: "soft-drinks" },
-  { title: "Beers", value: "beers" },
-  { title: "Wines", value: "wines" },
-  { title: "Cocktails & spirits", value: "cocktails-spirits" },
-  { title: "Meals", value: "meals" },
-  { title: "Snacks", value: "snacks" },
-] as const;
+import { MENU_SUB_CATEGORIES, type MenuCategory } from "../../lib/menu";
+import { SubCategoryInput } from "../components/sub-category-input";
+import { dutch, type LocalizedEntry } from "../lib/localized";
+import { imageField, localizedField } from "./fields";
+
+const SUB_CATEGORY_TITLES = {
+  water: "Water",
+  "soft-drinks": "Frisdrank",
+  beers: "Bier",
+  wines: "Wijn",
+  "cocktails-spirits": "Cocktails en sterke drank",
+  meals: "Eten",
+  snacks: "Snacks",
+};
 
 export const menuItem = defineType({
   name: "menuItem",
-  title: "Food & Drinks",
+  title: "Menu",
   type: "document",
   icon: IceCreamIcon,
-
   fields: [
+    localizedField({ name: "name", title: "Naam", required: true }),
     defineField({
       name: "enabled",
-      title: "Visible on the site",
-      description:
-        "Toggle off to hide this item without deleting it. Useful for seasonal swaps.",
+      title: "Staat op het menu",
+      description: "Zet uit om iets tijdelijk te verbergen.",
       type: "boolean",
       initialValue: true,
     }),
     defineField({
-      name: "name",
-      title: "Name",
-      type: "internationalizedArrayString",
-    }),
-    defineField({
       name: "category",
-      title: "Category",
+      title: "Drank of eten",
       type: "string",
       options: {
         list: [
-          { title: "Drinks", value: "Drinks" },
-          { title: "Food", value: "Food" },
+          { title: "Drank", value: "Drinks" },
+          { title: "Eten", value: "Food" },
         ],
         layout: "radio",
+        direction: "horizontal",
       },
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: "subCategory",
-      title: "Sub-category",
-      description:
-        "Drives the grouping inside each category tab. Labels are translated in code.",
+      title: "Soort",
       type: "string",
       options: {
-        list: [...SUB_CATEGORIES],
-        layout: "dropdown",
+        list: Object.entries(SUB_CATEGORY_TITLES).map(([value, title]) => ({
+          title,
+          value,
+        })),
       },
-      validation: (rule) => rule.required(),
+      components: { input: SubCategoryInput },
+      hidden: ({ document }) => !document?.category,
+      validation: (rule) =>
+        rule.required().custom((value, { document }) => {
+          const category = document?.category as MenuCategory | undefined;
+          const allowed: readonly string[] = category
+            ? MENU_SUB_CATEGORIES[category]
+            : [];
+          return (
+            !value ||
+            allowed.includes(value) ||
+            "Deze soort past niet bij drank of eten hierboven."
+          );
+        }),
     }),
     defineField({
       name: "price",
+      title: "Prijs in bonnen",
+      description: "Halve bonnen kan ook, bv. 1,5.",
+      placeholder: "2",
       type: "number",
-      description: "In vouchers (1 voucher ≈ €1,5 on-site).",
       validation: (rule) => rule.required().min(0),
     }),
-    defineField({
-      name: "image",
-      title: "Photo",
-      type: "image",
-      options: { hotspot: true },
-      fields: [
-        defineField({
-          name: "alt",
-          title: "Alternative text",
-          type: "string",
-        }),
-      ],
-    }),
-    defineField({
+    imageField({ name: "image", title: "Foto" }),
+    localizedField({
       name: "description",
-      title: "Description",
-      type: "internationalizedArrayText",
+      title: "Beschrijving",
+      description: "Eén korte zin. Op de site passen twee regels.",
+      kind: "Text",
     }),
     orderRankField({ type: "menuItem" }),
   ],
   preview: {
     select: {
-      nlName: "name",
+      name: "name",
       media: "image",
-      category: "category",
       subCategory: "subCategory",
       price: "price",
       enabled: "enabled",
     },
-    prepare(selection: {
-      nlName?: { language?: string; value?: string }[];
+    prepare: (sel: {
+      name?: LocalizedEntry[];
       media?: unknown;
-      category?: string;
-      subCategory?: string;
+      subCategory?: keyof typeof SUB_CATEGORY_TITLES;
       price?: number;
       enabled?: boolean;
-    }) {
-      const nlEntry = selection.nlName?.find(
-        (entry) => entry.language === "nl",
-      );
-      const firstEntry = selection.nlName?.[0];
-      const title = nlEntry?.value ?? firstEntry?.value ?? "(no name)";
-      const subtitleParts: string[] = [];
-      if (selection.subCategory) subtitleParts.push(selection.subCategory);
-      else if (selection.category) subtitleParts.push(selection.category);
-      if (typeof selection.price === "number") {
-        subtitleParts.push(`${String(selection.price)} voucher(s)`);
-      }
-      if (selection.enabled === false) subtitleParts.push("hidden");
-      return {
-        title,
-        subtitle: subtitleParts.join(" · "),
-        media: selection.media as ReactNode,
-      };
-    },
+    }) => ({
+      title: dutch(sel.name),
+      subtitle: [
+        sel.enabled === false && "Verborgen",
+        sel.subCategory && SUB_CATEGORY_TITLES[sel.subCategory],
+        sel.price !== undefined &&
+          `${String(sel.price)} ${sel.price === 1 ? "bon" : "bonnen"}`,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      media: sel.media as ReactNode,
+    }),
   },
 });

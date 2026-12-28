@@ -7,8 +7,7 @@ import { ContactConfirmation } from "@/emails/_components/contact-confirmation";
 import { ContactNotification } from "@/emails/_components/contact-notification";
 import { EMAIL_BRANDS } from "@/emails/brands";
 import { getEmailTranslator } from "@/emails/messages";
-import { client } from "@/sanity/lib/client";
-import { SITE_SETTINGS_QUERY, type SiteSettings } from "@/sanity/lib/queries";
+import { getSettings, getWintert } from "@/sanity/lib/data";
 
 import { takeConfirmationSlot } from "./confirmation-limit";
 import type { ContactMessage } from "./contact-form";
@@ -112,11 +111,13 @@ export async function sendConfirmation(
     return;
   }
 
-  const settings = await client.fetch<SiteSettings | null>(
-    SITE_SETTINGS_QUERY,
-    { locale },
-  );
-  if (!settings) throw new Error("No siteSettings, so no Reply-To address");
+  const [settings, wintert] = await Promise.all([
+    getSettings(locale),
+    brand === "wintert" ? getWintert(locale) : null,
+  ]);
+  if (!settings?.contactEmail) {
+    throw new Error("No contact email in Sanity, so no Reply-To address");
+  }
 
   const t = getEmailTranslator(locale);
   await sendEmail({
@@ -124,7 +125,9 @@ export async function sendConfirmation(
     to: [address],
     replyTo: settings.contactEmail,
     subject: t("emails.confirmation.subject"),
-    body: <ContactConfirmation brand={brand} locale={locale} />,
+    body: (
+      <ContactConfirmation brand={brand} locale={locale} wintert={wintert} />
+    ),
     // Keeps out-of-office replies from answering back.
     headers: {
       "Auto-Submitted": "auto-replied",

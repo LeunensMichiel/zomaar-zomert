@@ -13,11 +13,6 @@
   "seconds": "sec.",
   "festivalHasStarted": "We zijn vertrokken.",
   "seeYouNextYear": "Tot volgende zomer.",
-  "paella": "Schrijf je in voor de paella",
-  "petanque": "Schrijf je in voor de petanque",
-  "paellaSoon": "Paella, binnenkort",
-  "petanqueSoon": "Petanque, binnenkort",
-  "petanqueFull": "Volzet",
   "intro": {
     "body": "Drie dagen zomerfestival op de wei in Itterbeek, het laatste weekend van juli. Live muziek, koud bier en de ganse buurt onder één tent. Gratis voor iedereen, zonder tickets of polsbandjes."
   },
@@ -47,35 +42,10 @@
     "heading": "Doe mee.",
     "discover": "Ontdek meer",
     "tba": "Info {year} volgt",
-    "bike": {
-      "day": "Vrijdag",
-      "title": "Zomaar Bike",
-      "body": "Mountainbike of gravel door de groene westrand van Brussel. Bewegwijzerd parcours, bevoorrading onderweg en een terras achteraf."
-    },
-    "run": {
-      "day": "Zondag",
-      "title": "Zomaar Run",
-      "body": "Loopwedstrijd over de Keperenberg. 7 of 14 km met officiële tijdsregistratie, start aan de tent.",
-      "bodyTba": "Loopwedstrijd over de Keperenberg, start aan de tent."
-    },
-    "paella": {
-      "title": "Paella op zondag",
-      "body": "Lange tafels, één gigantische pan en de buren als tafelgenoten. Vooraf inschrijven is verplicht, zo kunnen wij onze porties beter inschatten om verkwisting tegen te gaan."
-    },
-    "petanque": {
-      "title": "Petanquetornooi",
-      "body": "Het jaarlijkse tornooi op zaterdagmiddag, op de wei naast de tent. Vooraf inschrijven is verplicht, het aantal teams is beperkt."
-    },
     "crew": {
       "body": "Word vrijwilliger of partner."
     },
     "contact": "Contact"
-  },
-  "numbers": {
-    "days": "Dagen",
-    "artists": "Artiesten",
-    "free": "Gratis",
-    "visitors": "Bezoekers"
   },
   "partners": {
     "heading": "100% Gratis.",

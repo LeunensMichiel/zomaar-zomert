@@ -1,104 +1,159 @@
-import { BoltIcon } from "@sanity/icons/Bolt";
+import { AddIcon } from "@sanity/icons/Add";
+import { ArchiveIcon } from "@sanity/icons/Archive";
 import { CalendarIcon } from "@sanity/icons/Calendar";
 import { ClockIcon } from "@sanity/icons/Clock";
-import { CogIcon } from "@sanity/icons/Cog";
+import { DiamondIcon } from "@sanity/icons/Diamond";
 import { IceCreamIcon } from "@sanity/icons/IceCream";
 import { InfoOutlineIcon } from "@sanity/icons/InfoOutline";
 import { LemonIcon } from "@sanity/icons/Lemon";
-import { StarIcon } from "@sanity/icons/Star";
+import { UsersIcon } from "@sanity/icons/Users";
 import { orderableDocumentListDeskItem } from "@sanity/orderable-document-list";
 import type { StructureResolver } from "sanity/structure";
 
-const SINGLETONS = ["siteSettings"];
-// Document types that are surfaced via custom list items above and should
-// not appear again in the generic auto-generated list.
-const HIDDEN_FROM_DEFAULT_LIST = [
-  ...SINGLETONS,
-  "activity",
-  "menuItem",
-  "historyEntry",
-  "infoBlock",
-  "sideEvent",
-];
+import { getEdition } from "../lib/models";
+import { apiVersion } from "./env";
+import { MENU_TEMPLATES } from "./templates";
 
 // https://www.sanity.io/docs/structure-builder-cheat-sheet
-export const structure: StructureResolver = (S, context) =>
-  S.list()
-    .title("Content")
+export const structure: StructureResolver = (S, context) => {
+  const edition = getEdition();
+
+  const orderable = (type: string, title: string, icon: typeof ClockIcon) =>
+    orderableDocumentListDeskItem({
+      type,
+      id: `orderable-${type}`,
+      title,
+      icon,
+      S,
+      context,
+    });
+
+  const menuList = (
+    template: (typeof MENU_TEMPLATES)[number],
+    title: string,
+    icon: typeof ClockIcon,
+  ) =>
+    orderableDocumentListDeskItem({
+      type: "menuItem",
+      id: `orderable-${template.id}`,
+      title,
+      icon,
+      filter: `category == "${template.value.category}"`,
+      // The plugin's own button would open an item without a category.
+      createIntent: false,
+      menuItems: [
+        S.menuItem()
+          .title(`${template.title} toevoegen`)
+          .icon(AddIcon)
+          .intent({
+            type: "create",
+            params: { type: "menuItem", template: template.id },
+          })
+          .serialize(),
+      ],
+      S,
+      context,
+    });
+
+  const filtered = (
+    type: string,
+    id: string,
+    title: string,
+    icon: typeof ClockIcon,
+    filter: string,
+    params: Record<string, string> = {},
+  ) =>
+    S.listItem()
+      .id(id)
+      .title(title)
+      .icon(icon)
+      .child(
+        S.documentTypeList(type)
+          .id(id)
+          .title(title)
+          .filter(`_type == "${type}" && ${filter}`)
+          .params(params)
+          .apiVersion(apiVersion),
+      );
+
+  return S.list()
+    .title("Inhoud")
     .items([
+      S.divider().title("Zomaar Zomert"),
+      S.listItem().singleton("homePage"),
       S.listItem()
-        .title("Site settings")
-        .icon(CogIcon)
+        .id("artists")
+        .title("Artiesten")
+        .icon(UsersIcon)
         .child(
-          S.document()
-            .schemaType("siteSettings")
-            .documentId("siteSettings")
-            .title("Site settings"),
+          S.list()
+            .id("artists")
+            .title("Artiesten")
+            .items([
+              filtered(
+                "artist",
+                "artists-current",
+                `Editie ${edition.year}`,
+                UsersIcon,
+                "(!defined(showFrom) || showFrom >= $start)",
+                { start: edition.start },
+              ),
+              filtered(
+                "artist",
+                "artists-past",
+                "Vorige edities",
+                ArchiveIcon,
+                "showFrom < $start",
+                { start: edition.start },
+              ),
+            ]),
         ),
-      S.divider(),
+      orderable("event", "Randactiviteiten", CalendarIcon),
+      orderable("infoBlock", "Praktische info", InfoOutlineIcon),
       S.listItem()
-        .title("Zomaar Bike")
-        .icon(BoltIcon)
+        .id("menu")
+        .title("Menu")
+        .icon(IceCreamIcon)
         .child(
-          S.document()
-            .schemaType("sideEvent")
-            .documentId("zomaarBike")
-            .title("Zomaar Bike"),
+          S.list()
+            .id("menu")
+            .title("Menu")
+            .items([
+              menuList(MENU_TEMPLATES[0], "Drank", LemonIcon),
+              menuList(MENU_TEMPLATES[1], "Eten", IceCreamIcon),
+            ]),
         ),
+      orderable("historyEntry", "Ons verhaal", ClockIcon),
+
+      S.divider().title("Zomaar Wintert"),
+      S.listItem().singleton("wintertEdition"),
+
+      S.divider().title("Beide sites"),
       S.listItem()
-        .title("Zomaar Run")
-        .icon(CalendarIcon)
+        .id("partners")
+        .title("Partners")
+        .icon(DiamondIcon)
         .child(
-          S.document()
-            .schemaType("sideEvent")
-            .documentId("zomaarRun")
-            .title("Zomaar Run"),
+          S.list()
+            .id("partners")
+            .title("Partners")
+            .items([
+              filtered(
+                "partner",
+                "partners-active",
+                "Doen mee dit jaar",
+                DiamondIcon,
+                "active == true",
+              ),
+              filtered(
+                "partner",
+                "partners-inactive",
+                "Doen niet mee",
+                ArchiveIcon,
+                "active != true",
+              ),
+            ]),
         ),
-      S.divider(),
-      orderableDocumentListDeskItem({
-        type: "activity",
-        id: "orderable-activity",
-        title: "Line-up activities",
-        icon: StarIcon,
-        S,
-        context,
-      }),
-      orderableDocumentListDeskItem({
-        type: "menuItem",
-        id: "orderable-menuItem-drinks",
-        title: "Menu - Drinks",
-        icon: LemonIcon,
-        filter: `category == "Drinks"`,
-        S,
-        context,
-      }),
-      orderableDocumentListDeskItem({
-        type: "menuItem",
-        id: "orderable-menuItem-food",
-        title: "Menu - Food",
-        icon: IceCreamIcon,
-        filter: `category == "Food"`,
-        S,
-        context,
-      }),
-      orderableDocumentListDeskItem({
-        type: "historyEntry",
-        id: "orderable-historyEntry",
-        title: "History entries",
-        icon: ClockIcon,
-        S,
-        context,
-      }),
-      orderableDocumentListDeskItem({
-        type: "infoBlock",
-        id: "orderable-infoBlock",
-        title: "Info blocks",
-        icon: InfoOutlineIcon,
-        S,
-        context,
-      }),
-      S.divider(),
-      ...S.documentTypeListItems().filter(
-        (item) => !HIDDEN_FROM_DEFAULT_LIST.includes(item.getId() ?? ""),
-      ),
+      S.listItem().singleton("siteSettings"),
     ]);
+};

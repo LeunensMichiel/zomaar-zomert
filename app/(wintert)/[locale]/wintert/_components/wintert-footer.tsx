@@ -6,7 +6,7 @@ import { SITE_URL } from "@lib/sites";
 import { cn } from "@lib/utils";
 import { getTranslations } from "next-intl/server";
 
-import type { SiteSettings } from "@/sanity/lib/queries";
+import type { SiteSettings } from "@/sanity/lib/types";
 
 const TILES = [
   "-rotate-3 bg-winter-purple",

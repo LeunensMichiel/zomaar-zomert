@@ -15,7 +15,6 @@
     "partners": "Partners",
     "legal": "Privacy"
   },
-  "register": "Sign up",
   "footer": {
     "line-up": {
       "title": "Line-up"
@@ -62,5 +61,10 @@
     "message": "Our servers are coughing a bit. Try again or head back to the homepage. If it keeps happening, drop us a line.",
     "button": "Try again",
     "home": "Back to home"
+  },
+  "signup": {
+    "open": "Sign up",
+    "soon": "Soon",
+    "full": "Full"
   }
 }

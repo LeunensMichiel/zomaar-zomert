@@ -3,44 +3,37 @@ import { GrainOverlay } from "@components/grain-overlay";
 import { HotGradient } from "@components/hot-gradient";
 import { Triangle } from "@components/icons/triangle";
 import { PaperTear } from "@components/paper-tear";
+import { PartnerLink, PartnerLogo } from "@components/partner-logo";
+import { SanityImage } from "@components/sanity-image";
 import { Sticker } from "@components/sticker";
 import { Button } from "@components/ui/button";
 import { Logo } from "@components/ui/logo";
 import { Link } from "@lib/i18n/navigation";
 import { type Locale, routing } from "@lib/i18n/routing";
-import {
-  getEdition,
-  isDetailsVisible,
-  isRecapWindow,
-  isSignupEnabled,
-} from "@lib/models";
+import { FESTIVAL_DAYS, getEdition } from "@lib/models";
+import { cn } from "@lib/utils";
 import { isWintertUpcoming } from "@lib/wintert";
+import { getYoutubeId } from "@lib/youtube";
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
-import { client } from "@/sanity/lib/client";
 import {
-  ASSETS_BY_TAGS_QUERY,
-  FEATURED_PARTNERS_QUERY,
-  type Headliner,
-  HEADLINER_ARTISTS_QUERY,
-  type Partner,
-  type Recap,
-  RECAP_QUERY,
-  SIDE_EVENT_DETAILS_QUERY,
-  type SideEventDetails,
-  SITE_SETTINGS_QUERY,
-  type SiteSettings,
-  type TaggedAsset,
-} from "@/sanity/lib/queries";
+  getEvents,
+  getFeaturedPartners,
+  getHeadliners,
+  getHomePage,
+  getRecap,
+  getWintert,
+} from "@/sanity/lib/data";
+import { resolveImage } from "@/sanity/lib/image";
 
 import { ConsentVideo } from "./_components/consent-video";
 import { CountdownHero } from "./_components/countdown-hero";
 import { DayMiniCard } from "./_components/day-mini-card";
+import { EventCard } from "./_components/event-card";
 import { HeadlinerCard } from "./_components/headliner-card";
 import { PhotoMarquees } from "./_components/photo-marquees";
 import { RecapGallery } from "./_components/recap-gallery";
@@ -54,6 +47,14 @@ export const revalidate = 3600;
 
 const headlinerTones = ["blue", "yellow", "pink"] as const;
 const headlinerTilts = [-1.5, 1.2, -0.8];
+const pageEventTones = ["night", "red"] as const;
+const eventTones = ["yellow", "blue"] as const;
+const numberStyles = [
+  { tone: "bg-yellow-400 text-gray-900", tilt: -2 },
+  { tone: "bg-pink-50 text-gray-900", tilt: 2 },
+  { tone: "bg-blue-500 text-white", tilt: -1 },
+  { tone: "bg-pink-300 text-gray-900", tilt: 1.5 },
+];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -73,118 +74,22 @@ export default async function Home({ params }: Props) {
   const tHome = await getTranslations({ locale, namespace: "home" });
   const tCommon = await getTranslations({ locale, namespace: "common" });
 
-  const visibleHeadliners = await client.fetch<Headliner[]>(
-    HEADLINER_ARTISTS_QUERY,
-    {
-      locale,
-      yearStart: edition.yearStart,
-    },
-    { next: { tags: ["artist"] } },
-  );
-  const headliners: Headliner[] = [
-    ...visibleHeadliners,
-    ...Array.from({ length: 3 - visibleHeadliners.length }, (): Headliner => ({
-      name: "TBA",
-      hour: "",
-      day: "friday",
-      imgSrc: "",
-    })),
-  ];
+  const [home, wintert, headliners, events, partners] = await Promise.all([
+    getHomePage(locale),
+    getWintert(locale),
+    getHeadliners(edition),
+    getEvents(locale),
+    getFeaturedPartners(),
+  ]);
+  const recap = await getRecap(home);
+  const showWintert = isWintertUpcoming(wintert) && !!wintert.showOnHome;
 
-  const partnerSamples = await client.fetch<Partner[]>(
-    FEATURED_PARTNERS_QUERY,
-    {},
-    { next: { tags: ["partner"] } },
+  const pageEvents = events.filter((event) => event.detailPage);
+  const homeEvents = events.filter(
+    (event) => !event.detailPage && event.showOnHome,
   );
-
-  const settings = await client.fetch<SiteSettings | null>(
-    SITE_SETTINGS_QUERY,
-    { locale },
-    { next: { tags: ["siteSettings"] } },
-  );
-
-  // Only hit Sanity while the recap can actually show; outside the window
-  // the hourly revalidation drops the query entirely.
-  const recap =
-    settings?.recapEnabled && isRecapWindow()
-      ? await client.fetch<Recap | null>(
-          RECAP_QUERY,
-          {},
-          { next: { tags: ["siteSettings"] } },
-        )
-      : null;
-  const recapPhotos = recap?.photos ?? [];
-  const showRecap = !!recap?.albumUrl && recapPhotos.length > 0;
-  const showWintert = isWintertUpcoming();
-
-  const sideEventDetails = await client.fetch<SideEventDetails[]>(
-    SIDE_EVENT_DETAILS_QUERY,
-    {},
-    { next: { tags: ["sideEvent"] } },
-  );
-  const sideEventVisible = (id: SideEventDetails["_id"]) =>
-    isDetailsVisible(
-      sideEventDetails.find((e) => e._id === id)?.detailsVisibleFrom,
-    );
-  const bikeVisible = sideEventVisible("zomaarBike");
-  const runVisible = sideEventVisible("zomaarRun");
-  const paellaVisible = isDetailsVisible(settings?.paellaDetailsVisibleFrom);
-  const petanqueVisible = isDetailsVisible(
-    settings?.petanqueDetailsVisibleFrom,
-  );
-  const tbaSticker = tHome("activities.tba", { year: edition.year });
-
-  const photoTags = [
-    "slideshow",
-    "paella",
-    "petanque",
-    "crew",
-    "friday",
-    "saturday",
-    "sunday",
-    "run",
-    "bike",
-  ];
-  const photos = await client.fetch<TaggedAsset[]>(ASSETS_BY_TAGS_QUERY, {
-    tags: photoTags,
-  });
-  const photoByTag = (tag: string) => photos.find((p) => p.tags.includes(tag));
-  // Limit pool to 24 for payload size.
-  const slideshowAssets = photos
-    .filter((p) => p.tags.includes("slideshow"))
-    .slice(0, 24);
-  const foodPhoto = photoByTag("paella");
-  const petanquePhoto = photoByTag("petanque");
-  const crewPhoto = photoByTag("crew");
-  const bikePhoto = photoByTag("bike");
-  const runPhoto = photoByTag("run");
-  const paellaDisabled =
-    !paellaVisible ||
-    !isSignupEnabled(settings?.paellaSignupEnabledFrom) ||
-    !settings?.paellaSignupUrl;
-  const petanqueOpen =
-    petanqueVisible &&
-    isSignupEnabled(settings?.petanqueSignupEnabledFrom) &&
-    !!settings?.petanqueSignupUrl;
-  const petanqueFull = petanqueOpen && (settings.petanqueFull ?? false);
-  const petanqueDisabled = !petanqueOpen || petanqueFull;
-  const days: Array<{ date: string; image: string; alt: string }> = [
-    {
-      date: edition.friday,
-      image: photoByTag("friday")?.url ?? "",
-      alt: photoByTag("friday")?.alt ?? "",
-    },
-    {
-      date: edition.saturday,
-      image: photoByTag("saturday")?.url ?? "",
-      alt: photoByTag("saturday")?.alt ?? "",
-    },
-    {
-      date: edition.sunday,
-      image: photoByTag("sunday")?.url ?? "",
-      alt: photoByTag("sunday")?.alt ?? "",
-    },
-  ];
+  const aftermovieId = home?.aftermovieUrl && getYoutubeId(home.aftermovieUrl);
+  const heroPoster = home?.heroPoster && resolveImage(home.heroPoster);
 
   return (
     <>
@@ -195,10 +100,13 @@ export default async function Home({ params }: Props) {
           muted
           loop
           preload="auto"
-          poster="/assets/landing.webp"
+          poster={heroPoster?.src ?? "/assets/landing.webp"}
           className="absolute inset-0 -z-20 h-full w-full object-cover"
         >
-          <source src="/assets/landing.mp4" type="video/mp4" />
+          <source
+            src={home?.heroVideo ?? "/assets/landing.mp4"}
+            type="video/mp4"
+          />
         </video>
         <div
           aria-hidden
@@ -257,7 +165,7 @@ export default async function Home({ params }: Props) {
             className="top-auto bottom-full translate-y-px"
           />
           <TickerStrip
-            items={settings?.marqueeItems?.map((i) => i.value) ?? []}
+            items={home?.marquee ?? []}
             speed={50}
             className="bg-yellow-400 text-gray-900"
           />
@@ -267,11 +175,12 @@ export default async function Home({ params }: Props) {
       {showWintert && (
         <WintertPromo
           locale={locale}
-          nextColor={showRecap ? "white" : "blue-500"}
+          edition={wintert}
+          nextColor={recap ? "white" : "blue-500"}
         />
       )}
 
-      {showRecap && recap.albumUrl && (
+      {recap && (
         <section className="relative isolate bg-white text-gray-900">
           {!showWintert && (
             <PaperTear
@@ -282,7 +191,7 @@ export default async function Home({ params }: Props) {
             />
           )}
           <RecapGallery
-            photos={recapPhotos}
+            photos={recap.photos}
             albumUrl={recap.albumUrl}
             heading={tHome("recap.heading")}
             edition={tHome("recap.edition", { year: edition.year - 1 })}
@@ -298,7 +207,7 @@ export default async function Home({ params }: Props) {
       )}
 
       <section className="relative bg-blue-500 text-white">
-        {!showRecap && !showWintert && (
+        {!recap && !showWintert && (
           <PaperTear edge="top" tear={4} color="yellow-400" />
         )}
         <Doodle
@@ -332,20 +241,14 @@ export default async function Home({ params }: Props) {
           </div>
 
           <div className="grid gap-10 md:grid-cols-3 md:gap-8">
-            {headliners.map((h, i) => (
-              <RevealCard key={`${h.name}_${i}`} index={i}>
+            {headlinerTones.map((tone, i) => (
+              <RevealCard key={tone} index={i}>
                 <HeadlinerCard
-                  name={h.name}
-                  slug={h.slug}
-                  hour={h.hour}
-                  day={h.day}
-                  imgSrc={h.imgSrc}
-                  imgLqip={h.imgLqip}
-                  imgHotspot={h.imgHotspot}
-                  date={edition[h.day]}
+                  artist={headliners.at(i)}
+                  edition={edition}
                   locale={locale}
-                  tilt={headlinerTilts[i % headlinerTilts.length]}
-                  tone={headlinerTones[i % headlinerTones.length]}
+                  tilt={headlinerTilts[i]}
+                  tone={tone}
                   tbaLabel={tHome("lineup.tba")}
                 />
               </RevealCard>
@@ -353,11 +256,11 @@ export default async function Home({ params }: Props) {
           </div>
 
           <div className="mt-14 grid gap-5 md:mt-20 md:grid-cols-3 md:gap-6">
-            {days.map((day, i) => (
-              <RevealCard key={day.date} index={i}>
+            {FESTIVAL_DAYS.map((day, i) => (
+              <RevealCard key={day} index={i}>
                 <DayMiniCard
-                  date={day.date}
-                  image={day.image}
+                  date={edition[day]}
+                  photo={home?.[`${day}Photo`]}
                   index={i}
                   locale={locale}
                 />
@@ -394,196 +297,37 @@ export default async function Home({ params }: Props) {
             </Link>
           </div>
 
-          {/* Bike + Run are the festival's biggest side-events, so they
-              lead the grid as two large cards that link through to their
-              own pages. Paella, petanque and crew follow in a lighter
-              three-up row. */}
           <div className="mt-12 grid gap-6 md:mt-16 md:gap-8 lg:grid-cols-2">
-            <article className="shadow-sticker-lg relative flex flex-col overflow-hidden border-2 border-gray-900 bg-blue-900 text-white">
-              <div className="relative aspect-16/10 overflow-hidden border-b-2 border-gray-900">
-                <Image
-                  src={bikePhoto?.url ?? ""}
-                  alt={bikePhoto?.alt ?? ""}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover object-center"
-                />
-                <div className='halftone absolute inset-0 opacity-30 mix-blend-multiply content-[""]' />
-                <div className="absolute top-4 left-4">
-                  <Sticker color="yellow" size="md" rotate={-6}>
-                    {bikeVisible ? tHome("activities.bike.day") : tbaSticker}
-                  </Sticker>
-                </div>
-              </div>
-              <div className="flex grow flex-col gap-4 p-6 md:p-8">
-                <h3 className="text-3xl leading-[0.95] text-yellow-400 md:text-5xl">
-                  {tHome("activities.bike.title")}
-                </h3>
-                <p className="flex-1 text-base text-blue-50 md:text-lg">
-                  {tHome("activities.bike.body")}
-                </p>
-                <Link href="/bike" className="mt-auto w-full md:w-auto">
-                  <Button
-                    variant="accent"
-                    size="xl"
-                    fullWidth
-                    sticker
-                    iconRight={<ChevronRight />}
-                  >
-                    {tHome("activities.discover")}
-                  </Button>
-                </Link>
-              </div>
-            </article>
-
-            <article className="shadow-sticker-lg bg-brand-500 relative flex flex-col overflow-hidden border-2 border-gray-900 text-white">
-              <div className="relative aspect-16/10 overflow-hidden border-b-2 border-gray-900">
-                <Image
-                  src={runPhoto?.url ?? ""}
-                  alt={runPhoto?.alt ?? ""}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover object-center"
-                />
-                <div className='halftone absolute inset-0 opacity-30 mix-blend-multiply content-[""]' />
-                <div className="absolute top-4 left-4">
-                  <Sticker color="ink" size="md" rotate={-6}>
-                    {runVisible ? tHome("activities.run.day") : tbaSticker}
-                  </Sticker>
-                </div>
-              </div>
-              <div className="flex grow flex-col gap-4 p-6 md:p-8">
-                <h3 className="text-3xl leading-[0.95] text-yellow-400 md:text-5xl">
-                  {tHome("activities.run.title")}
-                </h3>
-                <p className="flex-1 text-base text-pink-50 md:text-lg">
-                  {tHome(
-                    runVisible
-                      ? "activities.run.body"
-                      : "activities.run.bodyTba",
-                  )}
-                </p>
-                <Link href="/run" className="mt-auto w-full md:w-auto">
-                  <Button
-                    variant="ink"
-                    size="xl"
-                    fullWidth
-                    sticker
-                    iconRight={<ChevronRight />}
-                  >
-                    {tHome("activities.discover")}
-                  </Button>
-                </Link>
-              </div>
-            </article>
+            {pageEvents.map((event, i) => (
+              <EventCard
+                key={event._id}
+                event={event}
+                edition={edition}
+                locale={locale}
+                tone={pageEventTones[i % pageEventTones.length]}
+              />
+            ))}
           </div>
 
           <div className="mt-6 grid gap-6 md:mt-8 md:gap-8 lg:grid-cols-3">
-            <article className="shadow-sticker-lg relative flex flex-col overflow-hidden border-2 border-gray-900 bg-yellow-400">
-              <div className="relative aspect-16/10 overflow-hidden border-b-2 border-gray-900">
-                <Image
-                  src={foodPhoto?.url ?? ""}
-                  alt={foodPhoto?.alt ?? ""}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 33vw"
-                  className="object-cover object-center"
-                />
-                <div className='halftone absolute inset-0 opacity-30 mix-blend-multiply content-[""]' />
-                {!paellaVisible && (
-                  <div className="absolute top-4 left-4">
-                    <Sticker color="ink" size="sm" rotate={-6}>
-                      {tbaSticker}
-                    </Sticker>
-                  </div>
-                )}
-              </div>
-              <div className="flex grow flex-col gap-3 p-5 md:p-6">
-                <h3 className="text-2xl leading-[0.95] md:text-3xl">
-                  {tHome("activities.paella.title")}
-                </h3>
-                <p className="flex-1 text-sm md:text-base">
-                  {tHome("activities.paella.body")}
-                </p>
-                <Button
-                  as="a"
-                  {...(!paellaDisabled &&
-                    settings.paellaSignupUrl && {
-                      href: settings.paellaSignupUrl,
-                      target: "_blank",
-                      rel: "noreferrer noopener",
-                    })}
-                  disabled={paellaDisabled}
-                  className="mt-auto"
-                  variant="brand"
-                  size="lg"
-                  sticker
-                  iconRight={<ChevronRight />}
-                >
-                  {tHome(paellaDisabled ? "paellaSoon" : "paella")}
-                </Button>
-              </div>
-            </article>
-
-            <article className="shadow-sticker-lg relative flex flex-col overflow-hidden border-2 border-gray-900 bg-blue-500 text-white">
-              <div className="relative aspect-16/10 overflow-hidden border-b-2 border-gray-900">
-                <Image
-                  src={petanquePhoto?.url ?? ""}
-                  alt={petanquePhoto?.alt ?? ""}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 33vw"
-                  className="object-cover object-center"
-                />
-                <div className='halftone absolute inset-0 opacity-40 mix-blend-multiply content-[""]' />
-                {!petanqueVisible && (
-                  <div className="absolute top-4 left-4">
-                    <Sticker color="yellow" size="sm" rotate={-6}>
-                      {tbaSticker}
-                    </Sticker>
-                  </div>
-                )}
-              </div>
-              <div className="flex grow flex-col gap-3 p-5 md:p-6">
-                <h3 className="text-2xl leading-[0.95] md:text-3xl">
-                  {tHome("activities.petanque.title")}
-                </h3>
-                <p className="flex-1 text-sm md:text-base">
-                  {tHome("activities.petanque.body")}
-                </p>
-                <Button
-                  as="a"
-                  {...(!petanqueDisabled &&
-                    settings.petanqueSignupUrl && {
-                      href: settings.petanqueSignupUrl,
-                      target: "_blank",
-                      rel: "noreferrer noopener",
-                    })}
-                  disabled={petanqueDisabled}
-                  className="mt-auto"
-                  variant="accent"
-                  size="lg"
-                  sticker
-                  iconRight={<ChevronRight />}
-                >
-                  {tHome(
-                    petanqueFull
-                      ? "petanqueFull"
-                      : petanqueDisabled
-                        ? "petanqueSoon"
-                        : "petanque",
-                  )}
-                </Button>
-              </div>
-            </article>
+            {homeEvents.map((event, i) => (
+              <EventCard
+                key={event._id}
+                event={event}
+                edition={edition}
+                locale={locale}
+                tone={eventTones[i % eventTones.length]}
+              />
+            ))}
 
             <article className="shadow-sticker-lg relative overflow-hidden border-2 border-gray-900 bg-pink-300">
               <div className="grid h-full grid-cols-5 items-stretch">
                 <div className="relative col-span-2 min-h-40 border-r-2 border-gray-900">
-                  <Image
-                    src={crewPhoto?.url ?? ""}
-                    alt={crewPhoto?.alt ?? ""}
+                  <SanityImage
+                    image={home?.crewPhoto}
                     fill
                     sizes="(max-width: 1024px) 40vw, 14vw"
-                    className="object-cover object-center"
+                    className="object-cover"
                   />
                   <div className='halftone absolute inset-0 opacity-40 mix-blend-multiply content-[""]' />
                 </div>
@@ -612,13 +356,7 @@ export default async function Home({ params }: Props) {
             tear={5}
             color="pink-50"
           />
-          <PhotoMarquees
-            slides={slideshowAssets.map((a) => ({
-              url: a.url,
-              alt: a.alt,
-              lqip: a.lqip,
-            }))}
-          />
+          <PhotoMarquees slides={home?.slideshow ?? []} />
           <PaperTear
             className="top-auto bottom-0 z-40 translate-y-[30%]"
             edge="top"
@@ -628,15 +366,17 @@ export default async function Home({ params }: Props) {
         </div>
       </section>
 
-      <section className="bg-brand-500 relative text-pink-50">
-        <Doodle
-          shape="star"
-          color="royal-yellow"
-          rotate={-12}
-          className="absolute right-1/4 bottom-12 hidden h-12 md:block md:h-16"
-        />
-        <ConsentVideo />
-      </section>
+      {aftermovieId && (
+        <section className="bg-brand-500 relative text-pink-50">
+          <Doodle
+            shape="star"
+            color="royal-yellow"
+            rotate={-12}
+            className="absolute right-1/4 bottom-12 hidden h-12 md:block md:h-16"
+          />
+          <ConsentVideo youtubeId={aftermovieId} />
+        </section>
+      )}
 
       <section className="bg-brand-500 relative text-pink-50">
         <Doodle
@@ -653,45 +393,23 @@ export default async function Home({ params }: Props) {
         />
         <div className="container-wide relative z-20 pt-12 pb-[max(6rem,13vw)] md:pt-24">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-4">
-            {[
-              {
-                value: "3",
-                label: tHome("numbers.days"),
-                tone: "bg-yellow-400 text-gray-900",
-                tilt: -2,
-              },
-              {
-                value: "10+",
-                label: tHome("numbers.artists"),
-                tone: "bg-pink-50 text-gray-900",
-                tilt: 2,
-              },
-              {
-                value: "100%",
-                label: tHome("numbers.free"),
-                tone: "bg-blue-500 text-white",
-                tilt: -1,
-              },
-              {
-                value: "5K+",
-                label: tHome("numbers.visitors"),
-                tone: "bg-pink-300 text-gray-900",
-                tilt: 1.5,
-              },
-            ].map((n) => (
-              <div
-                key={n.label}
-                className={`shadow-sticker-lg relative border-2 border-gray-900 px-6 py-8 ${n.tone}`}
-                style={{ transform: `rotate(${String(n.tilt)}deg)` }}
-              >
-                <span className="font-display block text-7xl leading-[0.85] font-bold md:text-8xl xl:text-9xl">
-                  {n.value}
-                </span>
-                <span className="font-display mt-2 block text-xl leading-none font-bold uppercase md:text-2xl">
-                  {n.label}
-                </span>
-              </div>
-            ))}
+            {home?.numbers?.map(({ key, value, label }, i) => {
+              const { tone, tilt } = numberStyles[i % numberStyles.length];
+              return (
+                <div
+                  key={key}
+                  className={`shadow-sticker-lg relative border-2 border-gray-900 px-6 py-8 ${tone}`}
+                  style={{ transform: `rotate(${String(tilt)}deg)` }}
+                >
+                  <span className="font-display block text-7xl leading-[0.85] font-bold md:text-8xl xl:text-9xl">
+                    {value}
+                  </span>
+                  <span className="font-display mt-2 block text-xl leading-none font-bold uppercase md:text-2xl">
+                    {label}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
         <PaperTear edge="bottom" tear={1} color="pink-50" />
@@ -753,48 +471,25 @@ export default async function Home({ params }: Props) {
 
           <div className="lg:col-span-7">
             <div className="relative grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-              {partnerSamples.map((p, i) => {
-                const tileClass =
-                  "group shadow-sticker-sm relative flex aspect-square items-center justify-center border-2 border-gray-900 bg-gray-900 p-4";
-                const tileStyle = {
-                  transform: `rotate(${String(((i % 4) - 1.5) * 1.5)}deg)`,
-                };
-                const logoUrl = p.logo?.asset?.url;
-                const logoDims = p.logo?.asset?.metadata.dimensions;
-                const logo =
-                  logoUrl && logoDims ? (
-                    <Image
-                      src={logoUrl}
-                      alt={p.logo?.alt ?? p.name}
-                      width={logoDims.width}
-                      height={logoDims.height}
-                      unoptimized
-                      className="max-h-12 w-auto object-contain opacity-90 transition-opacity group-hover:opacity-100 md:max-h-16"
-                    />
-                  ) : null;
-                return p.website ? (
-                  <a
-                    key={p._id}
-                    href={p.website}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className={`${tileClass} transition-transform hover:-translate-y-1`}
-                    style={tileStyle}
-                    aria-label={p.name}
-                  >
-                    {logo}
-                  </a>
-                ) : (
-                  <span
-                    key={p._id}
-                    className={tileClass}
-                    style={tileStyle}
-                    aria-label={p.name}
-                  >
-                    {logo}
-                  </span>
-                );
-              })}
+              {partners.map((partner, i) => (
+                <PartnerLink
+                  key={partner._id}
+                  partner={partner}
+                  className={cn(
+                    "group shadow-sticker-sm relative flex aspect-square items-center justify-center border-2 border-gray-900 bg-gray-900 p-4",
+                    partner.website &&
+                      "transition-transform hover:-translate-y-1",
+                  )}
+                  style={{
+                    transform: `rotate(${String(((i % 4) - 1.5) * 1.5)}deg)`,
+                  }}
+                >
+                  <PartnerLogo
+                    partner={partner}
+                    className="h-auto max-h-12 w-auto opacity-90 transition-opacity group-hover:opacity-100 md:max-h-16"
+                  />
+                </PartnerLink>
+              ))}
             </div>
           </div>
         </div>

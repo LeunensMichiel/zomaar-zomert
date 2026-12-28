@@ -13,11 +13,6 @@
   "seconds": "sec",
   "festivalHasStarted": "We're off.",
   "seeYouNextYear": "See you next summer.",
-  "paella": "Sign up for the paella",
-  "petanque": "Sign up for the pétanque",
-  "paellaSoon": "Paella, soon",
-  "petanqueSoon": "Pétanque, soon",
-  "petanqueFull": "Full",
   "intro": {
     "body": "Three days of summer festival on the field in Itterbeek, the last weekend of July. Live music, cold beer and the whole neighbourhood under one tent. Free for everyone, no tickets or wristbands."
   },
@@ -47,35 +42,10 @@
     "heading": "Join in.",
     "discover": "Discover more",
     "tba": "{year} info coming",
-    "bike": {
-      "day": "Friday",
-      "title": "Zomaar Bike",
-      "body": "Mountain bike or gravel through the green western edge of Brussels. Waymarked route, food stops along the way and a terrace afterwards."
-    },
-    "run": {
-      "day": "Sunday",
-      "title": "Zomaar Run",
-      "body": "Running race over the Keperenberg. 7 or 14 km with official chip timing, starting at the tent.",
-      "bodyTba": "Running race over the Keperenberg, starting at the tent."
-    },
-    "paella": {
-      "title": "Sunday paella",
-      "body": "Long tables, one giant pan, the neighbours as company. Signing up in advance is required, so we can estimate portions better and cut down on waste."
-    },
-    "petanque": {
-      "title": "Pétanque tournament",
-      "body": "The yearly tournament, Saturday afternoon, on the field next to the tent. Signing up in advance is required, team spots are limited."
-    },
     "crew": {
       "body": "Become a volunteer or partner."
     },
     "contact": "Contact"
-  },
-  "numbers": {
-    "days": "Days",
-    "artists": "Artists",
-    "free": "Free",
-    "visitors": "Visitors"
   },
   "partners": {
     "heading": "100% Free.",

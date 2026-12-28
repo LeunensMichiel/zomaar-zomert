@@ -1,22 +1,24 @@
 import { routing } from "@lib/i18n/routing";
 import { ZZ_LATITUDE, ZZ_LONGITUDE } from "@lib/models";
 import { WINTERT_URL } from "@lib/sites";
-import { WINTERT_ARTISTS, WINTERT_END, WINTERT_START } from "@lib/wintert";
+import { getWintertPlace, isWintertUpcoming } from "@lib/wintert";
 import type { NextRequest } from "next/server";
 import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
-const TITLE = "Zomaar Wintert";
-const PLACE = "Sint-Anna-Pede, Itterbeek";
+import { getWintert } from "@/sanity/lib/data";
 
-const toIcsDate = (date: Date) =>
-  date.toISOString().replace(/[-:]|\.\d{3}/g, "");
+const TITLE = "Zomaar Wintert";
+
+const toIcsDate = (date: string) =>
+  new Date(date).toISOString().replace(/[-:]|\.\d{3}/g, "");
 
 const escapeIcs = (text: string) => text.replace(/[\\;,]/g, "\\$&");
 
 const getGoogleCalendarUrl = (
   start: string,
   end: string,
+  place: string,
   description: string,
 ) => {
   const url = new URL("https://calendar.google.com/calendar/render");
@@ -24,7 +26,7 @@ const getGoogleCalendarUrl = (
     action: "TEMPLATE",
     text: TITLE,
     dates: `${start}/${end}`,
-    location: PLACE,
+    location: place,
     details: `${description}\n${WINTERT_URL}`,
   }).toString();
   return url.toString();
@@ -35,19 +37,24 @@ export async function GET(request: NextRequest) {
   const locale = hasLocale(routing.locales, requested)
     ? requested
     : routing.defaultLocale;
+  const edition = await getWintert(locale);
+  if (!isWintertUpcoming(edition)) {
+    return new Response("No upcoming edition", { status: 404 });
+  }
   const t = await getTranslations({ locale, namespace: "wintert.calendar" });
   const description = t("description", {
-    artists: WINTERT_ARTISTS.join(" + "),
+    artists: edition.acts.join(" + "),
   });
-  const start = toIcsDate(WINTERT_START);
-  const end = toIcsDate(WINTERT_END);
+  const start = toIcsDate(edition.startsAt);
+  const end = toIcsDate(edition.endsAt);
+  const place = getWintertPlace(edition);
 
   // Android only downloads .ics files; this link opens the Google Calendar app.
   if (/android/i.test(request.headers.get("user-agent") ?? "")) {
     return new Response(null, {
       status: 302,
       headers: {
-        Location: getGoogleCalendarUrl(start, end, description),
+        Location: getGoogleCalendarUrl(start, end, place, description),
         "Cache-Control": "private, no-store",
       },
     });
@@ -63,7 +70,7 @@ export async function GET(request: NextRequest) {
     `DTSTART:${start}`,
     `DTEND:${end}`,
     `SUMMARY:${TITLE}`,
-    `LOCATION:${escapeIcs(PLACE)}`,
+    `LOCATION:${escapeIcs(place)}`,
     `GEO:${ZZ_LATITUDE};${ZZ_LONGITUDE}`,
     `DESCRIPTION:${escapeIcs(description)}`,
     `URL:${WINTERT_URL}`,

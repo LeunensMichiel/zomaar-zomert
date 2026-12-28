@@ -1,5 +1,6 @@
 "use client";
 
+import { SanityImage } from "@components/sanity-image";
 import { useScrollProgress } from "@lib/use-scroll-progress";
 import { cn } from "@lib/utils";
 import {
@@ -13,10 +14,11 @@ import {
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
-import { WintertPhoto, type WintertPhotoName } from "./photo";
+import type { SanityImage as Photo } from "@/sanity/lib/types";
+
 import { SnowLedge } from "./snow";
 
-export type Cabin = { name: WintertPhotoName; alt: string };
+export type LiftPhoto = Photo & { key: string };
 
 const SIZES = [
   "h-[44svh] w-[66svh] max-w-[82vw] md:h-[45svh] md:w-[66svh]",
@@ -32,12 +34,12 @@ const MATS = [
 ] as const;
 
 function LiftCabin({
-  cabin,
+  photo,
   index,
   swing,
   eager,
 }: {
-  cabin: Cabin;
+  photo: LiftPhoto;
   index: number;
   swing: MotionValue<number>;
   eager: boolean;
@@ -69,12 +71,14 @@ function LiftCabin({
             SIZES[index % SIZES.length],
           )}
         >
-          <WintertPhoto
-            name={cabin.name}
-            alt={cabin.alt}
+          <SanityImage
+            image={photo}
+            fill
             // Just under the real size: these photos move, so half the bytes wins.
             sizes="(max-width: 767px) 82vw, 60vh"
-            eager={eager}
+            loading={eager ? "eager" : "lazy"}
+            draggable={false}
+            className="object-cover"
           />
         </div>
       </div>
@@ -86,11 +90,11 @@ function LiftCabin({
 export function SkiLift({
   title,
   label,
-  cabins,
+  photos,
 }: {
   title: string;
   label: string;
-  cabins: readonly Cabin[];
+  photos: LiftPhoto[];
 }) {
   const sectionRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLUListElement>(null);
@@ -141,10 +145,10 @@ export function SkiLift({
             style={{ x }}
             className="flex w-max items-start gap-10 px-[8vw] will-change-transform motion-reduce:will-change-auto md:gap-20 md:px-[14vw]"
           >
-            {cabins.map((cabin, i) => (
+            {photos.map((photo, i) => (
               <LiftCabin
-                key={cabin.name}
-                cabin={cabin}
+                key={photo.key}
+                photo={photo}
                 index={i}
                 swing={swing}
                 eager={near}

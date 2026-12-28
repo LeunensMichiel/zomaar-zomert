@@ -1,5 +1,4 @@
 import { Doodle } from "@components/doodle";
-import { FitText } from "@components/fit-text";
 import { FooterPhotoParallax } from "@components/footer-photo-parallax";
 import { FooterStarSpin } from "@components/footer-star-spin";
 import { FOOTER_TEAR_VAR } from "@components/footer-tear-color";
@@ -7,22 +6,18 @@ import { GrainOverlay } from "@components/grain-overlay";
 import { HotGradient } from "@components/hot-gradient";
 import { LocaleSwitcher } from "@components/locale-switcher";
 import { PaperTear } from "@components/paper-tear";
+import { PartnerLink, PartnerLogo } from "@components/partner-logo";
 import { SOCIAL_ICONS } from "@components/social-icons";
 import { Sticker } from "@components/sticker";
 import { Link } from "@lib/i18n/navigation";
+import type { Locale } from "@lib/i18n/routing";
 import { getEdition } from "@lib/models";
+import { formatWeekday } from "@lib/time";
 import { cn } from "@lib/utils";
-import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { client } from "@/sanity/lib/client";
-import {
-  type Partner,
-  PARTNERS_QUERY,
-  SITE_SETTINGS_QUERY,
-  type SiteSettings,
-  type SocialNetwork,
-} from "@/sanity/lib/queries";
+import { getPartners, getSettings } from "@/sanity/lib/data";
+import type { Partner, SocialNetwork } from "@/sanity/lib/types";
 
 const socialTileMap: Record<SocialNetwork, string> = {
   instagram: "bg-pink-400 text-gray-950",
@@ -30,6 +25,8 @@ const socialTileMap: Record<SocialNetwork, string> = {
   spotify: "bg-brand-500 text-white",
   youtube: "bg-blue-500 text-white",
   tiktok: "bg-gray-950 text-white",
+  soundcloud: "bg-brand-500 text-white",
+  website: "bg-yellow-400 text-gray-950",
 };
 
 const SOCIAL_ROTATIONS = [-4, 3, -2, 4, -3];
@@ -100,72 +97,42 @@ const partnerLogoSize = (
   }
 };
 
-function PartnerLogo({
+function FooterPartner({
   partner,
   tier,
 }: {
   partner: Partner;
   tier: "lead" | "support";
 }) {
-  const sizeClass = partnerLogoSize(partner.logoSize, tier);
-  const className = cn(
-    "inline-flex items-center justify-center transition-opacity",
-    tier === "lead"
-      ? "max-w-44 hover:opacity-80"
-      : "max-w-32 opacity-60 hover:opacity-100",
-    sizeClass,
-  );
-  const logoUrl = partner.logo?.asset?.url;
-  const logoDims = partner.logo?.asset?.metadata.dimensions;
-  const content =
-    logoUrl && logoDims ? (
-      <Image
-        src={logoUrl}
-        alt={partner.logo?.alt ?? partner.name}
-        width={logoDims.width}
-        height={logoDims.height}
-        unoptimized
-        className="h-full w-full object-contain"
-      />
-    ) : (
-      <FitText
-        text={partner.name}
-        className={cn(
-          "font-display leading-none text-white",
-          tier === "lead" ? "text-xl lg:text-2xl" : "text-sm lg:text-base",
-        )}
-      />
-    );
-  return partner.website ? (
-    <a
-      href={partner.website}
-      target="_blank"
-      rel="noreferrer noopener"
-      className={className}
+  return (
+    <PartnerLink
+      partner={partner}
+      className={cn(
+        "inline-flex items-center justify-center transition-opacity",
+        tier === "lead"
+          ? "max-w-44 hover:opacity-80"
+          : "max-w-32 opacity-60 hover:opacity-100",
+        partnerLogoSize(partner.logoSize, tier),
+      )}
     >
-      {content}
-    </a>
-  ) : (
-    <span className={className}>{content}</span>
+      <PartnerLogo
+        partner={partner}
+        nameClassName={
+          tier === "lead" ? "text-xl lg:text-2xl" : "text-sm lg:text-base"
+        }
+      />
+    </PartnerLink>
   );
 }
 
 export async function Footer() {
-  const lang = await getLocale();
+  const lang = (await getLocale()) as Locale;
   const t = await getTranslations({ locale: lang, namespace: "common" });
   const year = new Date().getFullYear();
 
   const [partners, settings] = await Promise.all([
-    client.fetch<Partner[]>(
-      PARTNERS_QUERY,
-      {},
-      { next: { tags: ["partner"] } },
-    ),
-    client.fetch<SiteSettings | null>(
-      SITE_SETTINGS_QUERY,
-      { locale: lang },
-      { next: { tags: ["siteSettings"] } },
-    ),
+    getPartners(),
+    getSettings(lang),
   ]);
   const leadPartners = partners.filter((p) => p.tier === 1);
   const supportPartners = partners.filter((p) => p.tier !== 1);
@@ -282,7 +249,7 @@ export async function Footer() {
                     <FooterLink
                       href={{ pathname: "/line-up", query: { date } }}
                     >
-                      {new Date(date).toLocaleString(lang, { weekday: "long" })}
+                      {formatWeekday(date, lang)}
                     </FooterLink>
                   </li>
                 ))}
@@ -336,7 +303,7 @@ export async function Footer() {
                   key={p._id}
                   className="flex basis-[calc(50%-1rem)] items-center justify-center md:basis-[calc(33.333%-2rem)] lg:basis-[calc(25%-3rem)]"
                 >
-                  <PartnerLogo partner={p} tier="lead" />
+                  <FooterPartner partner={p} tier="lead" />
                 </div>
               ))}
             </div>
@@ -359,7 +326,7 @@ export async function Footer() {
 
                 <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-6 md:gap-x-12 lg:gap-x-14">
                   {supportPartners.map((p) => (
-                    <PartnerLogo key={p._id} partner={p} tier="support" />
+                    <FooterPartner key={p._id} partner={p} tier="support" />
                   ))}
                 </div>
               </>

@@ -3,107 +3,102 @@ import { orderRankField } from "@sanity/orderable-document-list";
 import { type ReactNode } from "react";
 import { defineField, defineType } from "sanity";
 
-const PALETTES = [
-  { title: "Royal yellow", value: "royal-yellow" },
-  { title: "Blue cola", value: "blue-cola" },
-  { title: "Summer red", value: "summer-red" },
-  { title: "Bubblegum", value: "bubblegum" },
-  { title: "Milkshake", value: "milkshake" },
-] as const;
+import { dutch, type LocalizedEntry } from "../lib/localized";
+import { imageField, localizedField, showWhen } from "./fields";
 
 const LAYOUTS = [
-  { title: "Body — title + paragraph", value: "body" },
-  { title: "Poster — big display text", value: "poster" },
-  { title: "Polaroid — photo + caption", value: "polaroid" },
-  { title: "Map — Sint-Anna-Pede venue map", value: "map" },
-] as const;
-
-const WIDTHS = [
-  { title: "Narrow (⅓)", value: "narrow" },
-  { title: "Wide (⅔)", value: "wide" },
-  { title: "Full row", value: "full" },
-] as const;
+  { title: "Tekst met een titel", value: "body" },
+  { title: "Affiche met één groot woord", value: "poster" },
+  { title: "Polaroid met een foto", value: "polaroid" },
+  { title: "Kaart van de wei", value: "map" },
+];
 
 export const infoBlock = defineType({
   name: "infoBlock",
-  title: "Info blocks",
+  title: "Praktische info",
   type: "document",
   icon: InfoOutlineIcon,
+  groups: [
+    { name: "content", title: "Inhoud", default: true },
+    { name: "look", title: "Uitzicht" },
+  ],
   fields: [
     defineField({
       name: "layout",
-      description: "Visual treatment for this block.",
+      title: "Soort blok",
       type: "string",
-      options: { list: [...LAYOUTS], layout: "radio" },
+      group: "content",
+      options: { list: LAYOUTS, layout: "radio" },
       initialValue: "body",
       validation: (rule) => rule.required(),
     }),
+    localizedField({
+      name: "title",
+      title: "Titel",
+      description: "Bij een affiche is dit de kleine tekst erboven.",
+      group: "content",
+      hidden: showWhen("layout", "body", "poster", "map"),
+    }),
+    localizedField({
+      name: "display",
+      title: "Groot woord",
+      description: "Bv. “Gratis.”",
+      group: "content",
+      hidden: showWhen("layout", "poster"),
+    }),
+    localizedField({
+      name: "content",
+      title: "Tekst",
+      kind: "SimpleBlockContent",
+      group: "content",
+      hidden: showWhen("layout", "body", "poster"),
+    }),
+    imageField({
+      name: "photo",
+      title: "Foto",
+      group: "content",
+      hidden: showWhen("layout", "polaroid"),
+    }),
+    localizedField({
+      name: "photoCaption",
+      title: "Onderschrift",
+      group: "content",
+      hidden: showWhen("layout", "polaroid"),
+    }),
     defineField({
       name: "palette",
-      description:
-        "Festival color preset — binds background, text and accent colors. Ignored for the map layout.",
+      title: "Kleur",
       type: "string",
-      options: { list: [...PALETTES], layout: "dropdown" },
+      group: "look",
+      options: {
+        list: [
+          { title: "Geel", value: "royal-yellow" },
+          { title: "Blauw", value: "blue-cola" },
+          { title: "Rood", value: "summer-red" },
+          { title: "Roze", value: "bubblegum" },
+          { title: "Lichtroze", value: "milkshake" },
+        ],
+        layout: "radio",
+      },
       initialValue: "royal-yellow",
       validation: (rule) => rule.required(),
     }),
     defineField({
       name: "width",
-      description: "Grid width at desktop. Narrow = ⅓, wide = ⅔, full = row.",
+      title: "Breedte",
+      description: "Op een gsm neemt elk blok de volle breedte.",
       type: "string",
-      options: { list: [...WIDTHS], layout: "radio" },
+      group: "look",
+      options: {
+        list: [
+          { title: "Een derde", value: "narrow" },
+          { title: "Twee derde", value: "wide" },
+          { title: "Volle rij", value: "full" },
+        ],
+        layout: "radio",
+      },
       initialValue: "narrow",
       validation: (rule) => rule.required(),
-    }),
-    defineField({
-      name: "title",
-      title: "Title",
-      description:
-        "Body: heading. Poster: optional eyebrow above the display text. Map: sticker label overlaid on the map. Polaroid: ignored.",
-      type: "internationalizedArrayString",
-      hidden: ({ parent }: { parent?: { layout?: string } }) =>
-        parent?.layout === "polaroid",
-    }),
-    defineField({
-      name: "display",
-      title: "Display text (poster)",
-      description:
-        "Huge headline shown in poster layout — e.g. “FREE!” or “FAIR.”. Used only when layout = poster.",
-      type: "internationalizedArrayString",
-      hidden: ({ parent }: { parent?: { layout?: string } }) =>
-        parent?.layout !== "poster",
-    }),
-    defineField({
-      name: "content",
-      title: "Body copy",
-      description:
-        "Rich text — supports bold, emphasis and links. Used by body + poster layouts.",
-      type: "internationalizedArraySimpleBlockContent",
-      hidden: ({ parent }: { parent?: { layout?: string } }) =>
-        parent?.layout === "polaroid" || parent?.layout === "map",
-    }),
-    defineField({
-      name: "photo",
-      title: "Polaroid photo",
-      type: "image",
-      options: { hotspot: true },
-      fields: [
-        defineField({
-          name: "alt",
-          title: "Alternative text",
-          type: "string",
-        }),
-      ],
-      hidden: ({ parent }: { parent?: { layout?: string } }) =>
-        parent?.layout !== "polaroid",
-    }),
-    defineField({
-      name: "photoCaption",
-      title: "Polaroid caption",
-      description: "Handwritten-style caption below the polaroid photo.",
-      type: "internationalizedArrayString",
-      hidden: ({ parent }: { parent?: { layout?: string } }) =>
-        parent?.layout !== "polaroid",
     }),
     orderRankField({ type: "infoBlock" }),
   ],
@@ -115,27 +110,20 @@ export const infoBlock = defineType({
       photoCaption: "photoCaption",
       media: "photo",
     },
-    prepare(selection: {
+    prepare: (sel: {
       layout?: string;
-      title?: { language?: string; value?: string }[];
-      display?: { language?: string; value?: string }[];
-      photoCaption?: { language?: string; value?: string }[];
+      title?: LocalizedEntry[];
+      display?: LocalizedEntry[];
+      photoCaption?: LocalizedEntry[];
       media?: unknown;
-    }) {
-      const nl = (
-        arr: { language?: string; value?: string }[] | undefined,
-      ): string | undefined =>
-        arr?.find((v) => v.language === "nl")?.value ?? arr?.[0]?.value;
-      const title =
-        nl(selection.display) ??
-        nl(selection.title) ??
-        nl(selection.photoCaption) ??
-        "(untitled)";
-      return {
-        title,
-        subtitle: selection.layout,
-        media: selection.media as ReactNode,
-      };
-    },
+    }) => ({
+      title:
+        dutch(sel.display) ??
+        dutch(sel.title) ??
+        dutch(sel.photoCaption) ??
+        "(zonder titel)",
+      subtitle: LAYOUTS.find(({ value }) => value === sel.layout)?.title,
+      media: sel.media as ReactNode,
+    }),
   },
 });

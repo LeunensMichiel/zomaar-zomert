@@ -1,7 +1,9 @@
 {
   "seo": {
     "title": "Zomaar Wintert · Free après-ski in Itterbeek · {date}",
-    "description": "Free après-ski in Sint-Anna-Pede, Itterbeek. On {date} from 5 pm, with DJ Squirre, Double-U, a jenever bar and a food truck."
+    "description": "Free après-ski in {place}. On {date} from {time}, with {artists}, a jenever bar and a food truck.",
+    "titleTba": "Zomaar Wintert · Free après-ski in Itterbeek",
+    "descriptionTba": "Free après-ski in {place}, with DJs, a jenever bar and a food truck. Next date to follow."
   },
   "nav": {
     "label": "On this page",
@@ -11,51 +13,28 @@
     "contact": "Contact"
   },
   "hero": {
-    "time": "from 5 pm",
-    "place": "Itterbeek",
-    "spot": "Sint-Anna-Pede",
+    "from": "from {time}",
     "free": "Free entrance",
-    "agenda": "Add to calendar"
+    "agenda": "Add to calendar",
+    "tba": "Date to come"
   },
   "calendar": {
     "description": "Après-ski. {artists}. Free entrance."
   },
-  "pitch": {
-    "line1": "Itterbeek has no mountains.",
-    "line2": "Just après-ski.",
-    "body": "One Saturday in February, Sint-Anna-Pede turns into a ski village. With a proper buzz, music, shots and a tent full of party people."
-  },
   "lineup": {
-    "title": "Line-up"
+    "title": "Line-up",
+    "tba": "Names soon"
   },
   "lift": {
     "title": "Laaaast Winter",
-    "label": "Photos from last winter",
-    "photos": {
-      "hug": "Three friends in a big hug, laughing at the camera",
-      "gang": "A gang of friends piled up on the dance floor",
-      "hands": "People dancing hand in hand with their arms in the air",
-      "laugh": "Two friends roaring with laughter, beer in hand",
-      "decks": "A DJ at the decks, looking out over a packed tent",
-      "peace": "A big group laughing and waving on the dance floor",
-      "shots": "Shots being poured at the bar",
-      "camera": "A woman looking up at her camera, laughing",
-      "bucket": "Someone carrying a bucket full of cups through the crowd",
-      "friends": "Two men laughing out loud in the tent"
-    }
+    "label": "Photos from last winter"
   },
   "stops": {
     "title": "En route",
     "bar": {
-      "title": "Jenever bar",
-      "body": "Word has it a shot of Jägermeister does wonders for a tickly cough.",
       "glass": "Empty glass {number}",
       "refill": "Fill 'em up",
       "hint": "Tap 'em dry."
-    },
-    "food": {
-      "title": "Food truck",
-      "body": "Line your stomach first. Every good night starts there."
     },
     "apres": {
       "title": "Après-ski"
@@ -81,14 +60,13 @@
     "pass": "Ski pass",
     "when": "When",
     "from": "From",
-    "time": "5 pm",
     "where": "Where",
-    "place": "Sint-Anna-Pede, Itterbeek",
     "price": "Price",
     "free": "Free entrance",
     "with": "With",
     "agenda": "Add to calendar",
-    "route": "Get directions"
+    "route": "Get directions",
+    "dateTba": "Date to follow"
   },
   "contact": {
     "title": "Questions?",

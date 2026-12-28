@@ -297,7 +297,7 @@ export function CountdownHero({ edition }: { edition: Edition }) {
   const reducedMotion = useReducedMotion();
   const [diff, setDiff] = useState<number | null>(null);
   const [mountedAt] = useState(() => Date.now());
-  const target = new Date(`${edition.friday} 16:00:00`).getTime();
+  const target = new Date(`${edition.friday}T16:00:00+02:00`).getTime();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- avoid 1s delay before first tick; Date.now() is not SSR-safe
@@ -315,7 +315,7 @@ export function CountdownHero({ edition }: { edition: Edition }) {
   if (ended) {
     return (
       <EndedState
-        pastFestival={mountedAt >= new Date(edition.monday).getTime()}
+        pastFestival={mountedAt >= new Date(edition.end).getTime()}
         editionYear={edition.year}
       />
     );

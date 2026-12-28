@@ -2,6 +2,15 @@ import { DiamondIcon } from "@sanity/icons/Diamond";
 import { type ReactNode } from "react";
 import { defineField, defineType } from "sanity";
 
+import { imageField, urlField } from "./fields";
+
+const TIERS = [
+  { title: "1. Partner (grote kaart)", value: 1 },
+  { title: "2. Premium", value: 2 },
+  { title: "3. Plus", value: 3 },
+  { title: "4. Basic", value: 4 },
+];
+
 export const partner = defineType({
   name: "partner",
   title: "Partners",
@@ -10,89 +19,77 @@ export const partner = defineType({
   fields: [
     defineField({
       name: "name",
+      title: "Naam",
       type: "string",
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: "tier",
-      title: "Sponsorship tier",
-      type: "number",
+      name: "active",
+      title: "Doet mee dit jaar",
       description:
-        "Tier 1 are the lead partners shown in big cards. Tiers 2–4 appear as smaller logos.",
-      options: {
-        list: [
-          { title: "Tier 1 — Partner", value: 1 },
-          { title: "Tier 2 — Premium", value: 2 },
-          { title: "Tier 3 — Plus", value: 3 },
-          { title: "Tier 4 — Basic", value: 4 },
-        ],
-        layout: "radio",
-      },
-      validation: (rule) => rule.required().integer().min(1).max(4),
+        "Zet uit in plaats van te verwijderen, dan blijft het logo bewaard.",
+      type: "boolean",
+      initialValue: true,
     }),
     defineField({
+      name: "tier",
+      title: "Formule",
+      type: "number",
+      options: { list: TIERS, layout: "radio" },
+      validation: (rule) => rule.required().integer().min(1).max(4),
+    }),
+    imageField({
       name: "logo",
-      title: "Logo (white on dark)",
-      type: "image",
-      options: { hotspot: true },
-      fields: [
-        defineField({
-          name: "alt",
-          title: "Alternative text",
-          type: "string",
-        }),
-      ],
+      title: "Logo",
+      description:
+        "Een wit logo met doorzichtige achtergrond, liefst svg. Zonder logo toont de site de naam.",
+      hotspot: false,
     }),
     defineField({
       name: "logoSize",
-      title: "Logo display size",
+      title: "Grootte van het logo",
+      description:
+        "Lijkt het logo kleiner of groter dan de rest? Stuur hier bij.",
       type: "string",
-      description: "Visual scale of the logo inside its card.",
       options: {
         list: [
-          { title: "Small", value: "sm" },
-          { title: "Medium", value: "md" },
-          { title: "Large", value: "lg" },
-          { title: "Extra large", value: "xl" },
+          { title: "Klein", value: "sm" },
+          { title: "Gewoon", value: "md" },
+          { title: "Groot", value: "lg" },
+          { title: "Extra groot", value: "xl" },
         ],
         layout: "radio",
+        direction: "horizontal",
       },
       initialValue: "md",
     }),
-    defineField({
+    urlField({
       name: "website",
-      type: "url",
-      validation: (rule) => rule.uri({ scheme: ["http", "https"] }),
-    }),
-    defineField({
-      name: "active",
-      title: "Active this edition",
-      type: "boolean",
-      description: "Inactive partners are hidden from the public site.",
-      initialValue: true,
+      title: "Website",
+      placeholder: "https://www.voorbeeld.be",
     }),
   ],
   preview: {
     select: { title: "name", media: "logo", tier: "tier", active: "active" },
-    prepare(selection: {
+    prepare: (sel: {
       title?: string;
       media?: unknown;
       tier?: number;
       active?: boolean;
-    }) {
-      const tierLabel = selection.tier
-        ? `Tier ${String(selection.tier)}`
-        : "No tier";
-      return {
-        title: selection.title,
-        subtitle: selection.active ? tierLabel : `${tierLabel} · inactive`,
-        media: selection.media as ReactNode,
-      };
-    },
+    }) => ({
+      title: sel.title,
+      subtitle: [
+        !sel.active && "Doet niet mee",
+        TIERS.find(({ value }) => value === sel.tier)?.title,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      media: sel.media as ReactNode,
+    }),
   },
   orderings: [
     {
-      title: "Tier, then name",
+      title: "Formule, dan naam",
       name: "tierName",
       by: [
         { field: "tier", direction: "asc" },

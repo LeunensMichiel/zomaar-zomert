@@ -6045,6 +6045,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@sanity/locale-nl-nl@npm:^1.1.44":
+  version: 1.1.44
+  resolution: "@sanity/locale-nl-nl@npm:1.1.44"
+  peerDependencies:
+    sanity: ^3.22.0 || ^4.0.0-0 || ^5.0.0-0 || ^6.0.0 || ^7.0.0
+  checksum: 10c0/f7532ce85fbb55caf115b379309d4846f462542028548b16429b01fd5a13c3821280c78a8a73a1b6d89e18bb52e7be05098811d000f56240b05d0a5f3acd462b
+  languageName: node
+  linkType: hard
+
 "@sanity/logos@npm:^2.2.6":
   version: 2.2.6
   resolution: "@sanity/logos@npm:2.2.6"
@@ -17071,8 +17080,8 @@ __metadata:
     "@next/third-parties": "npm:^16.5.3"
     "@react-email/ui": "npm:6.11.23"
     "@sanity/icons": "npm:^5.4.1"
-    "@sanity/image-url": "npm:^2.2.0"
     "@sanity/language-filter": "npm:^6.0.3"
+    "@sanity/locale-nl-nl": "npm:^1.1.44"
     "@sanity/orderable-document-list": "npm:^3.0.4"
     "@sanity/vision": "npm:^7.1.0"
     "@tailwindcss/postcss": "npm:^4.3.5"

@@ -13,11 +13,6 @@
   "seconds": "s.",
   "festivalHasStarted": "C'est parti.",
   "seeYouNextYear": "À l'été prochain.",
-  "paella": "Inscris-toi pour la paella",
-  "petanque": "Inscris-toi pour la pétanque",
-  "paellaSoon": "Paella, bientôt",
-  "petanqueSoon": "Pétanque, bientôt",
-  "petanqueFull": "Complet",
   "intro": {
     "body": "Trois jours de festival d'été dans le pré à Itterbeek, le dernier week-end de juillet. Musique live, bière fraîche et tout le quartier sous un même chapiteau. Gratuit pour tous, sans billets ni bracelets."
   },
@@ -47,35 +42,10 @@
     "heading": "Participez.",
     "discover": "En savoir plus",
     "tba": "Infos {year} à venir",
-    "bike": {
-      "day": "Vendredi",
-      "title": "Zomaar Bike",
-      "body": "VTT ou gravel à travers la ceinture verte de l'ouest de Bruxelles. Parcours fléché, ravitaillements en route et une terrasse à l'arrivée."
-    },
-    "run": {
-      "day": "Dimanche",
-      "title": "Zomaar Run",
-      "body": "Course sur le Keperenberg. 7 ou 14 km avec chronométrage officiel, départ à la tente.",
-      "bodyTba": "Course sur le Keperenberg, départ au chapiteau."
-    },
-    "paella": {
-      "title": "Paella du dimanche",
-      "body": "Longues tablées, une poêle géante et les voisins en compagnie. L'inscription à l'avance est obligatoire, ainsi nous estimons mieux les portions et évitons le gaspillage."
-    },
-    "petanque": {
-      "title": "Tournoi de pétanque",
-      "body": "Le tournoi annuel, samedi après-midi, dans le pré à côté du chapiteau. L'inscription à l'avance est obligatoire, le nombre d'équipes est limité."
-    },
     "crew": {
       "body": "Deviens bénévole ou partenaire."
     },
     "contact": "Contact"
-  },
-  "numbers": {
-    "days": "Jours",
-    "artists": "Artistes",
-    "free": "Gratuit",
-    "visitors": "Visiteurs"
   },
   "partners": {
     "heading": "100% Gratuit.",

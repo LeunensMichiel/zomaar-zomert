@@ -1,85 +1,68 @@
 "use client";
 
+import { SanityImage } from "@components/sanity-image";
 import { Sticker } from "@components/sticker";
 import { Link } from "@lib/i18n/navigation";
-import { cn, hotspotPosition } from "@lib/utils";
-import Image from "next/image";
+import { formatShortWeekday, formatTimeRange, formatWeekday } from "@lib/time";
+import { cn } from "@lib/utils";
 import { useLocale } from "next-intl";
+import type { ComponentProps } from "react";
 
-import { type Artist } from "@/sanity/lib/queries";
+import type { SanityImage as Photo } from "@/sanity/lib/types";
 
-import { TBACard } from "../../_components/tba-card";
-
-type Tone = "blue" | "brand" | "pink";
+export type LineUpTone = "blue" | "brand" | "pink";
 
 type Props = {
-  artist: Artist;
-  hour: string;
+  href: ComponentProps<typeof Link>["href"];
+  name: string;
+  photo: Photo | null;
   date: string;
-  tone: Tone;
+  start: string | null;
+  end: string | null;
+  tone: LineUpTone;
   tilt?: number;
-  tbaLabel: string;
 };
 
-const toneClass: Record<Tone, string> = {
+const toneClass: Record<LineUpTone, string> = {
   blue: "bg-blue-500 text-white",
   brand: "bg-brand-500 text-white",
   pink: "bg-pink-300 text-gray-900",
 };
 
-const cardFrame =
-  "group relative flex h-full w-full flex-col border-2 border-gray-900 shadow-sticker md:shadow-sticker-lg text-left";
-
-export function LineUpArtistCard({
-  artist,
-  hour,
+/** An act or a side activity: both have a photo, a day and a time. */
+export function LineUpCard({
+  href,
+  name,
+  photo,
   date,
+  start,
+  end,
   tone,
   tilt = 0,
-  tbaLabel,
 }: Props) {
-  const lang = useLocale();
-  const isTBA = artist.name === "TBA";
-  const style = { transform: `rotate(${String(tilt)}deg)` };
-
-  if (isTBA) {
-    return <TBACard tone={tone} tilt={tilt} tbaLabel={tbaLabel} size="md" />;
-  }
-
-  const dayLabel = new Date(date).toLocaleString(lang, { weekday: "long" });
-  // Strips the trailing period nl/fr add (e.g. "vr.").
-  const shortDayLabel = new Date(date)
-    .toLocaleString(lang, { weekday: "short" })
-    .replace(/\.$/, "");
+  const locale = useLocale();
+  const time = formatTimeRange(start, end);
+  const withTime = (day: string) => [day, time].filter(Boolean).join(" · ");
 
   return (
     <Link
-      href={{
-        pathname: "/line-up/[slug]",
-        params: { slug: artist.slug ?? "" },
-      }}
+      href={href}
       className={cn(
-        cardFrame,
+        "group shadow-sticker md:shadow-sticker-lg relative flex h-full w-full cursor-pointer flex-col border-2 border-gray-900 text-left transition-transform hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-none",
         toneClass[tone],
-        "cursor-pointer transition-transform hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-none",
       )}
-      style={style}
+      style={{ transform: `rotate(${String(tilt)}deg)` }}
     >
       <div className="relative aspect-4/5 overflow-hidden border-b-2 border-gray-900">
-        <Image
-          src={artist.imgSrc}
-          alt={artist.name}
+        <SanityImage
+          image={photo}
+          alt={name}
           fill
           sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          className="object-cover object-center transition-transform group-hover:scale-105"
-          style={{ objectPosition: hotspotPosition(artist.imgHotspot) }}
-          placeholder={artist.imgLqip ? "blur" : "empty"}
-          blurDataURL={artist.imgLqip ?? undefined}
+          className="object-cover transition-transform group-hover:scale-105"
         />
         <div className="absolute top-2 left-2 z-20 md:top-3 md:left-3">
-          {/* Smaller padding + text on mobile so the sticker covers
-              less of the artist's face. Size "sm" defaults restore
-              from md: onwards. */}
+          {/* Smaller on phones, so it covers less of the artist's face. */}
           <Sticker
             color="ink"
             size="sm"
@@ -87,10 +70,10 @@ export function LineUpArtistCard({
             className="px-2 py-1 text-xs md:px-3 md:py-1.5 md:text-base"
           >
             <span className="md:hidden">
-              {shortDayLabel} · {hour}
+              {withTime(formatShortWeekday(date, locale))}
             </span>
             <span className="hidden md:inline">
-              {dayLabel} · {hour}
+              {withTime(formatWeekday(date, locale))}
             </span>
           </Sticker>
         </div>
@@ -98,7 +81,7 @@ export function LineUpArtistCard({
       <div className="flex flex-1 flex-col justify-end px-4 py-3 md:px-5 md:py-4">
         <div className="flex items-baseline justify-between gap-2">
           <span className="font-display block text-xl leading-[0.9] font-bold wrap-break-word uppercase md:text-2xl xl:text-3xl">
-            {artist.name}
+            {name}
           </span>
           <span
             aria-hidden="true"
