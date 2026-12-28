@@ -1,6 +1,7 @@
 import { type Brand, SITE_URL, WINTERT_URL } from "@lib/sites";
 
-export const ASSETS_URL = `${SITE_URL}/assets/email`;
+// The live site, also in development: mail apps can't load from localhost.
+export const ASSETS_URL = "https://zomaarzomert.be/assets/email";
 
 type EmailBrand = {
   name: string;

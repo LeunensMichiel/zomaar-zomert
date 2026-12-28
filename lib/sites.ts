@@ -1,20 +1,21 @@
-export const SITE_URL = process.env.SITE_URL ?? "https://zomaarzomert.be";
-export const WINTERT_URL =
-  process.env.WINTERT_URL ?? "https://wintert.zomaarzomert.be";
-
 export type Brand = "zomert" | "wintert";
 
-const SUMMER_HOSTS = ["zomaarzomert.be", "www.zomaarzomert.be"];
+// Adds a missing https://, without which every link and email breaks.
+const toOrigin = (url: string) =>
+  new URL(url.includes("://") ? url : `https://${url}`).origin;
 
-type HeadersLike = Pick<Headers, "get">;
+export const SITE_URL = toOrigin(process.env.SITE_URL || "zomaarzomert.be");
+export const WINTERT_URL = toOrigin(
+  process.env.WINTERT_URL || "wintert.zomaarzomert.be",
+);
 
-const getHostname = (headers: HeadersLike) =>
+const getHostname = (headers: Headers) =>
   (headers.get("x-forwarded-host") ?? headers.get("host") ?? "")
     .split(":")[0]
     .toLowerCase();
 
-export const isWintertHost = (headers: HeadersLike) =>
+export const isWintertHost = (headers: Headers) =>
   getHostname(headers).startsWith("wintert.");
 
-export const isSummerProductionHost = (headers: HeadersLike) =>
-  SUMMER_HOSTS.includes(getHostname(headers));
+export const isSummerProductionHost = (headers: Headers) =>
+  /^(www\.)?zomaarzomert\.be$/.test(getHostname(headers));
