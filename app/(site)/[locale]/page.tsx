@@ -83,15 +83,12 @@ export default async function Home({ params }: Props) {
   );
   const headliners: Headliner[] = [
     ...visibleHeadliners,
-    ...Array.from(
-      { length: 3 - visibleHeadliners.length },
-      (): Headliner => ({
-        name: "TBA",
-        hour: "",
-        day: "friday",
-        imgSrc: "",
-      }),
-    ),
+    ...Array.from({ length: 3 - visibleHeadliners.length }, (): Headliner => ({
+      name: "TBA",
+      hour: "",
+      day: "friday",
+      imgSrc: "",
+    })),
   ];
 
   const partnerSamples = await client.fetch<Partner[]>(

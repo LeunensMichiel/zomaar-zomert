@@ -1,6 +1,6 @@
 "use client";
 
-import { Dialog as BaseDialog } from "@base-ui-components/react/dialog";
+import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Facebook } from "@components/icons/facebook";
 import { Instagram } from "@components/icons/instagram";
 import { Youtube } from "@components/icons/youtube";

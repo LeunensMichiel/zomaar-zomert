@@ -1,13 +1,11 @@
-import {
-  BoltIcon,
-  CalendarIcon,
-  ClockIcon,
-  CogIcon,
-  IceCreamIcon,
-  InfoOutlineIcon,
-  LemonIcon,
-  StarIcon,
-} from "@sanity/icons";
+import { BoltIcon } from "@sanity/icons/Bolt";
+import { CalendarIcon } from "@sanity/icons/Calendar";
+import { ClockIcon } from "@sanity/icons/Clock";
+import { CogIcon } from "@sanity/icons/Cog";
+import { IceCreamIcon } from "@sanity/icons/IceCream";
+import { InfoOutlineIcon } from "@sanity/icons/InfoOutline";
+import { LemonIcon } from "@sanity/icons/Lemon";
+import { StarIcon } from "@sanity/icons/Star";
 import { orderableDocumentListDeskItem } from "@sanity/orderable-document-list";
 import type { StructureResolver } from "sanity/structure";
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import { cn } from "@lib/utils";
+import { motion, type Variants } from "motion/react";
 import { type ReactNode } from "react";
 
 type Variant = "card" | "photo" | "bio";
@@ -42,17 +43,13 @@ const variants: Record<Variant, Variants> = {
 };
 
 export function Reveal({ children, variant, className, style }: Props) {
-  const reduced = useReducedMotion();
-  if (reduced) {
-    return (
-      <div className={className} style={style}>
-        {children}
-      </div>
-    );
-  }
+  // Reduced motion in CSS: branching the markup on it breaks hydration.
   return (
     <motion.div
-      className={className}
+      className={cn(
+        "motion-reduce:transform-none! motion-reduce:opacity-100!",
+        className,
+      )}
       style={style}
       initial="hidden"
       animate="show"

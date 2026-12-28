@@ -6,7 +6,7 @@ Next.js 16 (App Router, Turbopack) site for the Belgian summer festival _Zomaar 
 
 ## Commands
 
-Yarn 4 (Berry), Node >= 24.
+Yarn 4 (Berry), Node >= 26.
 
 - `yarn dev` / `yarn build` / `yarn start`
 - `yarn lint` — eslint, type-checked rules

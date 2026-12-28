@@ -4,7 +4,7 @@ import { Sticker } from "@components/sticker";
 import { usePathname, useRouter } from "@lib/i18n/navigation";
 import { type Edition } from "@lib/models";
 import { cn } from "@lib/utils";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, stagger, useReducedMotion } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useCallback, useMemo } from "react";
@@ -247,7 +247,6 @@ export function LineUpClient({
               showHeading={showAll}
               lang={lang}
               tbaLabel={t("tba")}
-              reducedMotion={reducedMotion ?? false}
               animationType={showAll ? "deal" : "flip"}
               dayIndex={dayIndex}
             />
@@ -265,7 +264,6 @@ type DaySectionProps = {
   showHeading: boolean;
   lang: string;
   tbaLabel: string;
-  reducedMotion: boolean;
   animationType: "deal" | "flip";
   dayIndex: number;
 };
@@ -276,7 +274,6 @@ function DaySection({
   showHeading,
   lang,
   tbaLabel,
-  reducedMotion,
   animationType,
   dayIndex,
 }: DaySectionProps) {
@@ -306,25 +303,24 @@ function DaySection({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items.length]);
 
-  const containerVariants = reducedMotion
-    ? undefined
-    : {
-        hidden: { opacity: 1 },
-        show: {
-          opacity: 1,
-          transition:
-            animationType === "deal"
-              ? {
-                  staggerChildren: 0.09,
-                  delayChildren: 0.1 + dayIndex * 0.35,
-                }
-              : {
-                  // Flip mode handles delay per-card via the shuffled
-                  // order in `flipItem.show` — no parent stagger.
-                  delayChildren: 0.05,
-                },
-        },
-      };
+  const containerVariants = {
+    hidden: { opacity: 1 },
+    show: {
+      opacity: 1,
+      transition:
+        animationType === "deal"
+          ? {
+              delayChildren: stagger(0.09, {
+                startDelay: 0.1 + dayIndex * 0.35,
+              }),
+            }
+          : {
+              // Flip mode handles delay per-card via the shuffled
+              // order in `flipItem.show` — no parent stagger.
+              delayChildren: 0.05,
+            },
+    },
+  };
 
   const flipItem = {
     hidden: { opacity: 0, rotateY: -90, scale: 0.85 },
@@ -345,34 +341,28 @@ function DaySection({
   // index. Combined with a varied start rotation, this reads as a
   // dealer slinging cards across a table from different positions
   // rather than dropping them straight from above.
-  const dealItem = reducedMotion
-    ? undefined
-    : {
-        hidden: (i: number) => {
-          const origin = DEAL_ORIGINS[i % DEAL_ORIGINS.length];
-          return {
-            opacity: 0,
-            x: origin.x,
-            y: origin.y,
-            rotate: -45 + ((i * 17) % 90),
-            scale: 0.95,
-          };
-        },
-        show: {
-          opacity: 1,
-          x: 0,
-          y: 0,
-          rotate: 0,
-          scale: 1,
-          transition: { type: "spring" as const, duration: 0.7, bounce: 0.3 },
-        },
+  const dealItem = {
+    hidden: (i: number) => {
+      const origin = DEAL_ORIGINS[i % DEAL_ORIGINS.length];
+      return {
+        opacity: 0,
+        x: origin.x,
+        y: origin.y,
+        rotate: -45 + ((i * 17) % 90),
+        scale: 0.95,
       };
+    },
+    show: {
+      opacity: 1,
+      x: 0,
+      y: 0,
+      rotate: 0,
+      scale: 1,
+      transition: { type: "spring" as const, duration: 0.7, bounce: 0.3 },
+    },
+  };
 
-  const itemVariants = reducedMotion
-    ? undefined
-    : animationType === "deal"
-      ? dealItem
-      : flipItem;
+  const itemVariants = animationType === "deal" ? dealItem : flipItem;
 
   // Flip mode needs `perspective` on the parent for the 3D rotateY
   // to read as a real hinge. Deal mode is 2D and doesn't need it.
@@ -396,7 +386,14 @@ function DaySection({
         className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4 lg:gap-8"
       >
         {items.map((item, i) => (
-          <motion.div key={itemKey(item)} custom={i} variants={itemVariants}>
+          // Reduced motion in CSS: dropping the variants would leave the
+          // server's hidden styles in place.
+          <motion.div
+            key={itemKey(item)}
+            custom={i}
+            variants={itemVariants}
+            className="motion-reduce:transform-none! motion-reduce:opacity-100!"
+          >
             {item.kind === "artist" ? (
               <LineUpArtistCard
                 artist={item.artist}

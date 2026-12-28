@@ -1,4 +1,4 @@
-import { ClockIcon } from "@sanity/icons";
+import { ClockIcon } from "@sanity/icons/Clock";
 import { orderRankField } from "@sanity/orderable-document-list";
 import { type ReactNode } from "react";
 import { defineField, defineType } from "sanity";

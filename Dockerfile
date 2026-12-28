@@ -1,9 +1,10 @@
 # syntax=docker/dockerfile:1
 
-ARG NODE_IMAGE=node:24.22.1-alpine3.24
+ARG NODE_IMAGE=node:26.15.1-alpine3.25
 
 FROM ${NODE_IMAGE} AS base
-RUN corepack enable
+# Node no longer ships Corepack since v25.
+RUN npm install -g corepack@0.37.0 && corepack enable
 WORKDIR /app
 
 FROM base AS deps

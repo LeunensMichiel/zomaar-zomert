@@ -6,13 +6,14 @@ Built with **React 19**, **Tailwind v4**, **shadcn/ui** on the `base-ui` registr
 
 ## Requirements
 
-- Node `>=24` (Ideally use nvm when on mac)
-- Yarn `4.14.1` (Berry)
+- Node `>=26` (Ideally use nvm when on mac)
+- Yarn `4.19.0` (Berry)
 
 ## Getting started
 
 ```zsh
-# enable corepack if not yet done to download yarn 4
+# install corepack if not yet done to download yarn 4 (Node 26 no longer ships it)
+npm install -g corepack
 corepack enable
 ```
 

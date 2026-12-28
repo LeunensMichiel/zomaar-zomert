@@ -9,10 +9,7 @@ export type WinterColor =
   | "white";
 
 export type WinterGradientName =
-  | "apres-ski"
-  | "ice"
-  | "winter-night"
-  | "aurora";
+  "apres-ski" | "ice" | "winter-night" | "aurora";
 
 export type WinterPaint = WinterColor | WinterGradientName;
 

@@ -23,7 +23,7 @@ const studioContentSecurityPolicy = [
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.sanity.io https://*.sanity.work https://*.sanity-cdn.com https://sanity-cdn.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob: https:",
-  "font-src 'self' data: https://fonts.gstatic.com",
+  "font-src 'self' data: https://fonts.gstatic.com https://*.sanity.io",
   "connect-src 'self' https://*.sanity.io https://sanity.io https://*.sanity.work https://sanity.work https://*.sanity-cdn.com https://sanity-cdn.com wss://*.sanity.io wss://*.sanity.work",
   "frame-src 'self' https://*.sanity.io",
   "worker-src 'self' blob:",

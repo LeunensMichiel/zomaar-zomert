@@ -1,17 +1,10 @@
 "use client";
 
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef } from "react";
 
 export function FooterPhotoParallax() {
   const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
@@ -21,11 +14,7 @@ export function FooterPhotoParallax() {
     damping: 28,
     mass: 0.45,
   });
-  const y = useTransform(
-    smoothProgress,
-    [0, 1],
-    reduceMotion ? ["0%", "0%"] : ["-7%", "7%"],
-  );
+  const y = useTransform(smoothProgress, [0, 1], ["-7%", "7%"]);
 
   return (
     <div
@@ -35,7 +24,7 @@ export function FooterPhotoParallax() {
     >
       <motion.div
         style={{ y, willChange: "transform" }}
-        className='absolute inset-x-0 top-[-12%] h-[124%] bg-[url("/assets/footer.webp")] bg-cover bg-position-[50%_70%]'
+        className='absolute inset-x-0 top-[-12%] h-[124%] bg-[url("/assets/footer.webp")] bg-cover bg-position-[50%_70%] motion-reduce:transform-none!'
       />
     </div>
   );

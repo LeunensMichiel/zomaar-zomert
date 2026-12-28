@@ -5,7 +5,6 @@ import { cn } from "@lib/utils";
 import {
   motion,
   type MotionValue,
-  useReducedMotion,
   useScroll,
   useTransform,
 } from "motion/react";
@@ -63,16 +62,11 @@ const cardFrame =
  */
 export function TBACard({ tone, tilt = 0, tbaLabel, size = "md" }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
   });
-  const scrollRotate = useTransform(
-    scrollYProgress,
-    [0, 1],
-    reduceMotion ? [0, 0] : [-16, 16],
-  );
+  const scrollRotate = useTransform(scrollYProgress, [0, 1], [-16, 16]);
 
   return (
     <motion.div
@@ -118,7 +112,7 @@ function CardBack({
   return (
     <div className='relative aspect-4/5 overflow-hidden border-b-2 border-gray-900 before:absolute before:inset-0 before:z-10 before:opacity-50 before:content-[""]'>
       <motion.div
-        className="absolute inset-0 flex items-center justify-center"
+        className="absolute inset-0 flex items-center justify-center motion-reduce:transform-none!"
         style={{ rotate: scrollRotate }}
       >
         <Image

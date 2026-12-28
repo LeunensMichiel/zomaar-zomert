@@ -171,14 +171,12 @@ export function Doodle({
       height={vbH}
       preserveAspectRatio="xMidYMid meet"
       className={cn("pointer-events-none z-5 block select-none", className)}
-      style={
-        {
-          "--fill-0": fillVar,
-          "--stroke-0": strokeVar,
-          transform,
-          ...style,
-        } as CSSProperties
-      }
+      style={{
+        "--fill-0": fillVar,
+        "--stroke-0": strokeVar,
+        transform,
+        ...style,
+      }}
       dangerouslySetInnerHTML={{ __html: inner }}
     />
   );

@@ -122,7 +122,6 @@ export function MenuClient({ menu, topTear, bottomTear }: Props) {
               items={items}
               stickerColor={STICKER_CYCLE[gi % STICKER_CYCLE.length]}
               stickerTilt={STICKER_TILT[gi % STICKER_TILT.length]}
-              reducedMotion={reducedMotion ?? false}
             />
           ))}
         </div>
@@ -138,7 +137,6 @@ type SubCategoryGroupProps = {
   items: MenuItem[];
   stickerColor: (typeof STICKER_CYCLE)[number];
   stickerTilt: number;
-  reducedMotion: boolean;
 };
 
 function SubCategoryGroup({
@@ -146,7 +144,6 @@ function SubCategoryGroup({
   items,
   stickerColor,
   stickerTilt,
-  reducedMotion,
 }: SubCategoryGroupProps) {
   return (
     <div>
@@ -161,7 +158,6 @@ function SubCategoryGroup({
             tone={TONE_CYCLE[i % TONE_CYCLE.length]}
             tilt={TILT_CYCLE[i % TILT_CYCLE.length]}
             index={i}
-            reducedMotion={reducedMotion}
           />
         ))}
       </div>
@@ -174,24 +170,15 @@ type MenuItemCardProps = {
   tone: (typeof TONE_CYCLE)[number];
   tilt: number;
   index: number;
-  reducedMotion: boolean;
 };
 
-function MenuItemCard({
-  item,
-  tone,
-  tilt,
-  index,
-  reducedMotion,
-}: MenuItemCardProps) {
+function MenuItemCard({ item, tone, tilt, index }: MenuItemCardProps) {
   // Motion (not a CSS class) drives the resting tilt too, since it also
   // animates the entry slide-in and would otherwise overwrite a class rotation.
-  const initial = reducedMotion
-    ? false
-    : { opacity: 0, y: 16, rotate: 0, scale: 0.98 };
-  const inView = reducedMotion
-    ? { opacity: 1, rotate: tilt }
-    : {
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 16, rotate: 0, scale: 0.98 }}
+      whileInView={{
         opacity: 1,
         y: 0,
         rotate: tilt,
@@ -201,14 +188,13 @@ function MenuItemCard({
           ease: [0.22, 0.61, 0.36, 1] as const,
           delay: index * 0.03,
         },
-      };
-
-  return (
-    <motion.article
-      initial={initial}
-      whileInView={inView}
+      }}
       viewport={{ once: true, amount: 0.2 }}
+      style={{ "--tilt": `${String(tilt)}deg` }}
       className={cn(
+        // Reduced motion in CSS: branching on it in JS leaves the server's
+        // hidden styles in place.
+        "motion-reduce:transform-[rotate(var(--tilt))]! motion-reduce:opacity-100!",
         "shadow-sticker relative grid grid-cols-[64px_1fr] items-center gap-3 border-2 border-gray-900 px-3 py-2.5 md:grid-cols-[72px_1fr] md:gap-4",
         tone,
       )}

@@ -1,4 +1,4 @@
-import { InfoOutlineIcon } from "@sanity/icons";
+import { InfoOutlineIcon } from "@sanity/icons/InfoOutline";
 import { orderRankField } from "@sanity/orderable-document-list";
 import { type ReactNode } from "react";
 import { defineField, defineType } from "sanity";

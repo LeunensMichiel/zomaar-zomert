@@ -15,7 +15,7 @@ type Props = {
 };
 
 const altFor = (image: HistoryImageData): string =>
-  image.alt || image.tag || image.caption || "";
+  image.alt || image.tag || image.caption;
 
 export function HistoryImage({ image, index }: Props) {
   const tilt = TILT_CYCLE[index % TILT_CYCLE.length];

@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-
 import { PAPER } from "./paper-stroke";
 
 // The mug's own outlines, repeated behind it as the white paper edge.
@@ -244,12 +242,10 @@ export function BeerSkier({ scale = 1 }: { scale?: number }) {
         <g
           data-body=""
           transform={bodyTransform(STANDING)}
-          style={
-            {
-              "--pole": `${STANDING.pole}deg`,
-              "--scarf": `${STANDING.scarf}deg`,
-            } as CSSProperties
-          }
+          style={{
+            "--pole": `${STANDING.pole}deg`,
+            "--scarf": `${STANDING.scarf}deg`,
+          }}
         >
           <Body />
         </g>

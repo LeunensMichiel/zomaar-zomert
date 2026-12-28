@@ -22,7 +22,7 @@ export default function proxy(request: NextRequest) {
     if (LOCALE_ROOT.test(pathname)) return handleI18n(request);
     const url = request.nextUrl.clone();
     url.pathname = pathname === "/" ? "/wintert" : `/wintert${pathname}`;
-    return handleI18n(new NextRequest(url, request));
+    return handleI18n(new NextRequest(url.href, request));
   }
 
   if (isSummerProductionHost(request.headers) && WINTERT_PATH.test(pathname)) {

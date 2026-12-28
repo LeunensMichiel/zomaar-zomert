@@ -4,6 +4,7 @@ import { type Edition } from "@lib/models";
 import {
   AnimatePresence,
   motion,
+  stagger,
   useInView,
   useReducedMotion,
 } from "motion/react";
@@ -192,7 +193,9 @@ function EndedState({
       animate="show"
       variants={{
         hidden: {},
-        show: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } },
+        show: {
+          transition: { delayChildren: stagger(0.1, { startDelay: 0.05 }) },
+        },
       }}
       className="relative isolate mx-auto flex w-full max-w-3xl flex-col items-center px-6 py-24 text-center md:px-10 md:pt-12 md:pb-28"
     >
@@ -328,7 +331,9 @@ export function CountdownHero({ edition }: { edition: Edition }) {
       animate="show"
       variants={{
         hidden: {},
-        show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
+        show: {
+          transition: { delayChildren: stagger(0.08, { startDelay: 0.05 }) },
+        },
       }}
       className="relative isolate mx-auto flex w-full max-w-3xl flex-col items-center gap-4 px-6 py-10 text-center md:gap-5 md:px-10 md:py-14"
     >

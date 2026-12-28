@@ -416,11 +416,7 @@ export type TaggedAsset = {
 };
 
 export type SocialNetwork =
-  | "instagram"
-  | "facebook"
-  | "spotify"
-  | "youtube"
-  | "tiktok";
+  "instagram" | "facebook" | "spotify" | "youtube" | "tiktok";
 
 export type SiteSettings = {
   contactEmail: string;
@@ -463,11 +459,7 @@ export type SideEventImage = {
 };
 
 export type SideEventFactIcon =
-  | "distance"
-  | "clock"
-  | "location"
-  | "euro"
-  | "info";
+  "distance" | "clock" | "location" | "euro" | "info";
 
 export type SideEventFact = {
   icon: SideEventFactIcon;
@@ -541,11 +533,7 @@ export type HistoryEntry = {
 };
 
 export type InfoBlockPalette =
-  | "royal-yellow"
-  | "blue-cola"
-  | "summer-red"
-  | "bubblegum"
-  | "milkshake";
+  "royal-yellow" | "blue-cola" | "summer-red" | "bubblegum" | "milkshake";
 
 export type InfoBlockLayout = "body" | "poster" | "polaroid" | "map";
 

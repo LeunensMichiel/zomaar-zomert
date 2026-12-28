@@ -212,11 +212,9 @@ export async function Footer() {
                         className="group grid h-20 w-20 place-items-center focus-visible:outline-none md:h-24 md:w-24"
                       >
                         <span
-                          style={
-                            {
-                              "--rotate": `${String(rotate)}deg`,
-                            } as React.CSSProperties
-                          }
+                          style={{
+                            "--rotate": `${String(rotate)}deg`,
+                          }}
                           className={cn(
                             "shadow-sticker md:shadow-sticker-lg flex h-16 w-16 items-center justify-center border-2 border-gray-900 md:h-20 md:w-20",
                             "transform-[rotate(var(--rotate))] transition-transform duration-300 ease-out motion-reduce:transition-none",

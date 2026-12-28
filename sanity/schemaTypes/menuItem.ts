@@ -1,4 +1,4 @@
-import { IceCreamIcon } from "@sanity/icons";
+import { IceCreamIcon } from "@sanity/icons/IceCream";
 import { orderRankField } from "@sanity/orderable-document-list";
 import { type ReactNode } from "react";
 import { defineField, defineType } from "sanity";
